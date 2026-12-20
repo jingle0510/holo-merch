@@ -497,6 +497,67 @@
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
     body.gallery-mode #oshi-quick-bar { display: none !important; }
+    .help-tip-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+    .help-tip-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    #quick-tip-popover {
+      position: fixed;
+      z-index: 90;
+      max-width: min(290px, calc(100vw - 24px));
+      padding: 0.55rem 0.75rem;
+      border-radius: 0.75rem;
+      border: 1.5px solid var(--accent);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 11.5px;
+      line-height: 1.5;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+    #spotlight-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      pointer-events: auto;
+    }
+    #spotlight-ring {
+      position: fixed;
+      border-radius: 14px;
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.68), 0 0 0 4px rgba(124, 58, 237, 0.35);
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+    #spotlight-card {
+      position: fixed;
+      z-index: 96;
+      width: min(320px, calc(100vw - 24px));
+      border-radius: 1rem;
+      border: 1.5px solid var(--accent);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 0.85rem 1rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      transition: top 0.22s ease, left 0.22s ease;
+    }
   </style>
 </head>
 <body>
@@ -534,7 +595,10 @@
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold shrink-0 shadow-sm" style="background: var(--accent);">✦</span>
             <div class="min-w-0">
-              <h1 class="text-sm md:text-base font-bold truncate leading-tight">Hololive 周邊盤點系統</h1>
+              <div class="flex items-center gap-1.5 min-w-0">
+                <h1 class="text-sm md:text-base font-bold truncate leading-tight">Hololive 周邊盤點系統</h1>
+                <button type="button" id="header-version-badge" onclick="App.openChangelogModal()" class="shrink-0 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full border hover:opacity-80 transition" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="查看系統版本與更新日誌">v2.5.0</button>
+              </div>
               <div class="flex items-center gap-1.5 text-[11px] text-muted truncate">
                 <button type="button" onclick="App.openSettings('sync')" id="sync-status-pill" class="inline-flex items-center gap-1 hover:underline" title="檢視同步狀態與切換資料庫">
                   <span id="sync-dot">🔴</span>
@@ -547,30 +611,33 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 flex-wrap justify-end">
-          <button type="button" id="btn-add-item" onclick="App.openItemModal()" class="ui-btn ui-btn-accent text-xs md:text-sm px-3 py-1.5">
+        <div class="flex items-center gap-1 md:gap-1.5 shrink-0 justify-end">
+          <button type="button" id="btn-add-item" onclick="App.openItemModal()" class="ui-btn ui-btn-accent text-xs md:text-sm px-2.5 md:px-3 py-1.5">
             <span>＋</span><span class="hidden sm:inline">新增周邊</span>
           </button>
-          <label id="btn-batch-draft" class="ui-btn text-xs px-2.5 py-1.5 cursor-pointer" title="一次選擇多張照片自動建立草稿卡片">
+          <label id="btn-batch-draft" class="hidden sm:inline-flex ui-btn text-xs px-2.5 py-1.5 cursor-pointer" title="一次選擇多張照片自動建立草稿卡片">
             <span>📷</span><span class="hidden md:inline">批次建草稿</span>
             <input type="file" id="batch-draft-input" accept="image/*" multiple class="hidden" onchange="App.handleBatchDraftFiles(this.files); this.value='';" />
           </label>
-          <button type="button" onclick="App.toggleDashboardCollapse()" id="btn-toggle-dash" class="ui-btn text-xs px-2.5 py-1.5" title="顯示或隱藏統計儀表板">
+          <button type="button" onclick="App.toggleDashboardCollapse()" id="btn-toggle-dash" class="ui-btn text-xs px-2 md:px-2.5 py-1.5" title="顯示或隱藏統計儀表板">
             <span>📊</span><span class="hidden md:inline">統計</span>
           </button>
-          <button type="button" onclick="App.openWishlistModal()" class="ui-btn text-xs px-2.5 py-1.5" title="願望清單集中檢視與分享輸出">
+          <button type="button" onclick="App.openWishlistModal()" class="hidden sm:inline-flex ui-btn text-xs px-2.5 py-1.5" title="願望清單集中檢視與分享輸出">
             <span>🎁</span><span class="hidden md:inline">願望清單</span>
           </button>
-          <button type="button" onclick="App.toggleHideMoney()" id="btn-hide-money" class="ui-btn text-xs px-2.5 py-1.5" title="隱藏/顯示金額">
+          <button type="button" onclick="App.toggleHideMoney()" id="btn-hide-money" class="hidden md:inline-flex ui-btn text-xs px-2.5 py-1.5" title="隱藏/顯示金額">
             <span>🙈</span><span class="hidden xl:inline">隱藏金額</span>
           </button>
-          <button type="button" onclick="App.toggleGalleryMode(true)" class="ui-btn text-xs px-2.5 py-1.5" title="純圖鑑賞模式">
+          <button type="button" onclick="App.toggleGalleryMode(true)" class="hidden md:inline-flex ui-btn text-xs px-2.5 py-1.5" title="純圖鑑賞模式">
             <span>🖼️</span><span class="hidden xl:inline">鑑賞</span>
           </button>
           <button type="button" id="btn-sync-now" onclick="App.pullFromCloud(true)" class="hidden ui-btn text-xs px-2.5 py-1.5" title="從 Google Drive 重新讀取最新資料">
             <span>🔄</span><span class="hidden lg:inline">重讀</span>
           </button>
-          <button type="button" onclick="App.openSettings('sync')" id="btn-settings" class="relative ui-btn text-xs px-2.5 py-1.5" title="系統設定、雲端綁定、外觀與備份">
+          <button type="button" id="btn-open-guide" onclick="App.openGuideModal('quickstart')" class="ui-btn text-xs px-2 md:px-2.5 py-1.5" title="使用教學手冊、逛展攻略、朋友部署與 FAQ">
+            <span>❓</span><span class="hidden sm:inline">教學</span>
+          </button>
+          <button type="button" onclick="App.openSettings('sync')" id="btn-settings" class="relative ui-btn text-xs px-2 md:px-2.5 py-1.5" title="系統設定、雲端綁定、外觀與備份">
             <span>⚙️</span><span class="hidden sm:inline">設定</span>
             <span id="backup-overdue-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white" title="超過 30 天未下載本機備份"></span>
           </button>
@@ -585,7 +652,10 @@
         </div>
         <div class="flex items-center gap-1 shrink-0 flex-wrap">
           <button type="button" id="sync-bar-lock-btn" onclick="App.openKeyUnlockModal()" class="hidden ui-btn text-[11px] py-0.5 px-2" title="輸入或管理本機寫入密鑰 WRITE_KEY">🔐 解鎖編輯</button>
-          <button type="button" id="sync-bar-pause-btn" onclick="App.togglePauseAutoSync()" class="hidden ui-btn text-[11px] py-0.5 px-2" title="逛展或大批補建時開啟「暫緩自動上傳」，全部建完一次上傳">⚡ 即時傳</button>
+          <span id="sync-bar-pause-wrap" class="inline-flex items-center gap-0.5">
+            <button type="button" id="sync-bar-pause-btn" onclick="App.togglePauseAutoSync()" class="hidden ui-btn text-[11px] py-0.5 px-2" title="逛展或大批補建時開啟「暫緩自動上傳」，全部建完一次上傳">⚡ 即時傳</button>
+            <button type="button" id="sync-bar-pause-tip" onclick="App.showQuickTip('pauseAutoSync', event)" class="hidden help-tip-btn" title="什麼是暫緩自動上傳？">?</button>
+          </span>
           <button type="button" id="sync-bar-pull-btn" onclick="App.pullFromCloud(true)" class="hidden ui-btn text-[11px] py-0.5 px-2" title="從 Google Drive 重新拉取最新收藏（跨裝置讀取）">⬇️ 重讀雲端</button>
           <button type="button" id="sync-bar-action-btn" onclick="App.handleSyncBarAction()" class="ui-btn text-[11px] py-0.5 px-2">⚙️ 綁定雲端</button>
         </div>
@@ -620,7 +690,10 @@
 
     <!-- 頂部智慧分頁列（主力收集主題） -->
     <nav id="smart-tabs-bar" class="max-w-[1600px] mx-auto px-3 md:px-5 pt-2">
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="smart-tabs-list"></div>
+      <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 flex-1 min-w-0" id="smart-tabs-list"></div>
+        <button type="button" onclick="App.showQuickTip('smartTabs', event)" class="help-tip-btn mb-1" title="什麼是頂部智慧分頁？">?</button>
+      </div>
     </nav>
 
     <!-- #3 常用推角「一鍵直達」圓形代表色橫列 -->
@@ -646,10 +719,13 @@
             <div id="search-suggest-pop" class="hidden absolute left-0 right-0 top-full mt-1 z-50 rounded-xl border shadow-xl max-h-60 overflow-y-auto p-1 space-y-0.5 text-xs" style="background: var(--surface); border-color: var(--border);"></div>
           </div>
           <div class="flex items-center justify-between gap-1.5">
-            <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer select-none px-2 py-1 rounded-lg border" style="border-color: var(--border);" title="開啟後，點選的篩選條件將改為「排除（NOT）」模式">
-              <input type="checkbox" id="filter-not-mode" onchange="App.toggleNotMode(this.checked)" class="accent-red-600" />
-              <span>🚫 排除 (NOT) 模式</span>
-            </label>
+            <div class="inline-flex items-center gap-1">
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer select-none px-2 py-1 rounded-lg border" style="border-color: var(--border);" title="開啟後，點選的篩選條件將改為「排除（NOT）」模式">
+                <input type="checkbox" id="filter-not-mode" onchange="App.toggleNotMode(this.checked)" class="accent-red-600" />
+                <span>🚫 排除 (NOT) 模式</span>
+              </label>
+              <button type="button" onclick="App.showQuickTip('notMode', event)" class="help-tip-btn" title="什麼是排除模式？">?</button>
+            </div>
             <button type="button" onclick="App.resetFilters()" class="text-[11px] text-muted hover:underline font-semibold">↺ 重設篩選</button>
           </div>
         </div>
@@ -690,6 +766,15 @@
 
       <!-- 右側主內容區（以展示收藏清單為主，統計儀表板預設收合不佔版面） -->
       <main id="main-content-col" class="flex-1 min-w-0 space-y-2.5 md:space-y-3">
+        <!-- R9 #7 前後端版本不一致提醒橫幅 -->
+        <div id="version-mismatch-banner" class="hidden ui-card rounded-xl p-2.5 border border-amber-500/70 bg-amber-500/12 text-xs"></div>
+
+        <!-- R9 #8 範例假資料提示條 -->
+        <div id="demo-mode-banner" class="hidden ui-card rounded-xl p-2.5 border border-indigo-500/50 bg-indigo-500/10 text-xs"></div>
+
+        <!-- R9 #8 初次開啟 3 步驟歡迎引導卡（僅在空庫且未關閉時顯示） -->
+        <div id="welcome-onboarding-card" class="hidden ui-card rounded-2xl p-4 border-2" style="border-color: var(--accent);"></div>
+
         <!-- R8 #5 表單未儲存草稿自動恢復提示條 -->
         <div id="unsaved-draft-banner" class="hidden ui-card rounded-xl p-2.5 border border-amber-500/60 bg-amber-500/10"></div>
 
@@ -730,6 +815,8 @@
                 <option value="purchaseDesc">購入日期</option>
                 <option value="expectedAsc">預計到貨</option>
                 <option value="priceDesc">價格高→低</option>
+                <option value="sizeDesc">尺寸由大到小</option>
+                <option value="sizeAsc">尺寸由小到大</option>
                 <option value="hotness">成員熱度</option>
                 <option value="manual">手動拖曳</option>
               </select>
@@ -762,7 +849,10 @@
                 <input type="checkbox" id="toggle-show-empty-groups" onchange="App.setShowEmptyGroups(this.checked)" class="accent-[var(--accent)]" />
                 <span>顯示空分類</span>
               </label>
-              <button type="button" onclick="App.toggleCollapseSets()" id="btn-collapse-sets" class="ui-btn text-[11px] py-1 px-2" title="將同套組周邊折疊成一張堆疊卡片">📚 套組折疊</button>
+              <span class="inline-flex items-center gap-0.5">
+                <button type="button" onclick="App.toggleCollapseSets()" id="btn-collapse-sets" class="ui-btn text-[11px] py-1 px-2" title="將同套組周邊折疊成一張堆疊卡片">📚 套組折疊</button>
+                <button type="button" onclick="App.showQuickTip('collapseSets', event)" class="help-tip-btn" title="什麼是套組折疊？">?</button>
+              </span>
               <button type="button" onclick="App.openEventFastModeModal()" class="ui-btn text-[11px] py-1 px-2" title="R8 #15 逛展現場 4 秒極速記帳模式（鎖定場次＋拍圖＋攤位＋金額）">🎪 逛展快記</button>
               <button type="button" onclick="App.openChecklistModal()" class="ui-btn text-[11px] py-1 px-2" title="R8 #11 一鍵看缺誰的馬尾／雙馬尾立牌並匯出進度卡">🎯 缺誰馬尾立牌</button>
               <button type="button" onclick="App.startOldItemPatchMode()" class="ui-btn text-[11px] py-1 px-2" title="R7 #7 針對缺圖／缺場次／缺收納的老周邊連續補檔">🛠️ 連續補檔</button>
@@ -997,14 +1087,125 @@
       { id: 'hako', name: '箱推／全員集合', en: 'Group / All Members', nick: '箱推', aliases: ['全員', '團體', 'Hololive', '箱'], gen: '箱推 / 全員', branch: 'ALL', color: '#0ea5e9' }
     ];
 
+    // =====================================================================
+    // R9 版本號管理、更新日誌與 4 模式尺寸系統常數
+    // =====================================================================
+    const APP_VERSION = 'v2.5.0';
+    const APP_UPDATED_AT = '2026-12-20';
+    const CHANGELOG = [
+      {
+        version: 'v2.5.0',
+        date: '2026-12-20',
+        highlights: [
+          '📐 四模式智慧尺寸系統：標準紙類規格（自動顯示公分對照＋直橫）、卡片／色紙／拍立得／親簽專屬幾×幾＋信封型態區、立牌／等身掛軸公分數（單填高度＋展開寬度底座）、公仔比例＋實際高度',
+          '📊 尺寸排序（大→小／小→大）、左側高度區間篩選、儀表板紙類／卡片／高度三區獨立統計，完全向下相容並自動解析舊尺寸資料',
+          '🏷️ 詞條與標籤全面支援逗號／全形逗號／頓號一次批次新增多個',
+          '🔖 前後端版本號相容性檢查 ＋ PWA 一鍵清除快取強制重載',
+          '❓ 內建 4 頁籤教學手冊、初次歡迎卡、3 筆本機範例試玩、5 步聚光燈互動導覽、一鍵複製乾淨版 Code.gs 與 FAQ 快速排錯'
+        ]
+      },
+      {
+        version: 'v2.4.0',
+        date: '2026-12-19',
+        highlights: [
+          '☰ 六大詞條與「我的推角順序」全面支援電腦滑鼠＋手機單指觸控拖拉排序，全站零跳頂捲動記憶',
+          '🏆 場次第 2 格「年份｜數字｜序數」三段模式切換（序數打數字自動補 st/nd/rd/th，且各母活動自動記憶）',
+          '🎯 集郵缺誰雷達（一鍵看缺誰的馬尾／雙馬尾立牌＋匯出進度卡 PNG）、🎪 逛展現場 4 秒快記、🏷️ 智慧批次補填器、🖼️ 批次展示牆海報 PNG、🗄️ 收納位置透視牆',
+          '📦 預設保存狀態調整為「展示中」（可於設定切換）、表單未儲存草稿自動恢復、原定價與溢價對比、手機單手底部快捷列'
+        ]
+      },
+      {
+        version: 'v2.3.0',
+        date: '2026-12-19',
+        highlights: [
+          '🗂️ 全系統詞條管理中心（連內建詞條皆可增刪改名＋批次校正舊商品）與 HOLOSTARS／holoAN 分部預設隱藏開關',
+          '🖼️ 64-bit 圖片感知指紋以圖查重（dHash）、推角代表色與專屬圖鑑牆、兩層同人場次戰利品牆、詳情左右翻頁與乾淨社群文案複製'
+        ]
+      }
+    ];
+
     const DEFAULT_TYPES = [
       { name: '立牌', icon: '🧍' }, { name: '娃娃', icon: '🧸' }, { name: '豆豆眼', icon: '👀' },
       { name: '黏土人', icon: '🎎' }, { name: '公仔', icon: '🗿' }, { name: '等身掛軸', icon: '🖼️' },
-      { name: '掛軸', icon: '📜' }, { name: '徽章', icon: '📛' }, { name: '明信片', icon: '✉️' },
-      { name: '拍立得', icon: '📸' }, { name: '色紙', icon: '🎨' }, { name: '鑰匙圈', icon: '🔑' },
-      { name: '資料夾', icon: '📁' }, { name: '貼紙', icon: '🏷️' }, { name: '畫板', icon: '🖌️' },
-      { name: '立板', icon: '🪧' }, { name: '滑鼠墊', icon: '🖱️' }, { name: '服飾', icon: '👕' },
-      { name: '套組', icon: '🎁' }, { name: '親簽', icon: '✒️' }, { name: '語音', icon: '🎧' }
+      { name: '掛軸', icon: '📜' }, { name: '海報', icon: '🗞️' }, { name: '徽章', icon: '📛' },
+      { name: '明信片', icon: '✉️' }, { name: '拍立得', icon: '📸' }, { name: '色紙', icon: '🎨' },
+      { name: '鑰匙圈', icon: '🔑' }, { name: '資料夾', icon: '📁' }, { name: '貼紙', icon: '🏷️' },
+      { name: '畫板', icon: '🖌️' }, { name: '立板', icon: '🪧' }, { name: '滑鼠墊', icon: '🖱️' },
+      { name: '服飾', icon: '👕' }, { name: '套組', icon: '🎁' }, { name: '親簽', icon: '✒️' },
+      { name: '語音', icon: '🎧' }
+    ];
+
+    const SIZE_MODES = [
+      { id: 'paper', label: '📄 紙類規格', short: '紙類' },
+      { id: 'card', label: '🃏 卡片／色紙／親簽', short: '卡片色紙' },
+      { id: 'dimension', label: '📏 公分數', short: '公分數' },
+      { id: 'scale', label: '🗿 公仔比例', short: '公仔比例' }
+    ];
+    const DEFAULT_TYPE_SIZE_MODES = {
+      '海報': 'paper', '掛軸': 'paper', '資料夾': 'paper', '畫板': 'paper', '立板': 'paper',
+      '色紙': 'card', '拍立得': 'card', '親簽': 'card', '明信片': 'card', '貼紙': 'card',
+      '立牌': 'dimension', '等身掛軸': 'dimension', '娃娃': 'dimension', '豆豆眼': 'dimension',
+      '滑鼠墊': 'dimension', '徽章': 'dimension', '鑰匙圈': 'dimension', '服飾': 'dimension',
+      '套組': 'dimension', '語音': 'dimension',
+      '公仔': 'scale', '黏土人': 'scale'
+    };
+    const PAPER_SIZE_PRESETS = [
+      { code: 'B1', cm: '72.8 × 103 cm', w: 72.8, h: 103 },
+      { code: 'B2', cm: '51.5 × 72.8 cm', w: 51.5, h: 72.8 },
+      { code: 'B3', cm: '36.4 × 51.5 cm', w: 36.4, h: 51.5 },
+      { code: 'A3', cm: '29.7 × 42 cm', w: 29.7, h: 42 },
+      { code: 'A4', cm: '21 × 29.7 cm', w: 21, h: 29.7 },
+      { code: 'B5', cm: '18.2 × 25.7 cm', w: 18.2, h: 25.7 },
+      { code: 'A5', cm: '14.8 × 21 cm', w: 14.8, h: 21 },
+      { code: 'L判', cm: '8.9 × 12.7 cm', w: 8.9, h: 12.7 },
+      { code: '2L判', cm: '12.7 × 17.8 cm', w: 12.7, h: 17.8 }
+    ];
+    const CARD_SIZE_PRESETS = [
+      { code: '標準色紙', w: 24.2, h: 27.2, group: '色紙' },
+      { code: '中色紙', w: 18, h: 21, group: '色紙' },
+      { code: '迷你色紙', w: 12, h: 13.5, group: '色紙' },
+      { code: '拍立得 (Mini)', w: 5.4, h: 8.6, group: '拍立得' },
+      { code: '拍立得 (方形)', w: 7.2, h: 8.6, group: '拍立得' },
+      { code: '拍立得 (寬幅)', w: 10.8, h: 8.6, group: '拍立得' },
+      { code: '明信片', w: 10, h: 14.8, group: '明信片/親簽' },
+      { code: '洋2信封', w: 16.2, h: 11.4, group: '明信片/親簽' },
+      { code: 'L判', w: 8.9, h: 12.7, group: '相片' },
+      { code: '2L判', w: 12.7, h: 17.8, group: '相片' }
+    ];
+    const CARD_FORMATS = [
+      { id: '信封', label: '✉️ 信封' },
+      { id: '拍立得', label: '📸 拍立得' },
+      { id: '色紙', label: '🎨 色紙' }
+    ];
+    const STANDEE_HEIGHT_PRESETS = [
+      { label: '10cm', h: 10, isPlus: false },
+      { label: '15cm', h: 15, isPlus: false },
+      { label: '18cm', h: 18, isPlus: false },
+      { label: '20cm', h: 20, isPlus: false },
+      { label: '25cm+', h: 25, isPlus: true },
+      { label: '等身', h: 165, isLifeSize: true }
+    ];
+    const TAPESTRY_PRESETS = [
+      { label: '150×60', w: 60, h: 150 },
+      { label: '160×50', w: 50, h: 160 },
+      { label: '160×60', w: 60, h: 160 },
+      { label: '170×60', w: 60, h: 170 },
+      { label: '180×70', w: 70, h: 180 }
+    ];
+    const SCALE_PRESETS = [
+      { code: '1/7', estCm: 24 },
+      { code: '1/6', estCm: 28 },
+      { code: '1/4', estCm: 40 },
+      { code: '1/8', estCm: 21 },
+      { code: '黏土人', estCm: 10 },
+      { code: '景品', estCm: 20 },
+      { code: 'POP UP PARADE', estCm: 17 }
+    ];
+    const HEIGHT_BUCKETS = [
+      { id: 'lt12', label: '12cm 以下' },
+      { id: '12to18', label: '12～18cm' },
+      { id: '18to25', label: '18～25cm' },
+      { id: 'gt25', label: '25cm 以上' }
     ];
 
     const DEFAULT_SOURCES_OFFICIAL = ['生日紀念', '周年紀念', 'HoloExpo', '一番賞', '聯名合作', '官方常駐', '演唱會', '季節限定'];
@@ -1045,7 +1246,7 @@
       { name: '週年衣裝', icon: '🎉' },
       { name: '原皮', icon: '✨' }
     ];
-    const SIZE_PRESETS = ['B2', 'B1', 'A4', 'A5', '等身', '15cm', '20cm', '1/7', 'L號', 'Free'];
+    const SIZE_PRESETS = ['B2', 'B1', 'B3', 'A4', 'A5', '等身', '15cm', '20cm', '1/7', 'L號', 'Free'];
     const DEFAULT_FORM_FIELDS = {
       jan: false,
       originalPrice: true,
@@ -2091,6 +2292,7 @@
       watermarkEnabled: false,
       watermarkText: '',
       lastBackupAt: null,
+      welcomeDismissed: false, // R9 #8 初次歡迎卡不再顯示開關
       uiCollectionFirstApplied: true
     };
 
@@ -2117,6 +2319,9 @@
           hiddenGens: [],
           vocabOverrides: { officialSources: null, doujinSources: null, types: null, styles: null, specials: null, storages: null },
           sourceEditionModes: {}, // R8 #1 每個母活動自動記憶上次使用的第二格模式（year/number/ordinal）
+          typeSizeModes: {}, // R9 每個周邊類型的預設尺寸模式（paper/card/dimension/scale）
+          customPaperSizes: [], // R9 自訂紙類規格 [{ code, cm, w, h }]
+          customCardSizes: [], // R9 自訂色紙／拍立得／親簽常用規格 [{ code, w, h }]
           defaultCondition: '展示中', // R8 預設保存狀態（可於設定調整）
           defaultStorage: '',
           memberCombos: JSON.parse(JSON.stringify(DEFAULT_MEMBER_COMBOS)),
@@ -2145,6 +2350,9 @@
       syncStatus: 'local', // 'synced' | 'dirty' | 'local' | 'syncing' | 'error'
       lastSyncError: '',
       lastSyncTimeText: '',
+      backendScriptVersion: null, // R9 #7 後端 Code.gs 回傳版本號
+      versionWarningDismissed: false,
+      initialLoadDone: false, // R9 #8 確認本機＋雲端都載入完畢後才評估歡迎卡
       pendingDirty: false,
       bgSyncRunning: false,
       bgSyncQueued: false,
@@ -2178,6 +2386,7 @@
         isGraduated: false,
         isPonytail: false,
         eventYear: '',
+        heightBucket: '', // R9 #5 立牌／立體高度區間：lt12 | 12to18 | 18to25 | gt25
         illustrator: '',
         circle: '',
         seller: '',
@@ -2523,6 +2732,7 @@
           try {
             const res = await CloudClient.get(prof.apiUrl, { action: 'get_db' });
             if (res.ok && res.db) {
+              this.checkBackendVersion(res.scriptVersion || null);
               const cloudCount = (res.db.items || []).length;
               const cloudVer = res.db.version || 1;
               const localVer = this.db.version || 1;
@@ -2554,6 +2764,7 @@
           document.getElementById('btn-sync-now').classList.add('hidden');
           this.setSyncStatus('local', '本機模式', `純本機模式（目前暫存 ${localCount} 筆於本瀏覽器；如需跨裝置或防重整遺失，請綁定 Google Drive）`);
         }
+        this.initialLoadDone = true;
       },
 
       normalizeDb(raw) {
@@ -2570,6 +2781,9 @@
           hiddenGens: [],
           vocabOverrides: { officialSources: null, doujinSources: null, types: null, styles: null, specials: null, storages: null },
           sourceEditionModes: {},
+          typeSizeModes: {},
+          customPaperSizes: [],
+          customCardSizes: [],
           defaultCondition: '展示中',
           defaultStorage: '',
           memberCombos: JSON.parse(JSON.stringify(DEFAULT_MEMBER_COMBOS)),
@@ -2612,6 +2826,9 @@
         if (!Array.isArray(this.db.meta.pinnedStyles)) this.db.meta.pinnedStyles = ['雙馬尾', '馬尾'];
         if (!Array.isArray(this.db.meta.customMemberOrder)) this.db.meta.customMemberOrder = [];
         if (!this.db.meta.sourceEditionModes || typeof this.db.meta.sourceEditionModes !== 'object') this.db.meta.sourceEditionModes = {};
+        if (!this.db.meta.typeSizeModes || typeof this.db.meta.typeSizeModes !== 'object') this.db.meta.typeSizeModes = {};
+        if (!Array.isArray(this.db.meta.customPaperSizes)) this.db.meta.customPaperSizes = [];
+        if (!Array.isArray(this.db.meta.customCardSizes)) this.db.meta.customCardSizes = [];
         if (!this.db.meta.defaultCondition) this.db.meta.defaultCondition = '展示中';
         if (!Array.isArray(this.db.meta.memberCombos)) this.db.meta.memberCombos = JSON.parse(JSON.stringify(DEFAULT_MEMBER_COMBOS));
         if (!this.db.meta.vocabOverrides || typeof this.db.meta.vocabOverrides !== 'object') {
@@ -2704,11 +2921,13 @@
           pullBtn.classList.toggle('hidden', !hasApi);
           pullBtn.disabled = status === 'syncing';
         }
+        const pauseTip = document.getElementById('sync-bar-pause-tip');
         if (pauseBtn) {
           pauseBtn.classList.toggle('hidden', !(hasApi && hasKey));
           pauseBtn.textContent = this.prefs.pauseAutoSync ? '📦 暫緩中' : '⚡ 即時傳';
           pauseBtn.classList.toggle('ui-btn-accent', !!this.prefs.pauseAutoSync);
         }
+        if (pauseTip) pauseTip.classList.toggle('hidden', !(hasApi && hasKey));
 
         const styles = {
           synced: { bg: 'rgba(16, 185, 129, 0.12)', text: '#047857', btn: '⬆️ 立即上傳' },
@@ -3254,6 +3473,279 @@
             </div>
           </div>`;
       },
+
+      // =====================================================================
+      // R9 標籤逗號批次新增引擎 + 四模式智慧尺寸系統 + 前後端版本檢查與 PWA 重載
+      // =====================================================================
+      splitBatchTerms(raw) {
+        return [...new Set(
+          String(raw || '')
+            .split(/[,，、]+/)
+            .map(s => s.trim())
+            .filter(Boolean)
+        )];
+      },
+      addVocabTermsBatch(cat, rawText, opts = {}) {
+        const terms = this.splitBatchTerms(rawText);
+        if (terms.length === 0) return { added: [], skipped: 0 };
+        const list = this.ensureVocabOverride(cat);
+        const isObj = (cat === 'types' || cat === 'styles');
+        const added = [];
+        let skipped = 0;
+        terms.forEach(name => {
+          const exists = isObj ? list.some(x => (x.name || x) === name) : list.includes(name);
+          if (exists) {
+            skipped++;
+            return;
+          }
+          if (isObj) list.push({ name, icon: opts.icon || (cat === 'types' ? '📦' : '✨') });
+          else list.push(name);
+          if (cat === 'types' && opts.sizeMode && ['paper', 'card', 'dimension', 'scale'].includes(opts.sizeMode)) {
+            this.db.meta.typeSizeModes = this.db.meta.typeSizeModes || {};
+            this.db.meta.typeSizeModes[name] = opts.sizeMode;
+          }
+          added.push(name);
+        });
+        if (added.length > 0) {
+          this.persistDb(`批次新增詞條：${added.join('、')}`);
+          this.renderAll();
+        }
+        return { added, skipped };
+      },
+
+      // 4 模式尺寸系統：paper（紙類規格）| card（卡片／色紙／拍立得／親簽）| dimension（立牌／等身掛軸公分數）| scale（公仔比例）
+      getSizeModeForType(typeName) {
+        const t = String(typeName || '').trim();
+        const custom = (this.db.meta && this.db.meta.typeSizeModes) || {};
+        if (t && custom[t]) return custom[t];
+        if (t && DEFAULT_TYPE_SIZE_MODES[t]) return DEFAULT_TYPE_SIZE_MODES[t];
+        return 'dimension';
+      },
+      setTypeSizeMode(typeName, mode) {
+        const t = String(typeName || '').trim();
+        if (!t || !['paper', 'card', 'dimension', 'scale'].includes(mode)) return;
+        this.db.meta.typeSizeModes = this.db.meta.typeSizeModes || {};
+        this.db.meta.typeSizeModes[t] = mode;
+        this.persistDb(`調整「${t}」預設尺寸模式：${mode}`);
+      },
+      getAllPaperPresets() {
+        const custom = Array.isArray(this.db.meta && this.db.meta.customPaperSizes) ? this.db.meta.customPaperSizes : [];
+        const map = new Map();
+        PAPER_SIZE_PRESETS.concat(custom).forEach(p => {
+          if (p && p.code) map.set(p.code, p);
+        });
+        return Array.from(map.values());
+      },
+      getAllCardPresets() {
+        const custom = Array.isArray(this.db.meta && this.db.meta.customCardSizes) ? this.db.meta.customCardSizes : [];
+        const map = new Map();
+        CARD_SIZE_PRESETS.concat(custom).forEach(p => {
+          if (p && p.code) map.set(p.code, p);
+        });
+        return Array.from(map.values());
+      },
+      parseLegacySizeToSizeData(sizeStr, typeName = '') {
+        const s = String(sizeStr || '').trim();
+        const defMode = this.getSizeModeForType(typeName);
+        const base = { mode: defMode, code: '', orientation: '', cardFormat: '', width: '', height: '', base: '', scale: '', isPlus: false, isLifeSize: false };
+        if (!s) return base;
+
+        const ori = s.includes('直式') ? '直式' : (s.includes('橫式') ? '橫式' : '');
+        const cFmt = s.includes('信封') ? '信封' : (s.includes('拍立得') ? '拍立得' : (s.includes('色紙') ? '色紙' : ''));
+
+        // 1. 檢查公仔比例（1/7, 1/6, 1/4, 1/8, 黏土人, 景品, POP UP PARADE）
+        const scaleHit = SCALE_PRESETS.find(sc => s.toUpperCase().includes(sc.code.toUpperCase()));
+        if (scaleHit || defMode === 'scale') {
+          const hm = s.match(/(\d+(?:\.\d+)?)\s*cm/i);
+          if (scaleHit || hm) {
+            return { ...base, mode: 'scale', scale: scaleHit ? scaleHit.code : '', height: hm ? hm[1] : '' };
+          }
+        }
+
+        // 2. 檢查卡片／色紙／拍立得／親簽常用規格或「寬×高」
+        const cardHit = this.getAllCardPresets().find(p => s.includes(p.code));
+        const whMatch = s.match(/(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)/);
+        if (cardHit || cFmt || (defMode === 'card' && whMatch)) {
+          return {
+            ...base,
+            mode: 'card',
+            code: cardHit ? cardHit.code : '',
+            cardFormat: cFmt,
+            orientation: ori,
+            width: whMatch ? whMatch[1] : (cardHit && cardHit.w ? String(cardHit.w) : ''),
+            height: whMatch ? whMatch[2] : (cardHit && cardHit.h ? String(cardHit.h) : '')
+          };
+        }
+
+        // 3. 檢查標準紙類規格（B1/B2/B3/A3/A4/A5/B5/L判/2L判）
+        const paperHit = this.getAllPaperPresets().find(p => {
+          const esc = p.code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          return new RegExp(`(^|\\s)${esc}($|\\s|\\(|直|橫)`, 'i').test(s) || s.toUpperCase() === p.code.toUpperCase();
+        });
+        if (paperHit) {
+          return { ...base, mode: 'paper', code: paperHit.code, orientation: ori };
+        }
+
+        // 4. 檢查等身或立體公分數（高 15cm / 60×160cm / 25cm+ / 15cm）
+        if (s.includes('等身')) {
+          return { ...base, mode: 'dimension', height: '165', isLifeSize: true };
+        }
+        if (whMatch) {
+          const bm = s.match(/底座\s*(\d+(?:\.\d+)?)/);
+          return { ...base, mode: 'dimension', width: whMatch[1], height: whMatch[2], base: bm ? bm[1] : '' };
+        }
+        const hOnly = s.match(/(\d+(?:\.\d+)?)\s*cm(\+)?/i);
+        if (hOnly) {
+          const bm = s.match(/底座\s*(\d+(?:\.\d+)?)/);
+          return { ...base, mode: 'dimension', height: hOnly[1], base: bm ? bm[1] : '', isPlus: !!hOnly[2] };
+        }
+
+        // 無法歸類則保留在對應模式的 code 欄位
+        return { ...base, code: s, orientation: ori };
+      },
+      formatSizeDataToString(sd, typeName = '') {
+        if (!sd || typeof sd !== 'object') return '';
+        const mode = sd.mode || this.getSizeModeForType(typeName);
+        if (mode === 'paper') {
+          const code = String(sd.code || '').trim();
+          const ori = String(sd.orientation || '').trim();
+          if (!code && !ori) return '';
+          return [code, ori].filter(Boolean).join(' ');
+        }
+        if (mode === 'card') {
+          const parts = [];
+          const fmt = String(sd.cardFormat || '').trim();
+          const code = String(sd.code || '').trim();
+          const ori = String(sd.orientation || '').trim();
+          if (fmt && (!code || !code.includes(fmt))) parts.push(fmt);
+          if (code) parts.push(code);
+          if (ori) parts.push(ori);
+          const w = String(sd.width || '').trim();
+          const h = String(sd.height || '').trim();
+          const dimStr = (w && h) ? `${w}×${h}cm` : (h ? `高 ${h}cm` : (w ? `寬 ${w}cm` : ''));
+          if (parts.length && dimStr) return `${parts.join(' ')} (${dimStr})`;
+          return parts.join(' ') || dimStr;
+        }
+        if (mode === 'scale') {
+          const sc = String(sd.scale || '').trim();
+          const h = String(sd.height || '').trim();
+          if (sc && h) return `${sc} (高 ${h}cm)`;
+          return sc || (h ? `高 ${h}cm` : '');
+        }
+        // dimension（立牌／等身掛軸／立體公分數）
+        if (sd.isLifeSize) return '等身';
+        const w = String(sd.width || '').trim();
+        const h = String(sd.height || '').trim();
+        const b = String(sd.base || '').trim();
+        const plus = sd.isPlus ? '+' : '';
+        const isTapestry = String(typeName || '').includes('掛軸');
+        if (w && h) {
+          return `${w}×${h}${plus}cm${b ? ` (底座 ${b}cm)` : ''}`;
+        }
+        if (h) {
+          return `${isTapestry ? '長' : '高'} ${h}${plus}cm${b ? ` (底座 ${b}cm)` : ''}`;
+        }
+        if (w) return `寬 ${w}cm${b ? ` (底座 ${b}cm)` : ''}`;
+        return String(sd.code || '').trim();
+      },
+      getEffectiveSizeData(it) {
+        if (!it) return null;
+        if (it.sizeData && typeof it.sizeData === 'object' && it.sizeData.mode) return it.sizeData;
+        if (it.size && String(it.size).trim()) return this.parseLegacySizeToSizeData(it.size, it.type);
+        return null;
+      },
+      // R9 #5 統一換算成「長邊／高度 cm」供「尺寸由大到小／小到大」排序（未填回傳 null 排最後）
+      getItemSizeSortCm(it) {
+        const sd = this.getEffectiveSizeData(it);
+        if (!sd) return null;
+        if (sd.mode === 'paper') {
+          const hit = this.getAllPaperPresets().find(p => p.code === sd.code);
+          if (hit && (hit.h || hit.w)) return Math.max(Number(hit.w) || 0, Number(hit.h) || 0);
+          return null;
+        }
+        if (sd.mode === 'card') {
+          const w = Number(sd.width) || 0, h = Number(sd.height) || 0;
+          if (w > 0 || h > 0) return Math.max(w, h);
+          const hit = this.getAllCardPresets().find(p => p.code === sd.code);
+          if (hit) return Math.max(Number(hit.w) || 0, Number(hit.h) || 0);
+          return null;
+        }
+        if (sd.mode === 'scale') {
+          const h = Number(sd.height) || 0;
+          if (h > 0) return h;
+          const hit = SCALE_PRESETS.find(p => p.code === sd.scale);
+          return hit ? hit.estCm : null;
+        }
+        if (sd.isLifeSize) return 165;
+        const h = Number(sd.height) || 0, w = Number(sd.width) || 0;
+        if (h > 0) return h;
+        if (w > 0) return w;
+        return null;
+      },
+      // R9 #5 取得立牌／立體高度區間（不含純紙類規格）
+      getItemHeightBucket(it) {
+        const sd = this.getEffectiveSizeData(it);
+        if (!sd) return '';
+        if (sd.mode !== 'dimension' && sd.mode !== 'scale') return '';
+        const h = sd.isLifeSize ? 165 : (Number(sd.height) || 0);
+        if (!(h > 0)) return '';
+        if (sd.isPlus && h >= 25) return 'gt25';
+        if (h < 12) return 'lt12';
+        if (h < 18) return '12to18';
+        if (h < 25) return '18to25';
+        return 'gt25';
+      },
+
+      // R9 #7 前後端版本號相容性檢查（比對 major.minor，並支援 PWA 一鍵清快取重載）
+      parseMajorMinor(ver) {
+        const m = String(ver || '').match(/(\d+)\.(\d+)/);
+        return m ? `${m[1]}.${m[2]}` : '';
+      },
+      checkBackendVersion(scriptVer) {
+        this.backendScriptVersion = scriptVer || 'legacy';
+        this.renderVersionMismatchBanner();
+      },
+      renderVersionMismatchBanner() {
+        const el = document.getElementById('version-mismatch-banner');
+        if (!el || this.versionWarningDismissed) return;
+        const prof = this.getActiveProfile();
+        if (!prof || !prof.apiUrl || !this.backendScriptVersion) {
+          el.classList.add('hidden');
+          return;
+        }
+        const feMM = this.parseMajorMinor(APP_VERSION);
+        const beMM = this.parseMajorMinor(this.backendScriptVersion);
+        if (beMM && feMM === beMM) {
+          el.classList.add('hidden');
+          return;
+        }
+        const beLabel = this.backendScriptVersion === 'legacy' ? '舊版（未回傳版本號）' : this.backendScriptVersion;
+        el.classList.remove('hidden');
+        el.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span>⚠️ <strong>版本提醒：</strong>前端為 <code>${U.esc(APP_VERSION)}</code>，後端 Code.gs 為 <code>${U.esc(beLabel)}</code>。建議至 Apps Script 更新程式碼並從「管理部署作業 → 建立新版本」重新部署！</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="App.openGuideModal('deploy')" class="ui-btn ui-btn-accent text-[11px] py-0.5 px-2">📋 看更新步驟</button>
+              <button type="button" onclick="App.versionWarningDismissed=true; document.getElementById('version-mismatch-banner').classList.add('hidden');" class="ui-btn text-[11px] py-0.5 px-2">略過</button>
+            </div>
+          </div>`;
+      },
+      async forceReloadApp() {
+        this.toast('🔄 正在清除快取並重新載入最新版...');
+        try {
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(r => r.unregister()));
+          }
+        } catch (e) {}
+        const u = new URL(window.location.href);
+        u.searchParams.set('_v', String(Date.now()));
+        window.location.replace(u.toString());
+      },
       getAllMembers(includeHidden = false) {
         const overrides = (this.db.meta && this.db.meta.memberNickOverrides) || {};
         const base = DEFAULT_MEMBERS.map(m => ({
@@ -3641,6 +4133,7 @@
           if (f.seller && it.seller !== f.seller) return false;
           if (f.currency && it.currency !== f.currency) return false;
           if (f.tag && !(it.tags || []).includes(f.tag)) return false;
+          if (f.heightBucket && this.getItemHeightBucket(it) !== f.heightBucket) return false;
 
           // 排除 (NOT) 篩選
           const ex = f.exclude;
@@ -3813,13 +4306,26 @@
         });
         const preorderTimeline = Object.entries(preorderTimelineMap).sort((a, b) => a[0].localeCompare(b[0]));
 
-        // 9. 收納方式與尺寸分佈
-        const storageMap = {}, sizeMap = {};
+        // 9. 收納方式與三區尺寸分佈（紙類規格 / 卡片色紙拍立得親簽 / 立牌立體高度區間）
+        const storageMap = {}, sizeMap = {}, paperSizeMap = {}, cardSizeMap = {}, heightBucketMap = {};
         activeItems.forEach(it => {
           const q = Number(it.qty) || 1;
           const st = it.storage || '未填收納';
           storageMap[st] = (storageMap[st] || 0) + q;
           if (it.size) sizeMap[it.size] = (sizeMap[it.size] || 0) + q;
+          const sd = this.getEffectiveSizeData(it);
+          const hasSize = !!(it.size || (sd && (sd.code || sd.cardFormat || sd.width || sd.height || sd.scale || sd.isLifeSize)));
+          if (!hasSize) return;
+          if (sd.mode === 'paper') {
+            const k = sd.code || it.size;
+            if (k) paperSizeMap[k] = (paperSizeMap[k] || 0) + q;
+          } else if (sd.mode === 'card') {
+            const k = sd.code || (sd.cardFormat ? [sd.cardFormat, sd.orientation].filter(Boolean).join(' ') : ((sd.width && sd.height) ? `${sd.width}×${sd.height}cm` : it.size));
+            if (k) cardSizeMap[k] = (cardSizeMap[k] || 0) + q;
+          } else {
+            const b = this.getItemHeightBucket(it);
+            if (b) heightBucketMap[b] = (heightBucketMap[b] || 0) + q;
+          }
         });
 
         // 10. 稀有收藏專區
@@ -3904,6 +4410,9 @@
           overduePreorders,
           storageMap,
           sizeMap,
+          paperSizeMap,
+          cardSizeMap,
+          heightBucketMap,
           rareStats,
           annualTrend,
           yoy: { nowYear, nowMonth, thisYearYtdSpend: Math.round(thisYearYtdSpend), lastYearYtdSpend: Math.round(lastYearYtdSpend), thisYearYtdQty, lastYearYtdQty },
@@ -3974,6 +4483,8 @@
         await this.hydrateLocalBlobs();
         this.applyAppearance();
         this.checkBackupReminder();
+        this.renderVersionMismatchBanner();
+        this.renderWelcomeAndDemoBanners();
         this.renderUnsavedDraftBanner();
         this.renderPreorderBanner();
         this.renderSmartTabs();
@@ -4296,6 +4807,15 @@
           </div>
 
           <div>
+            <div class="font-bold text-[11px] text-muted mb-1.5">📏 立牌／立體高度區間</div>
+            <div class="flex flex-wrap gap-1">
+              ${HEIGHT_BUCKETS.map(b => `
+                <button type="button" onclick="App.setScalarFilter('heightBucket', '${f.heightBucket === b.id ? '' : b.id}')" class="ui-chip text-[11px] cursor-pointer ${f.heightBucket === b.id ? 'ui-chip-active font-bold' : ''}">${U.esc(b.label)}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
             <div class="font-bold text-[11px] text-muted mb-1.5">特殊屬性標籤</div>
             <div class="flex flex-wrap gap-1">
               ${this.getAllSpecialAttrs().map(sp => `<button type="button" onclick="App.toggleArrayFilter('specials','${U.esc(sp)}')" class="${chipClass('specials', sp)}">${U.esc(sp)}</button>`).join('')}
@@ -4339,6 +4859,10 @@
         }
         if (f.isGraduated) pills.push('🎓 畢業生');
         if (f.isPonytail) pills.push('🎀 馬尾／雙馬尾');
+        if (f.heightBucket) {
+          const hb = HEIGHT_BUCKETS.find(b => b.id === f.heightBucket);
+          pills.push(`📏 高度：${hb ? hb.label : f.heightBucket}`);
+        }
         if (f.eventYear) pills.push(`🗓️ ${/^\d{4}$/.test(String(f.eventYear)) ? f.eventYear + ' 年' : f.eventYear}`);
         if (f.illustrator) pills.push(`🎨 繪師：${f.illustrator}`);
         if (f.circle) pills.push(`🏠 社團：${f.circle}`);
@@ -4593,12 +5117,29 @@
           },
           storageSize: () => {
             const storages = Object.entries(st.storageMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
-            const sizes = Object.entries(st.sizeMap).sort((a, b) => b[1] - a[1]).slice(0, 8);
+            const paperList = Object.entries(st.paperSizeMap || {}).sort((a, b) => b[1] - a[1]).slice(0, 8);
+            const cardList = Object.entries(st.cardSizeMap || {}).sort((a, b) => b[1] - a[1]).slice(0, 8);
+            const hbMap = st.heightBucketMap || {};
+            const hbList = HEIGHT_BUCKETS.map(b => ({ ...b, count: hbMap[b.id] || 0 })).filter(b => b.count > 0);
             const maxS = Math.max(1, ...storages.map(s => s[1]));
             return `
               <h3 class="font-bold text-xs mb-2">🗄️ 收納方式與尺寸分佈</h3>
               <div class="space-y-1 mb-2">${storages.map(([k, v]) => barRow(U.esc(k), `${v} 件`, (v / maxS) * 100, '#14b8a6')).join('') || '<div class="text-xs text-muted text-center">尚無資料</div>'}</div>
-              ${sizes.length ? `<div class="flex flex-wrap gap-1 pt-1 border-t" style="border-color: var(--border);">${sizes.map(([s, v]) => `<span class="ui-chip text-[10px]">${U.esc(s)} ×${v}</span>`).join('')}</div>` : ''}`;
+              ${paperList.length ? `
+                <div class="pt-1.5 mt-1.5 border-t space-y-1" style="border-color: var(--border);">
+                  <div class="text-[10px] font-bold text-muted">📄 紙類／掛軸／特典規格</div>
+                  <div class="flex flex-wrap gap-1">${paperList.map(([s, v]) => `<span class="ui-chip text-[10px]">${U.esc(s)} ×${v}</span>`).join('')}</div>
+                </div>` : ''}
+              ${cardList.length ? `
+                <div class="pt-1.5 mt-1.5 border-t space-y-1" style="border-color: var(--border);">
+                  <div class="text-[10px] font-bold text-muted">🃏 卡片／色紙／拍立得／親簽</div>
+                  <div class="flex flex-wrap gap-1">${cardList.map(([s, v]) => `<span class="ui-chip text-[10px]">${U.esc(s)} ×${v}</span>`).join('')}</div>
+                </div>` : ''}
+              ${hbList.length ? `
+                <div class="pt-1.5 mt-1.5 border-t space-y-1" style="border-color: var(--border);">
+                  <div class="text-[10px] font-bold text-muted">📏 立牌／立體高度區間（點擊篩選）</div>
+                  <div class="flex flex-wrap gap-1">${hbList.map(b => `<button type="button" onclick="App.setScalarFilter('heightBucket','${b.id}')" class="ui-chip text-[10px] cursor-pointer hover:opacity-80">${U.esc(b.label)} <strong>×${b.count}</strong></button>`).join('')}</div>
+                </div>` : ''}`;
           },
           rareZone: () => `
             <h3 class="font-bold text-xs mb-2">💎 稀有收藏專區統計</h3>
@@ -4704,6 +5245,14 @@
             const pa = (Number(a.totalPrice) || 0) * (fx[a.currency || 'TWD'] || 1);
             const pb = (Number(b.totalPrice) || 0) * (fx[b.currency || 'TWD'] || 1);
             return pb - pa;
+          }
+          if (mode === 'sizeDesc' || mode === 'sizeAsc') {
+            const sa = this.getItemSizeSortCm(a);
+            const sb = this.getItemSizeSortCm(b);
+            if (sa == null && sb == null) return 0;
+            if (sa == null) return 1;
+            if (sb == null) return -1;
+            return mode === 'sizeDesc' ? (sb - sa) : (sa - sb);
           }
           if (mode === 'hotness') {
             const ha = Math.max(0, ...(a.memberIds || []).map(id => memberFreq[id] || 0));
@@ -5763,12 +6312,17 @@
         const pop = document.getElementById('search-suggest-pop');
         if (!pop) return;
         const q = String(val || '').trim().toLowerCase();
-        if (!q) { pop.classList.add('hidden'); pop.innerHTML = ''; return; }
+        const tipHtml = `<div class="px-2.5 py-1.5 text-[10px] text-muted bg-black/[0.03] dark:bg-white/[0.04] rounded-b-lg leading-relaxed">💡 <strong>搜尋技巧：</strong>支援多關鍵字空白交集（例：<code>拉普 雙馬尾 立牌</code>）、屆數（<code>107</code>）與日／英文別名搜尋</div>`;
+        if (!q) {
+          pop.innerHTML = tipHtml;
+          pop.classList.remove('hidden');
+          return;
+        }
 
         const rows = [];
         // 1. 成員比對（點選直接開推角圖鑑牆）
         const matchedMembers = this.getAllMembers(false).filter(m =>
-          [m.nick, m.jp, m.en, m.gen, ...(m.aliases || [])].join(' ').toLowerCase().includes(q)
+          [m.nick, m.name, m.en, m.gen, ...(m.aliases || [])].join(' ').toLowerCase().includes(q)
         ).slice(0, 4);
         matchedMembers.forEach(m => {
           rows.push(`<button type="button" onmousedown="event.preventDefault(); App.hideSearchSuggestions(); App.openMemberShowcaseModal('${U.esc(m.id)}')" class="w-full px-2.5 py-1.5 text-left text-xs hover:bg-black/5 flex items-center justify-between gap-2">
@@ -5816,13 +6370,8 @@
           </button>`);
         });
 
-        if (rows.length === 0) {
-          pop.classList.add('hidden');
-          pop.innerHTML = '';
-        } else {
-          pop.innerHTML = `<div class="divide-y" style="border-color:var(--border);">${rows.join('')}</div>`;
-          pop.classList.remove('hidden');
-        }
+        pop.innerHTML = (rows.length > 0 ? `<div class="divide-y" style="border-color:var(--border);">${rows.join('')}</div>` : '') + tipHtml;
+        pop.classList.remove('hidden');
       },
       hideSearchSuggestions() {
         const pop = document.getElementById('search-suggest-pop');
@@ -5866,7 +6415,7 @@
         this.filters = {
           search: '', notMode: false, branches: [], gens: [], memberIds: [], statuses: [], origins: [],
           sources: [], types: [], styleTags: [], conditions: [], storages: [], specials: [], isGraduated: false,
-          isPonytail: false, eventYear: '', illustrator: '', circle: '', seller: '', currency: '', tag: '', health: '',
+          isPonytail: false, eventYear: '', illustrator: '', circle: '', seller: '', currency: '', tag: '', health: '', heightBucket: '',
           exclude: { memberIds: [], statuses: [], origins: [], types: [], styleTags: [], specials: [], branches: [] }
         };
         this.prefs.savedQuickFilters = null;
@@ -6103,6 +6652,12 @@
         let form;
         if (existing) {
           form = JSON.parse(JSON.stringify(existing));
+          form.images = Array.isArray(form.images) ? form.images : [];
+          form.links = Array.isArray(form.links) ? form.links : [];
+          form.tags = Array.isArray(form.tags) ? form.tags : [];
+          form.specials = Array.isArray(form.specials) ? form.specials : [];
+          form.memberIds = Array.isArray(form.memberIds) ? form.memberIds : [];
+          form.branches = Array.isArray(form.branches) ? form.branches : [];
           form.styleTags = this.getItemStyleTags(existing);
           form.circle = existing.circle || '';
           form.boothNo = existing.boothNo || '';
@@ -6113,6 +6668,10 @@
           form.eventEdition = this.getItemEdition(existing);
           form.editionMode = this.getEditionModeForSource(existing.source, form.eventEdition);
           form.eventYear = existing.eventYear || '';
+          form.sizeData = existing.sizeData && typeof existing.sizeData === 'object'
+            ? { mode: this.getSizeModeForType(existing.type), code: '', orientation: '', cardFormat: '', width: '', height: '', base: '', scale: '', isPlus: false, isLifeSize: false, ...JSON.parse(JSON.stringify(existing.sizeData)) }
+            : this.parseLegacySizeToSizeData(existing.size || '', existing.type || '');
+          form._expandDimExtra = !!(form.sizeData.width || form.sizeData.base);
           form._origExpectedDate = existing.expectedDate || '';
           form._removedDriveFileIds = [];
         } else {
@@ -6151,6 +6710,7 @@
             storage: this.db.meta.defaultStorage || '', // R7 #4 自動套用預設收納方式
             storageLocation: '',
             size: '',
+            sizeData: null,
             specials: tabCrit.specials ? [...tabCrit.specials] : [],
             tags: [],
             currency: this.getAllCurrencies()[0] || 'TWD',
@@ -6178,6 +6738,10 @@
             ...(prefillOverride || {})
           };
           form.editionMode = this.getEditionModeForSource(form.source, form.eventEdition);
+          form.sizeData = form.sizeData && typeof form.sizeData === 'object'
+            ? { mode: this.getSizeModeForType(form.type), code: '', orientation: '', cardFormat: '', width: '', height: '', base: '', scale: '', isPlus: false, isLifeSize: false, ...form.sizeData }
+            : this.parseLegacySizeToSizeData(form.size || '', form.type || '');
+          form._expandDimExtra = !!(form.sizeData.width || form.sizeData.base);
           this.syncAutoFieldsOnForm(form);
         }
 
@@ -6454,7 +7018,7 @@
                       <button type="button" onclick="App.toggleInlineVocabBox('styles')" class="text-[11px] font-bold hover:underline" style="color: var(--accent);">＋原地新增造型</button>
                     </div>
                     <div id="inline-add-styles" class="hidden flex gap-1.5">
-                      <input id="inline-inp-styles" type="text" placeholder="輸入新造型（例：眼鏡、兔女郎）" class="ui-input flex-1 text-xs py-1" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.commitInlineVocab('styles');}" />
+                      <input id="inline-inp-styles" type="text" placeholder="可用逗號一次新增多個（例：眼鏡, 兔女郎）" class="ui-input flex-1 text-xs py-1" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.commitInlineVocab('styles');}" />
                       <button type="button" onclick="App.commitInlineVocab('styles')" class="ui-btn ui-btn-accent text-xs py-1 px-2.5">加入</button>
                     </div>
                     <div class="flex flex-wrap gap-1 p-2 rounded-xl border" style="border-color: var(--border); background: var(--card);">
@@ -6474,14 +7038,22 @@
                           <label class="text-[11px] font-bold">周邊類型</label>
                           <button type="button" onclick="App.toggleInlineVocabBox('types')" class="text-[10px] font-bold hover:underline" style="color:var(--accent);">＋新增</button>
                         </div>
-                        <select onchange="App.onFormTypeSelect(this.value)" class="ui-input w-full text-xs">
+                        <select id="fm-type-select" onchange="App.onFormTypeSelect(this.value)" class="ui-input w-full text-xs">
                           ${types.map(t => `<option value="${U.esc(t.name)}" ${f.type === t.name ? 'selected' : ''}>${t.icon} ${U.esc(t.name)}</option>`).join('')}
                           ${isCustomType ? `<option value="${U.esc(f.type)}" selected>📦 ${U.esc(f.type)}</option>` : ''}
                           <option value="__custom__">＋ 新增其他類型...</option>
                         </select>
-                        <div id="inline-add-types" class="hidden flex gap-1 mt-1">
-                          <input id="inline-inp-types" type="text" placeholder="新類型（例：壓克力磚）" class="ui-input flex-1 text-xs py-0.5" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.commitInlineVocab('types');}" />
-                          <button type="button" onclick="App.commitInlineVocab('types')" class="ui-btn ui-btn-accent text-[10px] py-0.5 px-2">加</button>
+                        <div id="inline-add-types" class="hidden space-y-1 mt-1">
+                          <div class="flex gap-1">
+                            <input id="inline-inp-types" type="text" placeholder="可用逗號新增多個（例：壓克力磚, 吊飾）" class="ui-input flex-1 text-xs py-0.5" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.commitInlineVocab('types');}" />
+                            <button type="button" onclick="App.commitInlineVocab('types')" class="ui-btn ui-btn-accent text-[10px] py-0.5 px-2">加</button>
+                          </div>
+                          <div class="flex items-center gap-1 text-[10px] text-muted">
+                            <span>預設尺寸模式：</span>
+                            <select id="inline-type-sizemode" class="ui-input text-[10px] py-0.5 px-1 flex-1">
+                              ${SIZE_MODES.map(m => `<option value="${m.id}" ${m.id === 'dimension' ? 'selected' : ''}>${m.label}</option>`).join('')}
+                            </select>
+                          </div>
                         </div>
                       </div>
                       ${quickMode ? `
@@ -6509,7 +7081,7 @@
                             <option value="__custom__">＋ 新增${f.origin === '同人' ? '同人場次' : '官方來源'}...</option>
                           </select>
                           <div id="inline-add-source" class="hidden flex gap-1 mt-1">
-                            <input id="inline-inp-source" type="text" placeholder="新${f.origin === '同人' ? '同人場次' : '官方企劃'}名稱" class="ui-input flex-1 text-xs py-0.5" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.commitInlineVocab('source');}" />
+                            <input id="inline-inp-source" type="text" placeholder="可用逗號新增多個（例：場次A, 場次B）" class="ui-input flex-1 text-xs py-0.5" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.commitInlineVocab('source');}" />
                             <button type="button" onclick="App.commitInlineVocab('source')" class="ui-btn ui-btn-accent text-[10px] py-0.5 px-2">加</button>
                           </div>
                         </div>`}
@@ -6686,7 +7258,7 @@
                           </div>
                         </div>` : ''}
 
-                      <div class="grid grid-cols-1 sm:grid-cols-${showSize ? 3 : 2} gap-2">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
                           <div class="flex items-center justify-between mb-1">
                             <label class="text-[11px] font-bold">收納方式</label>
@@ -6695,7 +7267,7 @@
                           <input id="fm-storage-input" list="dl-storages" value="${U.esc(f.storage || '')}" oninput="App._editingForm.storage=this.value" placeholder="展示框 / 資料冊..." class="ui-input w-full text-xs" />
                           <datalist id="dl-storages">${storages.map(s => `<option value="${U.esc(s)}">`).join('')}</datalist>
                           <div id="inline-add-storages" class="hidden flex gap-1 mt-1">
-                            <input id="inline-inp-storages" type="text" placeholder="新收納方式（例：防潮箱）" class="ui-input flex-1 text-xs py-0.5" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.commitInlineVocab('storages');}" />
+                            <input id="inline-inp-storages" type="text" placeholder="可用逗號一次新增多個（例：防潮箱, 展示櫃）" class="ui-input flex-1 text-xs py-0.5" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.commitInlineVocab('storages');}" />
                             <button type="button" onclick="App.commitInlineVocab('storages')" class="ui-btn ui-btn-accent text-[10px] py-0.5 px-2">加</button>
                           </div>
                         </div>
@@ -6703,13 +7275,10 @@
                           <label class="text-[11px] font-bold block mb-1">具體收納位置</label>
                           <input type="text" value="${U.esc(f.storageLocation || '')}" oninput="App._editingForm.storageLocation=this.value" placeholder="如：書櫃 A 層右側" class="ui-input w-full text-xs" />
                         </div>
-                        ${showSize ? `
-                        <div>
-                          <label class="text-[11px] font-bold block mb-1">規格／尺寸</label>
-                          <input list="dl-sizes" value="${U.esc(f.size || '')}" oninput="App._editingForm.size=this.value" placeholder="B2 / A4 / 等身 / 15cm" class="ui-input w-full text-xs" />
-                          <datalist id="dl-sizes">${SIZE_PRESETS.map(s => `<option value="${s}">`).join('')}</datalist>
-                        </div>` : ''}
                       </div>
+
+                      <!-- R9 四模式智慧尺寸系統（紙類規格 / 卡片色紙拍立得親簽 / 立牌等身掛軸公分數 / 公仔比例） -->
+                      ${showSize ? `<div id="fm-size-widget-box">${this.renderFormSizeWidget(f)}</div>` : ''}
 
                       <div class="grid grid-cols-1 sm:grid-cols-${1 + (showSeller ? 1 : 0) + (showJan ? 1 : 0)} gap-2">
                         <div>
@@ -6752,14 +7321,14 @@
                         </div>` : ''}
                       </div>` : ''}
 
-                      <!-- R7 C6 + R8 #4 特殊屬性標籤（原地新增免跳出表單） -->
+                      <!-- R7 C6 + R8 #4 + R9 #11 特殊屬性標籤（原地逗號批次新增免跳出表單） -->
                       <div class="space-y-1">
                         <div class="flex items-center justify-between">
                           <label class="text-[11px] font-bold">特殊屬性標籤（可至設定自由增刪）</label>
                           <button type="button" onclick="App.toggleInlineVocabBox('specials')" class="text-[10px] font-bold hover:underline" style="color:var(--accent);">＋原地新增標籤</button>
                         </div>
                         <div id="inline-add-specials" class="hidden flex gap-1.5">
-                          <input id="inline-inp-specials" type="text" placeholder="新特殊屬性（例：🎁 會場限定）" class="ui-input flex-1 text-xs py-0.5" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.commitInlineVocab('specials');}" />
+                          <input id="inline-inp-specials" type="text" placeholder="可用逗號一次新增多個（例：會場限定, 親筆塗鴉）" class="ui-input flex-1 text-xs py-0.5" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.commitInlineVocab('specials');}" />
                           <button type="button" onclick="App.commitInlineVocab('specials')" class="ui-btn ui-btn-accent text-[10px] py-0.5 px-2">加入</button>
                         </div>
                         <div class="flex flex-wrap gap-1">
@@ -6931,14 +7500,9 @@
       },
       onFormTypeSelect(val) {
         if (val === '__custom__') {
-          const custom = prompt('請輸入自訂周邊類型（例如：壓克力磚、吊飾）：');
-          if (custom && custom.trim()) {
-            const t = custom.trim();
-            this._editingForm.type = t;
-            this.addVocabTerm('types', t, '📦');
-            this.syncAutoFieldsOnForm(this._editingForm);
-          }
-          this.renderItemFormModal();
+          this.toggleInlineVocabBox('types');
+          const sel = document.getElementById('fm-type-select');
+          if (sel) sel.value = this._editingForm.type || '';
           return;
         }
         this.onFormTypeChange(val);
@@ -7001,7 +7565,7 @@
         this.saveUnsavedFormDraft();
         this.renderItemFormModal();
       },
-      // R8 #4 表單內原地新增詞條（不跳出表單、不開瀏覽器 prompt，自動選中！）
+      // R8 #4 + R9 #11 表單內原地新增詞條（支援逗號一次批次新增多個，不跳出表單、自動勾選套用！）
       toggleInlineVocabBox(key) {
         const box = document.getElementById('inline-add-' + key);
         if (!box) return;
@@ -7016,28 +7580,38 @@
         const inp = document.getElementById('inline-inp-' + key);
         const val = inp ? inp.value.trim() : '';
         if (!val) return;
+        const terms = this.splitBatchTerms(val);
+        if (terms.length === 0) return;
+
+        let res = { added: [], skipped: 0 };
         if (key === 'source') {
           const cat = this._editingForm.origin === '官方' ? 'officialSources' : 'doujinSources';
-          this.addVocabTerm(cat, val);
-          this._editingForm.source = val;
+          res = this.addVocabTermsBatch(cat, val);
+          this._editingForm.source = terms[0];
         } else if (key === 'types') {
-          this.addVocabTerm('types', val, '📦');
-          this._editingForm.type = val;
+          const smSel = document.getElementById('inline-type-sizemode');
+          const sizeMode = smSel ? smSel.value : 'dimension';
+          res = this.addVocabTermsBatch('types', val, { icon: '📦', sizeMode });
+          this._editingForm.type = terms[0];
+          this._editingForm.sizeData = this.ensureFormSizeData(this._editingForm);
+          this._editingForm.sizeData.mode = this.getSizeModeForType(terms[0]);
           this.syncAutoFieldsOnForm(this._editingForm);
         } else if (key === 'styles') {
-          this.addVocabTerm('styles', val, '✨');
-          this._editingForm.styleTags = [...new Set([...(this._editingForm.styleTags || []), val])];
+          res = this.addVocabTermsBatch('styles', val, { icon: '✨' });
+          this._editingForm.styleTags = [...new Set([...(this._editingForm.styleTags || []), ...terms])];
           this.syncAutoFieldsOnForm(this._editingForm);
         } else if (key === 'storages') {
-          this.addVocabTerm('storages', val);
-          this._editingForm.storage = val;
+          res = this.addVocabTermsBatch('storages', val);
+          this._editingForm.storage = terms[0];
         } else if (key === 'specials') {
-          this.addVocabTerm('specials', val);
-          this._editingForm.specials = [...new Set([...(this._editingForm.specials || []), val])];
+          res = this.addVocabTermsBatch('specials', val);
+          this._editingForm.specials = [...new Set([...(this._editingForm.specials || []), ...terms])];
         }
         this.saveUnsavedFormDraft();
         this.renderItemFormModal();
-        this.toast(`✅ 已原地新增並套用「${val}」`);
+        const addCount = res.added.length;
+        const skipMsg = res.skipped > 0 ? `（略過重複 ${res.skipped} 項）` : '';
+        this.toast(addCount > 0 ? `✅ 已新增並套用 ${addCount} 筆：${res.added.join('、')}${skipMsg}` : `✅ 已直接套用既有詞條：${terms.join('、')}`);
       },
       // R8 #19 原定價 vs 入手價 溢價／省價即時對比標籤
       renderPriceDiffBadgeHtml(origVal, paidVal) {
@@ -7173,14 +7747,341 @@
           if (uEl) uEl.value = savedUrl;
         }
       },
+      ensureFormSizeData(f) {
+        if (!f) return this.parseLegacySizeToSizeData('', '');
+        if (!f.sizeData || typeof f.sizeData !== 'object') {
+          f.sizeData = this.parseLegacySizeToSizeData(f.size || '', f.type || '');
+        }
+        return f.sizeData;
+      },
       onFormTypeChange(val) {
         const f = this._editingForm;
+        if (!f) return;
         f.type = val;
+        const sd = this.ensureFormSizeData(f);
+        const targetMode = this.getSizeModeForType(val);
+        // 只要目前尚未填寫明確尺寸數值，或切換到同類型預設模式時自動切換尺寸模式
+        const hasFilled = !!(sd.code || sd.height || sd.width || sd.scale || sd.cardFormat || sd.isLifeSize);
+        if (!hasFilled || sd.mode !== targetMode) {
+          if (!hasFilled) sd.mode = targetMode;
+          else sd.mode = targetMode;
+        }
         if (f.autoName) {
           this.syncAutoFieldsOnForm(f);
           const nm = document.getElementById('fm-name');
           if (nm) nm.value = f.name;
         }
+        this.refreshFormSizeWidget();
+        this.saveUnsavedFormDraft();
+      },
+      refreshFormSizeWidget() {
+        const f = this._editingForm;
+        if (!f) return;
+        const sd = this.ensureFormSizeData(f);
+        f.size = this.formatSizeDataToString(sd, f.type);
+        const box = document.getElementById('fm-size-widget-box');
+        if (box) box.innerHTML = this.renderFormSizeWidget(f);
+      },
+      updateFormSizePreviewOnly() {
+        const f = this._editingForm;
+        if (!f) return;
+        const sd = this.ensureFormSizeData(f);
+        f.size = this.formatSizeDataToString(sd, f.type);
+        const el = document.getElementById('fm-size-live-preview');
+        if (el) el.textContent = f.size ? `✨ ${f.size}` : '未填寫';
+        this.saveUnsavedFormDraft();
+      },
+      renderFormSizeWidget(f) {
+        const sd = this.ensureFormSizeData(f);
+        const mode = sd.mode || this.getSizeModeForType(f.type);
+        sd.mode = mode;
+        const preview = this.formatSizeDataToString(sd, f.type);
+        const isTapestry = String(f.type || '').includes('掛軸');
+
+        let modeBody = '';
+        if (mode === 'paper') {
+          const presets = this.getAllPaperPresets();
+          const selPreset = presets.find(p => p.code === sd.code);
+          modeBody = `
+            <div class="space-y-2">
+              <div class="flex flex-wrap gap-1">
+                ${presets.map(p => {
+                  const active = sd.code === p.code;
+                  const safeC = U.esc(p.code).replace(/'/g, "\\'");
+                  return `<button type="button" onclick="App.setFormPaperCode('${safeC}')" class="ui-chip text-[11px] cursor-pointer ${active ? 'ui-chip-active font-bold' : ''}" title="${U.esc(p.cm || '')}">${U.esc(p.code)}</button>`;
+                }).join('')}
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] text-muted">方向（選填）：</span>
+                  ${['直式', '橫式'].map(o => `
+                    <button type="button" onclick="App.setFormSizeOrientation('${o}')" class="ui-chip text-[11px] cursor-pointer ${sd.orientation === o ? 'ui-chip-active font-bold' : ''}">${o === '直式' ? '▯ 直式' : '▭ 橫式'}</button>
+                  `).join('')}
+                  ${selPreset && selPreset.cm ? `<span id="fm-paper-cm-hint" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10">📐 ${U.esc(selPreset.cm)}</span>` : '<span id="fm-paper-cm-hint" class="text-[10px] text-muted">點選規格自動顯示公分對照</span>'}
+                </div>
+                <button type="button" onclick="document.getElementById('fm-custom-paper-box')?.classList.toggle('hidden')" class="text-[10px] font-bold hover:underline" style="color:var(--accent);">＋自訂紙類規格</button>
+              </div>
+              <div id="fm-custom-paper-box" class="hidden flex flex-wrap gap-1.5 p-2 rounded-lg border" style="border-color: var(--border); background: var(--card);">
+                <input id="fm-custom-paper-code" type="text" placeholder="規格名（例：B2特規、長條海報）" class="ui-input flex-1 min-w-[120px] text-xs py-0.5" />
+                <input id="fm-custom-paper-cm" type="text" placeholder="選填公分（例：30 × 80 cm）" class="ui-input flex-1 min-w-[120px] text-xs py-0.5" />
+                <button type="button" onclick="App.addCustomPaperSizeFromForm()" class="ui-btn ui-btn-accent text-[11px] py-0.5 px-2.5">儲存並套用</button>
+              </div>
+            </div>`;
+        } else if (mode === 'card') {
+          const presets = this.getAllCardPresets();
+          modeBody = `
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] text-muted">樣式（親簽/特典適用）：</span>
+                ${CARD_FORMATS.map(cf => `
+                  <button type="button" onclick="App.setFormCardFormat('${cf.id}')" class="ui-chip text-[11px] cursor-pointer ${sd.cardFormat === cf.id ? 'ui-chip-active font-bold' : ''}">${cf.label}</button>
+                `).join('')}
+                <span class="text-muted text-[10px] mx-0.5">|</span>
+                ${['直式', '橫式'].map(o => `
+                  <button type="button" onclick="App.setFormSizeOrientation('${o}')" class="ui-chip text-[11px] cursor-pointer ${sd.orientation === o ? 'ui-chip-active font-bold' : ''}">${o === '直式' ? '▯ 直式' : '▭ 橫式'}</button>
+                `).join('')}
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[10px] text-muted">常用色紙／拍立得／明信片／信封一鍵帶入：</span>
+                  <button type="button" onclick="document.getElementById('fm-custom-card-box')?.classList.toggle('hidden')" class="text-[10px] font-bold hover:underline" style="color:var(--accent);">＋自訂常用尺寸</button>
+                </div>
+                <div class="flex flex-wrap gap-1">
+                  ${presets.map(p => {
+                    const active = sd.code === p.code;
+                    const safeC = U.esc(p.code).replace(/'/g, "\\'");
+                    return `<button type="button" onclick="App.applyFormCardPreset('${safeC}')" class="ui-chip text-[10px] cursor-pointer ${active ? 'ui-chip-active font-bold' : ''}">${U.esc(p.code)} <span class="opacity-70 font-mono">${p.w}×${p.h}</span></button>`;
+                  }).join('')}
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="text-[10px] text-muted">寬 (cm)
+                  <input id="fm-card-w" type="number" step="0.1" min="0" inputmode="decimal" value="${U.esc(sd.width || '')}" oninput="App.onFormSizeDimInput('width', this.value)" placeholder="例：12" class="ui-input w-full text-xs mt-0.5 font-mono" />
+                </label>
+                <label class="text-[10px] text-muted">高 (cm)
+                  <input id="fm-card-h" type="number" step="0.1" min="0" inputmode="decimal" value="${U.esc(sd.height || '')}" oninput="App.onFormSizeDimInput('height', this.value)" placeholder="例：13.5" class="ui-input w-full text-xs mt-0.5 font-mono" />
+                </label>
+              </div>
+              <div id="fm-custom-card-box" class="hidden flex flex-wrap gap-1.5 p-2 rounded-lg border" style="border-color: var(--border); background: var(--card);">
+                <input id="fm-custom-card-code" type="text" placeholder="名稱（例：特殊簽名卡）" class="ui-input flex-1 min-w-[110px] text-xs py-0.5" />
+                <input id="fm-custom-card-w" type="number" step="0.1" placeholder="寬 cm" class="ui-input w-20 text-xs py-0.5 font-mono" />
+                <input id="fm-custom-card-h" type="number" step="0.1" placeholder="高 cm" class="ui-input w-20 text-xs py-0.5 font-mono" />
+                <button type="button" onclick="App.addCustomCardSizeFromForm()" class="ui-btn ui-btn-accent text-[11px] py-0.5 px-2.5">儲存並套用</button>
+              </div>
+            </div>`;
+        } else if (mode === 'scale') {
+          modeBody = `
+            <div class="space-y-2">
+              <div class="flex flex-wrap gap-1">
+                ${SCALE_PRESETS.map(sc => {
+                  const active = sd.scale === sc.code;
+                  const safeS = U.esc(sc.code).replace(/'/g, "\\'");
+                  return `<button type="button" onclick="App.setFormScalePreset('${safeS}')" class="ui-chip text-[11px] cursor-pointer ${active ? 'ui-chip-active font-bold' : ''}">${U.esc(sc.code)}</button>`;
+                }).join('')}
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="text-[10px] text-muted shrink-0">實際高度 (cm，選填)：</label>
+                <input id="fm-scale-h" type="number" step="0.5" min="0" inputmode="decimal" value="${U.esc(sd.height || '')}" oninput="App.onFormSizeDimInput('height', this.value)" placeholder="例：24" class="ui-input w-28 text-xs py-0.5 font-mono" />
+                <span class="text-[10px] text-muted">cm</span>
+              </div>
+            </div>`;
+        } else {
+          // dimension（立牌／等身掛軸／娃娃／立體公分數）
+          const showExtra = !!(f._expandDimExtra || sd.width || sd.base);
+          modeBody = `
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center gap-1.5 flex-1 min-w-[150px]">
+                  <label class="text-[11px] font-bold shrink-0">${isTapestry ? '長度 (cm)' : '高 (cm)'}</label>
+                  <input id="fm-dim-h" type="number" step="0.5" min="0" inputmode="decimal" value="${U.esc(sd.height || '')}" oninput="App.onFormSizeDimInput('height', this.value)" placeholder="${isTapestry ? '例：160' : '只填高度即可，例：15'}" class="ui-input flex-1 text-xs font-mono" />
+                </div>
+                <button type="button" onclick="App.toggleFormDimExtra()" class="ui-btn text-[10px] py-1 px-2 shrink-0">${showExtra ? '▾ 收起寬度／底座' : '＋補寬度／底座'}</button>
+              </div>
+              <div class="flex flex-wrap gap-1 items-center">
+                <span class="text-[10px] text-muted shrink-0">${isTapestry ? '常用等身掛軸：' : '立牌常用高度：'}</span>
+                ${isTapestry
+                  ? TAPESTRY_PRESETS.map(p => {
+                      const active = String(sd.height) === String(p.h) && String(sd.width) === String(p.w);
+                      return `<button type="button" onclick="App.applyFormTapestryPreset(${p.w}, ${p.h})" class="ui-chip text-[11px] cursor-pointer font-mono ${active ? 'ui-chip-active font-bold' : ''}">${p.label}cm</button>`;
+                    }).join('')
+                  : STANDEE_HEIGHT_PRESETS.map((p, idx) => {
+                      const active = p.isLifeSize ? !!sd.isLifeSize : (!sd.isLifeSize && String(sd.height) === String(p.h) && !!sd.isPlus === !!p.isPlus);
+                      return `<button type="button" onclick="App.applyFormStandeePreset(${idx})" class="ui-chip text-[11px] cursor-pointer ${active ? 'ui-chip-active font-bold' : ''}">${U.esc(p.label)}</button>`;
+                    }).join('')}
+              </div>
+              ${showExtra ? `
+                <div class="grid grid-cols-2 gap-2 pt-1 border-t" style="border-color: var(--border);">
+                  <label class="text-[10px] text-muted">寬度 (cm，選填)
+                    <input id="fm-dim-w" type="number" step="0.5" min="0" inputmode="decimal" value="${U.esc(sd.width || '')}" oninput="App.onFormSizeDimInput('width', this.value)" placeholder="例：10 / 60" class="ui-input w-full text-xs mt-0.5 font-mono" />
+                  </label>
+                  <label class="text-[10px] text-muted">底座 (cm，選填)
+                    <input id="fm-dim-b" type="number" step="0.5" min="0" inputmode="decimal" value="${U.esc(sd.base || '')}" oninput="App.onFormSizeDimInput('base', this.value)" placeholder="例：6" class="ui-input w-full text-xs mt-0.5 font-mono" />
+                  </label>
+                </div>` : ''}
+            </div>`;
+        }
+
+        return `
+          <div class="p-2.5 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--surface);">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-bold">📐 規格／尺寸</span>
+                <div class="inline-flex flex-wrap rounded-lg border overflow-hidden text-[10px]" style="border-color: var(--border);">
+                  ${SIZE_MODES.map(m => `
+                    <button type="button" data-sizemode-btn="${m.id}" onclick="App.setFormSizeMode('${m.id}')" class="px-2 py-0.5 ${mode === m.id ? 'bg-[var(--accent)] text-white font-bold' : 'hover:bg-black/5'}">${m.label}</button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span id="fm-size-live-preview" class="text-[11px] font-bold font-mono" style="color: var(--accent);">${preview ? `✨ ${U.esc(preview)}` : '未填寫'}</span>
+                ${preview ? `<button type="button" onclick="App.clearFormSize()" class="text-[10px] text-muted hover:text-red-500 px-1" title="清空尺寸">✕</button>` : ''}
+              </div>
+            </div>
+            ${modeBody}
+          </div>`;
+      },
+      setFormSizeMode(mode) {
+        if (!this._editingForm || !['paper', 'card', 'dimension', 'scale'].includes(mode)) return;
+        const sd = this.ensureFormSizeData(this._editingForm);
+        sd.mode = mode;
+        this.refreshFormSizeWidget();
+        this.saveUnsavedFormDraft();
+      },
+      setFormPaperCode(code) {
+        if (!this._editingForm) return;
+        const sd = this.ensureFormSizeData(this._editingForm);
+        sd.mode = 'paper';
+        sd.code = sd.code === code ? '' : code;
+        this.refreshFormSizeWidget();
+        this.saveUnsavedFormDraft();
+      },
+      setFormSizeOrientation(ori) {
+        if (!this._editingForm) return;
+        const sd = this.ensureFormSizeData(this._editingForm);
+        sd.orientation = sd.orientation === ori ? '' : ori;
+        this.refreshFormSizeWidget();
+        this.saveUnsavedFormDraft();
+      },
+      setFormCardFormat(fmt) {
+        if (!this._editingForm) return;
+        const sd = this.ensureFormSizeData(this._editingForm);
+        sd.mode = 'card';
+        sd.cardFormat = sd.cardFormat === fmt ? '' : fmt;
+        this.refreshFormSizeWidget();
+        this.saveUnsavedFormDraft();
+      },
+      applyFormCardPreset(code) {
+        if (!this._editingForm) return;
+        const sd = this.ensureFormSizeData(this._editingForm);
+        sd.mode = 'card';
+        if (sd.code === code) {
+          sd.code = '';
+        } else {
+          const hit = this.getAllCardPresets().find(p => p.code === code);
+          sd.code = code;
+          if (hit) {
+            if (hit.w) sd.width = String(hit.w);
+            if (hit.h) sd.height = String(hit.h);
+          }
+        }
+        this.refreshFormSizeWidget();
+        this.saveUnsavedFormDraft();
+      },
+      onFormSizeDimInput(field, val) {
+        if (!this._editingForm) return;
+        const sd = this.ensureFormSizeData(this._editingForm);
+        sd[field] = String(val || '').trim();
+        if (field === 'height' || field === 'width') {
+          sd.isLifeSize = false;
+          sd.isPlus = false;
+        }
+        this.updateFormSizePreviewOnly();
+      },
+      applyFormStandeePreset(idx) {
+        if (!this._editingForm) return;
+        const p = STANDEE_HEIGHT_PRESETS[idx];
+        if (!p) return;
+        const sd = this.ensureFormSizeData(this._editingForm);
+        sd.mode = 'dimension';
+        sd.height = String(p.h);
+        sd.isPlus = !!p.isPlus;
+        sd.isLifeSize = !!p.isLifeSize;
+        this.refreshFormSizeWidget();
+        this.saveUnsavedFormDraft();
+      },
+      applyFormTapestryPreset(w, h) {
+        if (!this._editingForm) return;
+        const sd = this.ensureFormSizeData(this._editingForm);
+        sd.mode = 'dimension';
+        sd.width = String(w);
+        sd.height = String(h);
+        sd.isPlus = false;
+        sd.isLifeSize = false;
+        this._editingForm._expandDimExtra = true;
+        this.refreshFormSizeWidget();
+        this.saveUnsavedFormDraft();
+      },
+      setFormScalePreset(code) {
+        if (!this._editingForm) return;
+        const sd = this.ensureFormSizeData(this._editingForm);
+        sd.mode = 'scale';
+        sd.scale = sd.scale === code ? '' : code;
+        this.refreshFormSizeWidget();
+        this.saveUnsavedFormDraft();
+      },
+      toggleFormDimExtra() {
+        if (!this._editingForm) return;
+        this._editingForm._expandDimExtra = !this._editingForm._expandDimExtra;
+        this.refreshFormSizeWidget();
+      },
+      clearFormSize() {
+        if (!this._editingForm) return;
+        const curMode = this.ensureFormSizeData(this._editingForm).mode;
+        this._editingForm.sizeData = { mode: curMode, code: '', orientation: '', cardFormat: '', width: '', height: '', base: '', scale: '', isPlus: false, isLifeSize: false };
+        this._editingForm.size = '';
+        this.refreshFormSizeWidget();
+        this.saveUnsavedFormDraft();
+      },
+      addCustomPaperSizeFromForm() {
+        const codeEl = document.getElementById('fm-custom-paper-code');
+        const cmEl = document.getElementById('fm-custom-paper-cm');
+        const code = codeEl ? codeEl.value.trim() : '';
+        const cm = cmEl ? cmEl.value.trim() : '';
+        if (!code) { this.toast('請輸入自訂紙類規格名稱', 'warn'); return; }
+        this.db.meta.customPaperSizes = Array.isArray(this.db.meta.customPaperSizes) ? this.db.meta.customPaperSizes : [];
+        const m = cm.match(/(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)/);
+        const entry = { code, cm, w: m ? Number(m[1]) : 0, h: m ? Number(m[2]) : 0 };
+        const existIdx = this.db.meta.customPaperSizes.findIndex(p => p.code === code);
+        if (existIdx >= 0) this.db.meta.customPaperSizes[existIdx] = entry;
+        else this.db.meta.customPaperSizes.push(entry);
+        this.persistDb(`新增自訂紙類規格：${code}`);
+        const sd = this.ensureFormSizeData(this._editingForm);
+        sd.mode = 'paper';
+        sd.code = code;
+        this.refreshFormSizeWidget();
+        this.toast(`✅ 已儲存並套用紙類規格「${code}」`);
+      },
+      addCustomCardSizeFromForm() {
+        const codeEl = document.getElementById('fm-custom-card-code');
+        const wEl = document.getElementById('fm-custom-card-w');
+        const hEl = document.getElementById('fm-custom-card-h');
+        const code = codeEl ? codeEl.value.trim() : '';
+        const w = wEl ? Number(wEl.value) : 0;
+        const h = hEl ? Number(hEl.value) : 0;
+        if (!code) { this.toast('請輸入自訂尺寸名稱', 'warn'); return; }
+        this.db.meta.customCardSizes = Array.isArray(this.db.meta.customCardSizes) ? this.db.meta.customCardSizes : [];
+        const entry = { code, w: w > 0 ? w : 0, h: h > 0 ? h : 0, group: '自訂' };
+        const existIdx = this.db.meta.customCardSizes.findIndex(p => p.code === code);
+        if (existIdx >= 0) this.db.meta.customCardSizes[existIdx] = entry;
+        else this.db.meta.customCardSizes.push(entry);
+        this.persistDb(`新增自訂卡片尺寸：${code}`);
+        const sd = this.ensureFormSizeData(this._editingForm);
+        sd.mode = 'card';
+        sd.code = code;
+        if (w > 0) sd.width = String(w);
+        if (h > 0) sd.height = String(h);
+        this.refreshFormSizeWidget();
+        this.toast(`✅ 已儲存並套用常用尺寸「${code}」`);
       },
       toggleFormSpecial(sp) {
         const f = this._editingForm;
@@ -7780,8 +8681,24 @@
         const edMode = f.editionMode || this.getEditionModeForSource(f.source, f.eventEdition);
         if (f.source) this.rememberSourceEditionMode(f.source, edMode);
         const edClean = this.formatEditionByMode(f.eventEdition || '', edMode);
+        const sdClean = f.sizeData && typeof f.sizeData === 'object' ? {
+          mode: f.sizeData.mode || this.getSizeModeForType(f.type),
+          code: String(f.sizeData.code || '').trim(),
+          orientation: String(f.sizeData.orientation || '').trim(),
+          cardFormat: String(f.sizeData.cardFormat || '').trim(),
+          width: String(f.sizeData.width || '').trim(),
+          height: String(f.sizeData.height || '').trim(),
+          base: String(f.sizeData.base || '').trim(),
+          scale: String(f.sizeData.scale || '').trim(),
+          isPlus: !!f.sizeData.isPlus,
+          isLifeSize: !!f.sizeData.isLifeSize
+        } : null;
+        const sizeStr = (sdClean ? this.formatSizeDataToString(sdClean, f.type) : '') || String(f.size || '').trim();
+        const hasAnySizeData = !!(sdClean && (sdClean.code || sdClean.orientation || sdClean.cardFormat || sdClean.width || sdClean.height || sdClean.base || sdClean.scale || sdClean.isLifeSize));
         const itemToSave = {
           ...f,
+          size: sizeStr,
+          sizeData: hasAnySizeData ? sdClean : null,
           styleTags: styleTagsClean,
           doujinKitParts: kitPartsClean,
           isPonytail: styleTagsClean.includes('馬尾') || styleTagsClean.includes('雙馬尾'),
@@ -7802,6 +8719,7 @@
         delete itemToSave.isNew;
         delete itemToSave.creatorUrl;
         delete itemToSave.editionMode;
+        delete itemToSave._expandDimExtra;
         delete itemToSave._origExpectedDate;
         delete itemToSave._removedDriveFileIds;
         delete itemToSave._savedAt;
@@ -10407,13 +11325,22 @@
               <!-- 朋友專用 3 分鐘新手設定精靈 -->
               <details class="p-3 rounded-xl border" style="border-color: var(--border); background: var(--card);">
                 <summary class="font-bold cursor-pointer">🧙‍♂️ 朋友專用：3 分鐘新手雲端設定精靈（綁定自己的 Google Drive）</summary>
-                <ol class="list-decimal pl-5 mt-2 space-y-1.5 text-[11px] leading-relaxed">
-                  <li>前往 <a href="https://script.google.com/" target="_blank" rel="noopener noreferrer" class="underline font-bold" style="color:var(--accent);">script.google.com</a> 建立新專案，貼上 <code>Code.gs</code> 完整內容並存檔。</li>
+                <div class="mt-2.5 flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="App.copyBundledCodeGs()" class="ui-btn ui-btn-accent text-xs py-1 px-3">📋 一鍵複製 Code.gs 完整程式碼</button>
+                  <button type="button" onclick="App.openGuideModal('deploy')" class="ui-btn text-xs py-1 px-2.5">📖 查看完整圖文部署教學</button>
+                </div>
+                <ol class="list-decimal pl-5 mt-2.5 space-y-1.5 text-[11px] leading-relaxed">
+                  <li>前往 <a href="https://script.google.com/" target="_blank" rel="noopener noreferrer" class="underline font-bold" style="color:var(--accent);">script.google.com</a> 建立新專案，貼上剛複製的 <code>Code.gs</code> 完整內容並存檔。</li>
                   <li>點選左側齒輪「專案設定」→「指令碼屬性」→ 新增屬性 <code>WRITE_KEY</code>，填入自己記住的密碼。</li>
                   <li>上方函式選單選取 <code>initSystem</code> 按「執行」完成授權（會自動於您的 Drive 建立資料夾與 JSON）。</li>
-                  <li>點右上角「部署」→「新增部署作業」→「網路應用程式」，執行身分選「我」，誰可以存取選「所有人」，部署後複製 <code>/exec</code> 網址。</li>
-                  <li>將網址與密碼貼回上方欄位按「儲存並連線」，您的資料就 100% 獨立存在自己的 Google Drive！</li>
+                  <li>點右上角「部署」→「新增部署作業」→「網路應用程式」，複製產生的 <code>/exec</code> 網址貼回上方欄位按「儲存並連線」。</li>
                 </ol>
+                <div class="mt-2.5 p-2 rounded-lg border border-amber-500/40 bg-amber-500/10 text-[11px] space-y-1">
+                  <div class="font-bold text-amber-800 dark:text-amber-300">✅ 部署防呆 3 大必檢查清單（最常踩雷）：</div>
+                  <div>☑️ <strong>執行身分</strong>：務必選「<strong>我</strong>」</div>
+                  <div>☑️ <strong>誰可以存取</strong>：務必選「<strong>所有人</strong>」（寫入仍受 WRITE_KEY 保護）</div>
+                  <div>☑️ <strong>日後更新程式碼</strong>：請從「管理部署作業」選「<strong>建立新版本</strong>」，網址才不會變！</div>
+                </div>
               </details>
             </div>`;
         } else if (activeTab === 'appearance') {
@@ -10601,10 +11528,14 @@
                   `).join('')}
                 </div>
 
-                <!-- 新增詞條列 ＋ 即時搜尋與未使用篩選 (#2) -->
+                <!-- 新增詞條列 ＋ 即時搜尋與未使用篩選 (#2・R9 #11 支援逗號一次新增多個) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                  <div class="flex gap-1.5">
-                    <input id="vocab-add-input" type="text" placeholder="輸入欲新增的詞條名稱..." class="ui-input flex-1 text-xs py-1" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.addVocabFromSettings('${vCat}');}" />
+                  <div class="flex gap-1.5 flex-wrap sm:flex-nowrap">
+                    <input id="vocab-add-input" type="text" placeholder="可用逗號一次新增多個（例：眼鏡, 兔女郎）" class="ui-input flex-1 min-w-[140px] text-xs py-1" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.addVocabFromSettings('${vCat}');}" />
+                    ${vCat === 'types' ? `
+                      <select id="vocab-add-type-sizemode" class="ui-input text-[11px] py-1 px-1.5 shrink-0" title="指定新類型的預設尺寸模式">
+                        ${SIZE_MODES.map(m => `<option value="${m.id}" ${m.id === 'dimension' ? 'selected' : ''}>${m.short}</option>`).join('')}
+                      </select>` : ''}
                     <button type="button" onclick="App.addVocabFromSettings('${vCat}')" class="ui-btn ui-btn-accent text-xs py-1 px-3 shrink-0">＋ 新增</button>
                   </div>
                   <div class="flex items-center gap-1.5">
@@ -10615,6 +11546,7 @@
                     </label>
                   </div>
                 </div>
+                ${vCat === 'types' ? '<div class="text-[10px] text-muted">💡 可於右側下拉選單隨時調整每個周邊類型的預設尺寸輸入模式（紙類規格 / 卡片色紙 / 公分數 / 公仔比例），會自動同步雲端。</div>' : ''}
 
                 <!-- 詞條清單（按住 ☰ 可拖拉排序＋保留捲動不跳頂） -->
                 <div id="vocab-dnd-list" data-scroll-key="vocab-list" data-dnd-kind="vocab" data-dnd-cat="${vCat}" class="max-h-64 overflow-y-auto space-y-1 pr-0.5">
@@ -10623,6 +11555,7 @@
                     const safeN = U.esc(name).replace(/'/g, "\\'");
                     const isPinnedStyle = vCat === 'styles' && pinnedStyles.has(name);
                     const isDefStore = vCat === 'storages' && defStorage === name;
+                    const typeMode = vCat === 'types' ? this.getSizeModeForType(name) : '';
                     return `
                       <div class="dnd-row flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg border transition-colors" draggable="true" data-dnd-idx="${idx}" data-vname="${U.esc(name.toLowerCase())}" data-vcnt="${cnt}" style="border-color: var(--border); background: var(--surface);">
                         <div class="flex items-center gap-1.5 min-w-0">
@@ -10634,6 +11567,10 @@
                           ${isDefStore ? '<span class="ui-chip ui-chip-active text-[9px] shrink-0">⭐預設</span>' : ''}
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
+                          ${vCat === 'types' ? `
+                            <select onchange="App.setTypeSizeMode('${safeN}', this.value); App.openSettings('taxonomy');" class="ui-input text-[10px] py-0.5 px-1" title="切換此周邊類型的預設尺寸模式">
+                              ${SIZE_MODES.map(m => `<option value="${m.id}" ${typeMode === m.id ? 'selected' : ''}>${m.short}</option>`).join('')}
+                            </select>` : ''}
                           ${vCat === 'styles' ? `<button type="button" onclick="App.togglePinStyle('${safeN}'); App.openSettings('taxonomy');" class="ui-btn text-[10px] py-0.5 px-1.5 ${isPinnedStyle ? 'ui-btn-accent' : ''}" title="釘選置頂於表單最前面">📌</button>` : ''}
                           ${vCat === 'storages' ? `<button type="button" onclick="App.setDefaultStorage('${isDefStore ? '' : safeN}')" class="ui-btn text-[10px] py-0.5 px-1.5 ${isDefStore ? 'ui-btn-accent' : ''}" title="設為新增周邊時的預設收納方式">⭐預設</button>` : ''}
                           <button type="button" onclick="App.promptRenameVocabTerm('${vCat}','${safeN}')" class="ui-btn text-[10px] py-0.5 px-1.5" title="改名並可批次校正舊商品">✏️</button>
@@ -10829,12 +11766,21 @@
             </div>`;
         }
 
+        const bVer = this.backendScriptVersion;
         root.innerHTML = `
           <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
             <div class="modal-panel w-full max-w-3xl">
-              <div class="px-4 py-3 border-b flex items-center justify-between" style="border-color: var(--border);">
-                <h2 class="font-bold text-sm md:text-base">⚙️ 系統設定與資料同步中心</h2>
-                <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
+              <div class="px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border);">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 class="font-bold text-sm md:text-base">⚙️ 系統設定與資料同步中心</h2>
+                  <button type="button" onclick="App.openChangelogModal()" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border hover:opacity-80" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="查看更新日誌">${U.esc(APP_VERSION)}</button>
+                  ${bVer ? `<span class="text-[10px] font-mono text-muted">後端 ${U.esc(bVer === 'legacy' ? '舊版' : bVer)}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="App.forceReloadApp()" class="ui-btn text-[11px] py-1 px-2" title="清除舊快取並強制重載最新版本（PWA 專用）">🔄 檢查更新並強制重載</button>
+                  <button type="button" onclick="App.openGuideModal('quickstart')" class="ui-btn text-[11px] py-1 px-2" title="開啟使用教學手冊">❓ 教學</button>
+                  <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
+                </div>
               </div>
               <div class="px-3 pt-2 border-b flex gap-1 overflow-x-auto no-scrollbar" style="border-color: var(--border);">
                 ${tabs.map(t => `<button type="button" onclick="App.openSettings('${t.k}')" class="px-3 py-2 text-xs font-bold border-b-2 shrink-0 ${activeTab === t.k ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-muted'}">${t.label}</button>`).join('')}
@@ -11073,7 +12019,10 @@
         try {
           const res = await CloudClient.get(url, { action: 'ping', key });
           if (!res.ok) throw new Error(res.error);
-          out.innerHTML = `🟢 連線成功！資料夾：<strong>${U.esc(res.folderName)}</strong>｜雲端版本 v${res.version}（${res.itemCount} 筆）｜寫入權限：<strong>${res.canWrite ? '✅ 驗證通過' : '⚠️ 密鑰未通過（僅可唯讀）'}</strong>`;
+          const sv = res.scriptVersion || null;
+          this.checkBackendVersion(sv);
+          const svText = sv ? `後端 ${U.esc(sv)}` : '後端舊版（建議重新部署）';
+          out.innerHTML = `🟢 連線成功！資料夾：<strong>${U.esc(res.folderName)}</strong>｜${svText}｜雲端資料 v${res.version}（${res.itemCount} 筆）｜寫入權限：<strong>${res.canWrite ? '✅ 驗證通過' : '⚠️ 密鑰未通過（僅可唯讀）'}</strong>`;
         } catch (err) {
           out.innerHTML = `<span class="text-red-600">🔴 連線失敗：${U.esc(err.message)}</span>`;
         }
@@ -11181,9 +12130,15 @@
         const inp = document.getElementById('vocab-add-input');
         const val = inp ? inp.value.trim() : '';
         if (!val) return;
-        const ok = this.addVocabTerm(cat, val);
-        if (ok) this.toast(`✅ 已新增詞條「${val}」`);
-        else this.toast(`詞條「${val}」已存在`, 'warn');
+        const smSel = cat === 'types' ? document.getElementById('vocab-add-type-sizemode') : null;
+        const sizeMode = smSel ? smSel.value : null;
+        const { added, skipped } = this.addVocabTermsBatch(cat, val, { sizeMode });
+        if (added.length > 0) {
+          const skipMsg = skipped > 0 ? `（已略過重複 ${skipped} 項）` : '';
+          this.toast(`✅ 已新增 ${added.length} 筆詞條：${added.join('、')}${skipMsg}`);
+        } else {
+          this.toast('輸入的詞條皆已存在，無新增項目', 'warn');
+        }
         this.openSettings('taxonomy');
       },
       promptRenameVocabTerm(cat, oldName) {
@@ -11594,6 +12549,9 @@
           pinnedStyles: lMeta.pinnedStyles || cMeta.pinnedStyles || ['雙馬尾', '馬尾'],
           customMemberOrder: lMeta.customMemberOrder || cMeta.customMemberOrder || [],
           sourceEditionModes: { ...(cMeta.sourceEditionModes || {}), ...(lMeta.sourceEditionModes || {}) },
+          typeSizeModes: { ...(cMeta.typeSizeModes || {}), ...(lMeta.typeSizeModes || {}) },
+          customPaperSizes: Array.from(new Map([...(cMeta.customPaperSizes || []), ...(lMeta.customPaperSizes || [])].filter(x => x && x.code).map(x => [x.code, x])).values()),
+          customCardSizes: Array.from(new Map([...(cMeta.customCardSizes || []), ...(lMeta.customCardSizes || [])].filter(x => x && x.code).map(x => [x.code, x])).values()),
           defaultCondition: lMeta.defaultCondition || cMeta.defaultCondition || '展示中',
           defaultStorage: lMeta.defaultStorage ?? cMeta.defaultStorage ?? '',
           vocabOverrides: { ...(cMeta.vocabOverrides || {}), ...(lMeta.vocabOverrides || {}) },
@@ -11630,9 +12588,589 @@
       },
 
       // =====================================================================
+      // 17. R9 版本日誌、新手歡迎卡、範例資料、聚光燈互動導覽、4 頁籤教學手冊與 FAQ
+      // =====================================================================
+      openChangelogModal() {
+        this.pushModalHistory();
+        const root = document.getElementById('modal-root');
+        const bVer = this.backendScriptVersion;
+        root.innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
+            <div class="modal-panel w-full max-w-xl">
+              <div class="px-4 py-3 border-b flex items-center justify-between gap-2" style="border-color: var(--border);">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-sm md:text-base">📋 系統版本與更新日誌</span>
+                  <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">${U.esc(APP_VERSION)}</span>
+                </div>
+                <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
+              </div>
+              <div class="p-4 flex-1 overflow-y-auto space-y-3 text-xs">
+                <div class="p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border); background: var(--card);">
+                  <div class="space-y-0.5">
+                    <div>前端版本：<strong>${U.esc(APP_VERSION)}</strong>（更新日期：${U.esc(APP_UPDATED_AT)}）</div>
+                    <div>後端 Code.gs 版本：<strong>${bVer ? U.esc(bVer === 'legacy' ? '舊版（建議升級重新部署）' : bVer) : '未連線或尚未偵測'}</strong></div>
+                  </div>
+                  <button type="button" onclick="App.forceReloadApp()" class="ui-btn ui-btn-accent text-xs py-1.5 px-3">🔄 檢查更新並強制重載</button>
+                </div>
+                <div class="text-[11px] text-muted">💡 若使用手機「加入主畫面 (PWA)」發現畫面停在舊版，點擊上方「檢查更新並強制重載」即可清除舊快取並立即套用最新版！</div>
+                <div class="space-y-2.5">
+                  ${CHANGELOG.map((log, idx) => `
+                    <div class="p-3 rounded-xl border space-y-1.5 ${idx === 0 ? 'border-[var(--accent)]' : ''}" style="${idx === 0 ? '' : 'border-color: var(--border);'} background: var(--surface);">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-sm" style="color: ${idx === 0 ? 'var(--accent)' : 'var(--ink)'};">${U.esc(log.version)}</span>
+                        <span class="text-[11px] font-mono text-muted">${U.esc(log.date)}</span>
+                      </div>
+                      <ul class="list-disc pl-4 space-y-1 text-[11px] leading-relaxed">
+                        ${(log.highlights || []).map(h => `<li>${U.esc(h)}</li>`).join('')}
+                      </ul>
+                    </div>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      },
+
+      renderWelcomeAndDemoBanners() {
+        const welcomeEl = document.getElementById('welcome-onboarding-card');
+        const demoEl = document.getElementById('demo-mode-banner');
+        const demoCount = (this.db.items || []).filter(x => x.isDemo).length;
+
+        if (demoEl) {
+          if (demoCount > 0 && !this.readonlyMode) {
+            demoEl.classList.remove('hidden');
+            demoEl.innerHTML = `
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span>🎲</span>
+                  <span>目前包含 <strong>${demoCount} 筆範例周邊</strong>（僅存於本機體驗，不會上傳污染雲端；真實新增的周邊完全不受影響）。</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="App.startSpotlightTour(0)" class="ui-btn text-[11px] py-0.5 px-2.5">🔦 互動導覽</button>
+                  <button type="button" onclick="App.clearDemoItems()" class="ui-btn ui-btn-accent text-[11px] py-0.5 px-2.5">🗑️ 一鍵清空範例資料</button>
+                </div>
+              </div>`;
+          } else {
+            demoEl.classList.add('hidden');
+            demoEl.innerHTML = '';
+          }
+        }
+
+        if (welcomeEl) {
+          const showWelcome = this.initialLoadDone && !this.readonlyMode && !this.prefs.welcomeDismissed && (this.db.items || []).length === 0;
+          if (!showWelcome) {
+            welcomeEl.classList.add('hidden');
+            welcomeEl.innerHTML = '';
+            return;
+          }
+          welcomeEl.classList.remove('hidden');
+          welcomeEl.innerHTML = `
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-sm md:text-base font-extrabold" style="color: var(--accent);">✨ 歡迎使用 Hololive 個人周邊盤點系統（${U.esc(APP_VERSION)}）</div>
+                  <div class="text-xs text-muted mt-0.5">3 步驟快速開始整理你的周邊收藏，資料 100% 獨立存於本機或你自己的 Google Drive！</div>
+                </div>
+                <button type="button" onclick="App.dismissWelcomeCard()" class="text-xs text-muted hover:text-ink px-1.5 py-0.5" title="不再顯示歡迎卡">不再顯示 ✕</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                <div class="p-2.5 rounded-xl border" style="border-color: var(--border); background: var(--surface);">
+                  <div class="font-bold mb-0.5">① 選擇儲存方式</div>
+                  <div class="text-[11px] text-muted">直接用本機試玩，或 3 分鐘綁定自己的 Google Drive 跨裝置同步。</div>
+                </div>
+                <div class="p-2.5 rounded-xl border" style="border-color: var(--border); background: var(--surface);">
+                  <div class="font-bold mb-0.5">② 載入範例或新增周邊</div>
+                  <div class="text-[11px] text-muted">先試玩 3 筆範例周邊，或直接點左上「＋新增周邊」記錄第一件收藏。</div>
+                </div>
+                <div class="p-2.5 rounded-xl border" style="border-color: var(--border); background: var(--surface);">
+                  <div class="font-bold mb-0.5">③ 跟著聚光燈逛一圈</div>
+                  <div class="text-[11px] text-muted">30 秒認識智慧分頁、缺誰馬尾立牌雷達、4 模式尺寸與逛展快記！</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="button" onclick="App.dismissWelcomeCard(); App.toast('💻 已進入本機試玩模式，可直接新增周邊或載入範例！');" class="ui-btn ui-btn-accent text-xs px-3 py-1.5">💻 先用本機試玩</button>
+                <button type="button" onclick="App.openSettings('sync')" class="ui-btn text-xs px-3 py-1.5">☁️ 馬上綁定自己的 Google Drive</button>
+                <button type="button" onclick="App.loadDemoItems()" class="ui-btn text-xs px-3 py-1.5">🎲 載入 3 筆範例周邊</button>
+                <button type="button" onclick="App.startSpotlightTour(0)" class="ui-btn text-xs px-3 py-1.5">🔦 開始互動導覽</button>
+              </div>
+            </div>`;
+        }
+      },
+
+      dismissWelcomeCard() {
+        this.prefs.welcomeDismissed = true;
+        this.savePrefs(false);
+        this.renderWelcomeAndDemoBanners();
+      },
+
+      async loadDemoItems() {
+        if (this.readonlyMode) return;
+        const now = Date.now();
+        const existingDemoIds = new Set((this.db.items || []).filter(x => x.isDemo).map(x => x.id));
+        const nextMonth = (() => {
+          const d = new Date();
+          d.setMonth(d.getMonth() + 2);
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        })();
+        const samples = [
+          {
+            id: 'demo_item_sora_standee',
+            isDemo: true,
+            autoName: true,
+            name: '空媽雙馬尾立牌',
+            memberIds: ['sora'],
+            branches: ['JP'],
+            isGraduated: false,
+            isPonytail: true,
+            styleTags: ['雙馬尾'],
+            origin: '同人',
+            source: 'FF',
+            eventEdition: '44',
+            eventYear: '',
+            type: '立牌',
+            illustrator: '示範繪師A',
+            circle: '示範社團',
+            boothNo: 'A-12',
+            qty: 1,
+            status: '已入手',
+            condition: this.getDefaultCondition(),
+            storage: '壓克力展示櫃',
+            storageLocation: '書桌上方第 1 層',
+            size: '高 18cm',
+            sizeData: { mode: 'dimension', code: '', orientation: '', cardFormat: '', width: '', height: '18', base: '6', scale: '', isPlus: false, isLifeSize: false },
+            specials: ['❤️ 最愛／鎮宅神物'],
+            tags: ['範例'],
+            currency: 'TWD',
+            priceMode: 'total',
+            totalPrice: 450,
+            originalPrice: 450,
+            shippingFee: null,
+            purchaseDate: U.todayYmd(),
+            expectedDate: '',
+            links: [],
+            images: [],
+            note: '【範例資料】可體驗雙馬尾立牌篩選、高度區間篩選與缺誰雷達，確認後可一鍵清空。',
+            createdAt: new Date(now - 3000).toISOString(),
+            updatedAt: new Date(now - 3000).toISOString()
+          },
+          {
+            id: 'demo_item_suisei_tapestry',
+            isDemo: true,
+            autoName: true,
+            name: '星街掛軸',
+            memberIds: ['suisei'],
+            branches: ['JP'],
+            isGraduated: false,
+            isPonytail: false,
+            styleTags: ['原皮'],
+            origin: '官方',
+            source: '周年紀念',
+            eventEdition: '7th',
+            eventYear: '',
+            type: '掛軸',
+            illustrator: '手島nari',
+            circle: '',
+            qty: 1,
+            status: '已入手',
+            condition: '掛出展示',
+            storage: '掛出展示',
+            storageLocation: '房間右側牆面',
+            size: 'B2 直式',
+            sizeData: { mode: 'paper', code: 'B2', orientation: '直式', cardFormat: '', width: '', height: '', base: '', scale: '', isPlus: false, isLifeSize: false },
+            specials: ['限定版'],
+            tags: ['範例'],
+            currency: 'JPY',
+            priceMode: 'total',
+            totalPrice: 3850,
+            originalPrice: 3850,
+            shippingFee: 300,
+            purchaseDate: U.todayYmd(),
+            expectedDate: '',
+            links: [],
+            images: [],
+            note: '【範例資料】展示「紙類規格模式 (B2 直式)」與日幣多幣別記帳。',
+            createdAt: new Date(now - 2000).toISOString(),
+            updatedAt: new Date(now - 2000).toISOString()
+          },
+          {
+            id: 'demo_item_laplus_sign',
+            isDemo: true,
+            autoName: true,
+            name: '拉普親簽',
+            memberIds: ['laplus'],
+            branches: ['JP'],
+            isGraduated: false,
+            isPonytail: false,
+            styleTags: [],
+            origin: '官方',
+            source: '生日紀念',
+            eventEdition: String(new Date().getFullYear()),
+            eventYear: String(new Date().getFullYear()),
+            type: '親簽',
+            illustrator: '三嶋くろね',
+            circle: '',
+            qty: 1,
+            status: '預購中',
+            condition: '全新未拆',
+            storage: '展示框',
+            storageLocation: '',
+            size: '信封 明信片 直式 (10×14.8cm)',
+            sizeData: { mode: 'card', code: '明信片', orientation: '直式', cardFormat: '信封', width: '10', height: '14.8', base: '', scale: '', isPlus: false, isLifeSize: false },
+            specials: ['親簽', '特典'],
+            tags: ['範例'],
+            currency: 'TWD',
+            priceMode: 'total',
+            totalPrice: 3200,
+            originalPrice: 3200,
+            shippingFee: null,
+            purchaseDate: U.todayYmd(),
+            expectedDate: nextMonth,
+            links: [],
+            images: [],
+            note: '【範例資料】展示「卡片／色紙／親簽模式」與頂部「拉普拉斯」智慧分頁、預購中統計。',
+            createdAt: new Date(now - 1000).toISOString(),
+            updatedAt: new Date(now - 1000).toISOString()
+          }
+        ];
+
+        const toAdd = samples.filter(s => !existingDemoIds.has(s.id));
+        if (toAdd.length === 0) {
+          this.toast('3 筆範例周邊已在清單中！');
+          return;
+        }
+        this.db.items = [...toAdd, ...(this.db.items || [])];
+        await this.persistDb(`載入 ${toAdd.length} 筆本機範例周邊`, { skipCloud: true });
+        this.renderAll();
+        this.toast(`🎲 已載入 ${toAdd.length} 筆範例周邊（僅存本機不傳雲端，隨時可一鍵清空）！`);
+      },
+
+      async clearDemoItems() {
+        const before = (this.db.items || []).length;
+        this.db.items = (this.db.items || []).filter(x => !x.isDemo);
+        const removed = before - this.db.items.length;
+        if (removed === 0) {
+          this.toast('目前沒有範例資料可清除');
+          return;
+        }
+        await this.persistDb(`清除 ${removed} 筆範例周邊`, { skipCloud: true });
+        this.renderAll();
+        this.toast(`🗑️ 已清空 ${removed} 筆範例周邊，您的真實收藏完全不受影響！`);
+      },
+
+      // 進階功能旁「?」情境問號微提示（2 行以內白話說明）
+      showQuickTip(key, ev) {
+        if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+        this.hideQuickTip();
+        const TIPS = {
+          notMode: '<strong>🚫 排除 (NOT) 模式：</strong>勾選後，點選任何成員／類型／造型條件會改為「排除」，例如看「非立牌」或「排除已出清」。',
+          collapseSets: '<strong>📚 套組折疊：</strong>將已綁定成套的多件周邊自動收合為一張堆疊卡片，大幅減少清單版面，點開仍可看全部子項。',
+          pauseAutoSync: '<strong>📦 暫緩自動上傳：</strong>逛展或批次補建多筆時開啟，全部先極速存本機不卡網路，最後再按「⬆️ 全部上傳」一次同步雲端。',
+          smartTabs: '<strong>⭐ 頂部智慧分頁：</strong>你的主力收集主題捷徑（如拉普拉斯、馬尾立牌），篩選好條件可隨時按「★存成頂部主題」，不重複記帳！'
+        };
+        const html = TIPS[key];
+        if (!html) return;
+        const pop = document.createElement('div');
+        pop.id = 'quick-tip-popover';
+        pop.innerHTML = `<div class="flex items-start justify-between gap-2"><div>${html}</div><button type="button" onclick="App.hideQuickTip()" class="text-muted hover:text-ink font-bold shrink-0">✕</button></div>`;
+        document.body.appendChild(pop);
+
+        const btn = ev && ev.currentTarget ? ev.currentTarget : null;
+        if (btn) {
+          const r = btn.getBoundingClientRect();
+          const pw = pop.offsetWidth || 260;
+          const ph = pop.offsetHeight || 64;
+          let left = Math.min(window.innerWidth - pw - 12, Math.max(12, r.left - pw / 2 + r.width / 2));
+          let top = r.bottom + 8;
+          if (top + ph > window.innerHeight - 16) top = Math.max(12, r.top - ph - 8);
+          pop.style.left = `${Math.round(left)}px`;
+          pop.style.top = `${Math.round(top)}px`;
+        } else {
+          pop.style.left = '16px';
+          pop.style.top = '80px';
+        }
+      },
+      hideQuickTip() {
+        const el = document.getElementById('quick-tip-popover');
+        if (el) el.remove();
+      },
+
+      // 5 步互動式「聚光燈」重點導覽
+      startSpotlightTour(stepIdx = 0) {
+        this.closeModal();
+        this.hideQuickTip();
+        const steps = [
+          {
+            selector: '#btn-add-item',
+            title: '① 新增周邊與快速建檔',
+            desc: '點這裡建立新周邊！支援拍照／剪貼簿貼圖、4 模式智慧尺寸（紙類／色紙拍立得／公分數／公仔比例）與逗號一次新增多個標籤。'
+          },
+          {
+            selector: '#smart-tabs-bar',
+            title: '② 頂部智慧分頁（主力收集主題）',
+            desc: '一鍵切換你的主力收藏主題（如拉普拉斯、馬尾立牌）；在該分頁點「＋新增」還會自動帶入成員與標籤！'
+          },
+          {
+            selector: '#filter-search',
+            title: '③ 篩選與多關鍵字搜尋欄',
+            desc: '支援空白交集搜尋（例：拉普 雙馬尾 立牌）、日英文別名、高度區間與「🚫 排除 (NOT) 模式」精準找周邊。',
+            ensureSidebar: true
+          },
+          {
+            selector: '#btn-toggle-dash',
+            title: '④ 統計儀表板（按需展開）',
+            desc: '平時收合不佔清單空間；點一下即可檢視各成員排行、三區尺寸分佈、多幣別花費與預購到貨時間軸。'
+          },
+          {
+            selector: '#btn-settings',
+            title: '⑤ 設定中心與雲端同步',
+            desc: '在這裡綁定自己的 Google Drive（3 分鐘新手精靈）、拖拉排序詞條、調整各類型預設尺寸模式與查看時光機備份！'
+          }
+        ];
+
+        const idx = Math.max(0, Math.min(steps.length - 1, Number(stepIdx) || 0));
+        this._tourStep = idx;
+        const step = steps[idx];
+
+        // 手機版第 3 步自動展開側邊抽屜，其餘步驟自動收起抽屜
+        if (window.innerWidth < 1024) {
+          this.toggleMobileDrawer(!!step.ensureSidebar);
+        }
+
+        const renderOverlay = () => {
+          const target = document.querySelector(step.selector);
+          let old = document.getElementById('spotlight-overlay');
+          if (old) old.remove();
+
+          const overlay = document.createElement('div');
+          overlay.id = 'spotlight-overlay';
+          overlay.onclick = (e) => { if (e.target === overlay) this.endSpotlightTour(); };
+
+          const rect = target ? target.getBoundingClientRect() : { left: 20, top: 70, width: 120, height: 36, bottom: 106, right: 140 };
+          const pad = 6;
+          const rLeft = Math.max(4, rect.left - pad);
+          const rTop = Math.max(4, rect.top - pad);
+          const rW = Math.min(window.innerWidth - rLeft - 4, Math.max(36, rect.width + pad * 2));
+          const rH = Math.max(30, rect.height + pad * 2);
+
+          const cardW = Math.min(320, window.innerWidth - 24);
+          let cLeft = Math.min(window.innerWidth - cardW - 12, Math.max(12, rLeft));
+          let cTop = rTop + rH + 12;
+          if (cTop + 185 > window.innerHeight) {
+            cTop = Math.max(12, rTop - 185);
+          }
+
+          overlay.innerHTML = `
+            <div id="spotlight-ring" style="left:${Math.round(rLeft)}px; top:${Math.round(rTop)}px; width:${Math.round(rW)}px; height:${Math.round(rH)}px;"></div>
+            <div id="spotlight-card" style="left:${Math.round(cLeft)}px; top:${Math.round(cTop)}px;">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">導覽 ${idx + 1} / ${steps.length}</span>
+                <button type="button" onclick="App.endSpotlightTour()" class="text-[11px] text-muted hover:underline">跳過導覽 ✕</button>
+              </div>
+              <div class="font-bold text-sm mb-1">${U.esc(step.title)}</div>
+              <div class="text-xs text-muted leading-relaxed mb-3">${U.esc(step.desc)}</div>
+              <div class="flex items-center justify-between gap-2">
+                ${idx > 0 ? `<button type="button" onclick="App.startSpotlightTour(${idx - 1})" class="ui-btn text-xs py-1 px-2.5">← 上一步</button>` : '<span></span>'}
+                ${idx < steps.length - 1
+                  ? `<button type="button" onclick="App.startSpotlightTour(${idx + 1})" class="ui-btn ui-btn-accent text-xs py-1 px-3">下一步 →</button>`
+                  : `<button type="button" onclick="App.endSpotlightTour()" class="ui-btn ui-btn-accent text-xs py-1 px-3">🎉 完成導覽</button>`}
+              </div>
+            </div>`;
+          document.body.appendChild(overlay);
+        };
+
+        // 若開了手機側欄抽屜，等抽屜動畫就位再計算目標座標
+        if (step.ensureSidebar && window.innerWidth < 1024) setTimeout(renderOverlay, 240);
+        else renderOverlay();
+      },
+      endSpotlightTour() {
+        const old = document.getElementById('spotlight-overlay');
+        if (old) old.remove();
+        this._tourStep = null;
+        if (window.innerWidth < 1024) this.toggleMobileDrawer(false);
+      },
+
+      // 一鍵複製內嵌完整 Code.gs 原始碼（零個人密鑰，朋友免傳檔直接部署！）
+      copyBundledCodeGs() {
+        const el = document.getElementById('bundled-code-gs');
+        const code = el ? el.textContent.trim() : '';
+        if (!code) {
+          this.toast('找不到內嵌的 Code.gs 原始碼', 'error');
+          return;
+        }
+        U.copyText(code, `✅ 已複製完整 Code.gs（${APP_VERSION}・約 ${Math.round(code.length / 1024)} KB），直接貼入 Google Apps Script 即可部署！`);
+      },
+
+      // 4 頁籤完整使用教學手冊（快速上手 / 進階功能 / 雲端部署與朋友共用 / 常見問題 FAQ）
+      openGuideModal(activeTab = 'quickstart') {
+        this.pushModalHistory();
+        const root = document.getElementById('modal-root');
+        const demoCount = (this.db.items || []).filter(x => x.isDemo).length;
+        const tabs = [
+          { k: 'quickstart', label: '🚀 快速上手' },
+          { k: 'advanced', label: '🎪 進階功能' },
+          { k: 'deploy', label: '☁️ 雲端部署與共用' },
+          { k: 'faq', label: '🛠️ 常見問題 FAQ' }
+        ];
+
+        let bodyHtml = '';
+        if (activeTab === 'quickstart') {
+          bodyHtml = `
+            <div class="space-y-3">
+              <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--accent); background: var(--accent-soft);">
+                <div class="font-bold text-sm">✨ 第一次使用？30 秒互動體驗</div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="App.startSpotlightTour(0)" class="ui-btn ui-btn-accent text-xs py-1.5 px-3">🔦 開始 5 步聚光燈導覽</button>
+                  <button type="button" onclick="App.closeModal(); App.loadDemoItems();" class="ui-btn text-xs py-1.5 px-3">🎲 載入 3 筆範例周邊</button>
+                  ${demoCount > 0 ? `<button type="button" onclick="App.closeModal(); App.clearDemoItems();" class="ui-btn text-xs py-1.5 px-3 text-red-600">🗑️ 清空範例資料 (${demoCount})</button>` : ''}
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
+                <div class="font-bold">📌 4 個最常用核心操作</div>
+                <ol class="list-decimal pl-5 space-y-1.5 text-[11px] leading-relaxed">
+                  <li><strong>快速建檔：</strong>點頂部「＋新增周邊」，可貼圖（支援 <code>Ctrl+V</code> 直接貼上剪貼簿截圖）、四邊自由裁切，選完「成員＋造型＋類型」自動組合成品名（如 <code>空媽雙馬尾立牌</code>）。</li>
+                  <li><strong>4 模式智慧尺寸：</strong>依周邊類型自動切換「📄 紙類規格 (B2/B3/A4)」、「🃏 卡片／色紙／拍立得／親簽（支援直橫信封）」、「📏 公分數（立牌高度＆等身掛軸長度）」、「🗿 公仔比例 (1/7)」，也可隨時手動切換！</li>
+                  <li><strong>逗號一次加多個標籤：</strong>表單的「＋原地新增」與設定頁詞條管理，皆支援用逗號（<code>,</code>、<code>，</code>、<code>、</code>）一次新增多個詞條，例：<code>眼鏡, 兔女郎</code>。</li>
+                  <li><strong>多關鍵字搜尋（<code>Ctrl+K</code>）：</strong>在搜尋欄以空白分隔多個關鍵字做交集，例如輸入 <code>拉普 雙馬尾 立牌</code> 或屆數 <code>107</code>，也支援日文原名與英文別名！</li>
+                </ol>
+              </div>
+            </div>`;
+        } else if (activeTab === 'advanced') {
+          bodyHtml = `
+            <div class="space-y-3">
+              <!-- 逛展實戰一條龍教學卡 -->
+              <div class="p-3 rounded-xl border-2 space-y-2.5" style="border-color: var(--accent); background: var(--card);">
+                <div class="font-bold text-sm" style="color: var(--accent);">🎪 逛展實戰一條龍流程（FF / COMIKET / ホロクル 必學！）</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <div class="p-2.5 rounded-xl border space-y-1" style="border-color: var(--border); background: var(--surface);">
+                    <div class="font-bold text-xs">Step 1・展前建掃攤清單</div>
+                    <div class="text-[11px] text-muted leading-relaxed">把想買的同人本／立牌建成「還沒買」並填攤位號（如 <code>A-12</code>），展前打開 <strong>📍 掃攤清單</strong> 按攤位號一路掃攤打勾！</div>
+                    <button type="button" onclick="App.closeModal(); App.openBoothShoppingListModal();" class="ui-btn text-[10px] py-0.5 px-2 mt-1">📍 開掃攤清單</button>
+                  </div>
+                  <div class="p-2.5 rounded-xl border space-y-1" style="border-color: var(--border); background: var(--surface);">
+                    <div class="font-bold text-xs">Step 2・會場極速拍圖記帳</div>
+                    <div class="text-[11px] text-muted leading-relaxed">現場用 <strong>🎪 逛展快記</strong>（4 秒記一筆）或 <strong>📷 批次建草稿</strong> 狂拍戰利品；記得開「📦 暫緩自動上傳」省流量不卡頓！</div>
+                    <button type="button" onclick="App.closeModal(); App.openEventFastModeModal();" class="ui-btn text-[10px] py-0.5 px-2 mt-1">🎪 開逛展快記</button>
+                  </div>
+                  <div class="p-2.5 rounded-xl border space-y-1" style="border-color: var(--border); background: var(--surface);">
+                    <div class="font-bold text-xs">Step 3・回家連續補檔</div>
+                    <div class="text-[11px] text-muted leading-relaxed">回家開 <strong>🛠️ 連續補檔</strong>，系統自動帶出草稿與缺欄位項目，補完按「⏭️ 存並補下一筆」一氣呵成！</div>
+                    <button type="button" onclick="App.closeModal(); App.startOldItemPatchMode();" class="ui-btn text-[10px] py-0.5 px-2 mt-1">🛠️ 開始連續補檔</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
+                <div class="font-bold">🎯 集郵缺誰雷達 ＆ 進階玩法</div>
+                <ul class="list-disc pl-5 space-y-1.5 text-[11px] leading-relaxed">
+                  <li><strong>🎯 缺誰馬尾立牌雷達：</strong>點工具列「🎯 缺誰雷達」，一鍵統計每個期生已收／未收哪些角色的馬尾或雙馬尾立牌，還能直接匯出集郵進度圖！</li>
+                  <li><strong>🗄️ 收納位置透視牆：</strong>忘記某個立牌塞在哪個箱子？點「🗄️ 收納透視」直接按櫃位／資料冊查看裡面放了哪些周邊。</li>
+                  <li><strong>📐 自訂各類型預設尺寸模式：</strong>到「⚙️ 設定 → 🏷️ 推角與分類 → 📦 周邊類型」，可隨時調整每個類型的預設尺寸輸入介面（紙類 / 卡片色紙 / 公分數 / 公仔比例）。</li>
+                </ul>
+              </div>
+            </div>`;
+        } else if (activeTab === 'deploy') {
+          bodyHtml = `
+            <div class="space-y-3">
+              <div class="p-3 rounded-xl border space-y-2.5" style="border-color: var(--accent); background: var(--accent-soft);">
+                <div class="font-bold text-sm">☁️ 讓朋友 3 分鐘獨立部署自己的 Google Drive 雲端庫</div>
+                <div class="text-[11px] leading-relaxed">本系統採「前端共用、後端與雲端硬碟 100% 獨立隔離」設計。朋友不用跟你要檔案，點下方按鈕就能直接複製最新版 <code>Code.gs</code>（${U.esc(APP_VERSION)}）貼到自己的 Apps Script！</div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="App.copyBundledCodeGs()" class="ui-btn ui-btn-accent text-xs py-1.5 px-3">📋 一鍵複製 Code.gs 完整程式碼</button>
+                  <button type="button" onclick="App.openSettings('sync')" class="ui-btn text-xs py-1.5 px-3">⚙️ 前往綁定 API 與密鑰</button>
+                </div>
+              </div>
+
+              <!-- 3 大防呆地雷檢查清單 -->
+              <div class="p-3 rounded-xl border-2 border-amber-500/60 bg-amber-500/10 space-y-1.5 text-[11px]">
+                <div class="font-bold text-xs text-amber-800 dark:text-amber-300">⚠️ 部署 Code.gs 必看 3 大防呆檢查清單</div>
+                <div>✅ <strong>① 執行身分：</strong>部署網路應用程式時，務必選擇「<strong>我</strong>」（才能讀寫你的 Google Drive）。</div>
+                <div>✅ <strong>② 誰可以存取：</strong>務必選擇「<strong>所有人</strong>」（瀏覽器才不會被 CORS 擋住；所有寫入與刪圖都受 <code>WRITE_KEY</code> 密鑰保護）。</div>
+                <div>✅ <strong>③ 日後更新程式碼：</strong>千萬別按「新增部署作業」（會換網址）！請改點「<strong>管理部署作業 → 編輯（筆圖示）→ 版本選「建立新版本」→ 部署</strong>」，原 <code>/exec</code> 網址就不會變！</div>
+              </div>
+
+              <div class="p-3 rounded-xl border space-y-1.5 text-[11px]" style="border-color: var(--border); background: var(--card);">
+                <div class="font-bold text-xs">📝 5 步驟快速完成</div>
+                <ol class="list-decimal pl-5 space-y-1 leading-relaxed">
+                  <li>點上方「📋 一鍵複製 Code.gs 完整程式碼」。</li>
+                  <li>打開 <a href="https://script.google.com/" target="_blank" rel="noopener noreferrer" class="underline font-bold" style="color:var(--accent);">Google Apps Script</a> → 新增專案 → 全選取代貼上 → 按存檔。</li>
+                  <li>左側「⚙️ 專案設定」→「指令碼屬性」→ 新增屬性 <code>WRITE_KEY</code>，填入自己設定的密碼。</li>
+                  <li>回到編輯器上方選取 <code>initSystem</code> → 按「執行」並完成 Google 授權。</li>
+                  <li>右上角「部署」→「新增部署作業」→「網路應用程式」（身分選「我」、存取選「所有人」）→ 複製 <code>/exec</code> 網址，回到本網頁「⚙️ 設定 → ☁️ 雲端與精靈」貼上即可！</li>
+                </ol>
+              </div>
+            </div>`;
+        } else {
+          // FAQ 常見問題快速排錯折疊區（附一鍵修復跳轉鈕）
+          bodyHtml = `
+            <div class="space-y-2.5">
+              <details open class="p-3 rounded-xl border" style="border-color: var(--border); background: var(--card);">
+                <summary class="font-bold cursor-pointer">🖼️ 圖片跑不出來／跨裝置漏圖怎麼辦？</summary>
+                <div class="mt-2 space-y-2 text-[11px] text-muted leading-relaxed">
+                  <div>可能是當時網路中斷或開啟了「暫緩上傳」，圖片仍暫存在原裝置的本機快取，或外部圖床失效。點下方開啟「跨裝置漏圖健檢」，可一鍵把殘留本機圖補傳雲端，或將外部圖片轉存至 Google Drive。</div>
+                  <button type="button" onclick="App.closeModal(); App.openSyncHealthModal();" class="ui-btn ui-btn-accent text-xs py-1 px-2.5">🩺 開啟跨裝置漏圖健檢</button>
+                </div>
+              </details>
+
+              <details class="p-3 rounded-xl border" style="border-color: var(--border); background: var(--card);">
+                <summary class="font-bold cursor-pointer">🗑️ 不小心刪錯周邊怎麼救回來？</summary>
+                <div class="mt-2 space-y-2 text-[11px] text-muted leading-relaxed">
+                  <div>刪除周邊不會立刻消失！系統會先移至「站內回收桶（保留 30 天）」，且每次修改都會在本機時光機保留最近 20 份快照、雲端也會保留最近 10 份滾動備份。</div>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="App.closeModal(); App.openRecycleBin();" class="ui-btn ui-btn-accent text-xs py-1 px-2.5">🗑️ 開啟站內回收桶</button>
+                    <button type="button" onclick="App.openSettings('timemachine')" class="ui-btn text-xs py-1 px-2.5">🕒 開啟時光機／雲端備份</button>
+                  </div>
+                </div>
+              </details>
+
+              <details class="p-3 rounded-xl border" style="border-color: var(--border); background: var(--card);">
+                <summary class="font-bold cursor-pointer">📱 換手機／電腦後資料沒同步、或無法編輯？</summary>
+                <div class="mt-2 space-y-2 text-[11px] text-muted leading-relaxed">
+                  <div>請先確認新裝置已輸入寫入密鑰（解鎖編輯），或按「重讀雲端」立即從 Google Drive 拉取最新 JSON；若兩台裝置都有新增資料，系統也會跳出智慧合併保護不覆蓋。</div>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="App.closeModal(); App.pullFromCloud(true);" class="ui-btn ui-btn-accent text-xs py-1 px-2.5">⬇️ 立即重讀雲端</button>
+                    <button type="button" onclick="App.closeModal(); App.openKeyUnlockModal();" class="ui-btn text-xs py-1 px-2.5">🔐 輸入寫入密鑰解鎖</button>
+                  </div>
+                </div>
+              </details>
+
+              <details class="p-3 rounded-xl border" style="border-color: var(--border); background: var(--card);">
+                <summary class="font-bold cursor-pointer">🔄 手機加入主畫面（PWA）還是舊版畫面怎麼辦？</summary>
+                <div class="mt-2 space-y-2 text-[11px] text-muted leading-relaxed">
+                  <div>瀏覽器有時會快取舊版 HTML，點擊下方強制重載按鈕即可繞過快取立即更新至最新版本（目前為 ${U.esc(APP_VERSION)}）。</div>
+                  <button type="button" onclick="App.forceReloadApp()" class="ui-btn ui-btn-accent text-xs py-1 px-2.5">🔄 檢查更新並強制重載</button>
+                </div>
+              </details>
+            </div>`;
+        }
+
+        root.innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
+            <div class="modal-panel w-full max-w-3xl">
+              <div class="px-4 py-3 border-b flex items-center justify-between gap-2" style="border-color: var(--border);">
+                <div class="flex items-center gap-2">
+                  <h2 class="font-bold text-sm md:text-base">❓ 使用教學手冊與常見問題</h2>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">${U.esc(APP_VERSION)}</span>
+                </div>
+                <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
+              </div>
+              <div class="px-3 pt-2 border-b flex gap-1 overflow-x-auto no-scrollbar" style="border-color: var(--border);">
+                ${tabs.map(t => `<button type="button" onclick="App.openGuideModal('${t.k}')" class="px-3 py-2 text-xs font-bold border-b-2 shrink-0 ${activeTab === t.k ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-muted'}">${t.label}</button>`).join('')}
+              </div>
+              <div class="p-4 flex-1 overflow-y-auto text-xs">${bodyHtml}</div>
+            </div>
+          </div>`;
+      },
+
+      // =====================================================================
       // 16. 全域事件綁定（Ctrl+V 貼圖、Ctrl+K 搜尋、下拉重整、切回自動拉雲端、返回鍵關彈窗）
       // =====================================================================
       bindGlobalEvents() {
+        document.addEventListener('click', (e) => {
+          const pop = document.getElementById('quick-tip-popover');
+          if (pop && !pop.contains(e.target) && !e.target.closest('.help-tip-btn')) {
+            this.hideQuickTip();
+          }
+        });
         // 剪貼簿直接貼圖（Ctrl+V：支援編輯表單與 #9 缺圖工作台）
         document.addEventListener('paste', (e) => {
           if (this.readonlyMode) return;
@@ -11665,7 +13203,9 @@
             return;
           }
           if (e.key === 'Escape') {
-            if (this._lb) this.closeLightbox();
+            this.hideQuickTip();
+            if (document.getElementById('spotlight-overlay')) this.endSpotlightTour();
+            else if (this._lb) this.closeLightbox();
             else if (document.getElementById('submodal-root').innerHTML) this.closeSubmodal();
             else if (document.getElementById('modal-root').innerHTML) this.closeModal(true);
             else if (document.body.classList.contains('gallery-mode')) this.toggleGalleryMode(false);
@@ -11799,6 +13339,1066 @@
     window.App = App;
     document.addEventListener('DOMContentLoaded', () => App.init());
   })();
+  </script>
+
+  <!-- R9 內嵌完整 Code.gs（供教學頁與新手精靈一鍵複製，絕無個人密鑰） -->
+  <script type="text/plain" id="bundled-code-gs">
+/**
+ * ============================================================================
+ * Hololive 個人周邊盤點與分類系統 — Google Apps Script 後端 (Code.gs)
+ * 版本：v2.5.0
+ * ============================================================================
+ *
+ * 【3 分鐘快速部署與設定教學】
+ *
+ * 1. 建立 Apps Script 專案：
+ *    - 開啟 https://script.google.com/ 並點選「新增專案」。
+ *    - 將此檔案 (Code.gs) 全部內容貼上覆蓋預設的程式碼，按 Ctrl+S 儲存。
+ *
+ * 2. 設定寫入密鑰（WRITE_KEY，強烈建議使用指令碼屬性，不寫死在程式碼）：
+ *    - 點選左側齒輪圖示「專案設定」→ 捲動到最下方「指令碼屬性」→「新增指令碼屬性」。
+ *    - 屬性名稱填入：WRITE_KEY
+ *    - 值填入：您自訂的長密碼（例如 HoloMerch_2026_MySecretKey_9981）
+ *    - （選填）若想把資料夾建在特定資料夾內，可再新增屬性：
+ *      屬性名稱：ROOT_FOLDER_ID
+ *      值填入：Google Drive 目標資料夾網址最後那串 ID（留空則自動建在雲端硬碟根目錄）
+ *    - （選填）若想自訂主資料夾名稱，可新增屬性：
+ *      屬性名稱：APP_FOLDER_NAME（預設為「Hololive_Merch_System」）
+ *
+ * 3. 首次初始化與授權：
+ *    - 在上方函式下拉選單選取「initSystem」，點選「執行」。
+ *    - 首次執行會跳出 Google 權限授權視窗：
+ *      點選「審查權限」→ 選擇您的 Google 帳號 →「進階」→「前往...（不安全）」→「允許」。
+ *    - 執行完成後，您的 Google Drive 會自動建立主資料夾、hololive_merch_db.json、images/ 與 backups/。
+ *
+ * 4. 部署為 Web App（網路應用程式）：
+ *    - 點選右上角「部署」→「新增部署作業」。
+ *    - 選取類型齒輪 → 選擇「網路應用程式」。
+ *    - 說明：可填 v2.5.0 正式版
+ *    - 執行身分：「我 (您的帳號)」
+ *    - 誰可以存取：「所有人」（放心！寫入 API 全部皆受 WRITE_KEY 保護；公開僅能唯讀或供分享連結使用）
+ *    - 點選「部署」，複製產生的「網路應用程式網址」(結尾為 /exec)。
+ *
+ * 5. 綁定至前端網頁：
+ *    - 開啟 index.html（或您的 GitHub Pages／Google 協作平台內嵌頁面）。
+ *    - 點選右上角「⚙️ 設定」→「雲端同步設定」，貼上您的「網路應用程式網址」與剛剛設定的「WRITE_KEY」。
+ *    - 按「測試連線」出現 🟢 即大功告成！
+ *
+ * 6. （選填）啟用每日預購到期 Email 提醒：
+ *    - 點選左側鬧鐘圖示「觸發條件」→「新增觸發條件」。
+ *    - 選擇要執行的函式：「sendPreorderReminders」
+ *    - 活動來源：「時間驅動」→「日計時器」→ 選擇每天早上 9:00～10:00。
+ *
+ * ※ 注意事項：每次修改 Code.gs 後，必須點「部署」→「管理部署作業」→ 編輯（鉛筆圖示）→
+ *    版本選「新版本」→「部署」，新程式碼才會生效且維持同一個網址！
+ * ============================================================================
+ */
+
+const SCRIPT_VERSION = 'v2.5.0';
+
+// ============================================================================
+// 預設常數設定（優先讀取 PropertiesService 指令碼屬性）
+// ============================================================================
+const DEFAULT_CONFIG = {
+  APP_FOLDER_NAME: 'Hololive_Merch_System',
+  DB_FILENAME: 'hololive_merch_db.json',
+  IMAGES_FOLDER_NAME: 'images',
+  BACKUPS_FOLDER_NAME: 'backups',
+  MAX_IMAGE_BYTES: 5 * 1024 * 1024, // 5 MB 圖片上限
+  MAX_BACKUPS: 10,                   // 滾動備份保留最近 10 份
+  LOCK_TIMEOUT_MS: 25000,            // 寫入鎖逾時 25 秒
+  DROP_PROTECT_MIN_ITEMS: 5,         // 既有筆數 >= 5 時啟用驟減保護
+  DROP_PROTECT_RATIO: 0.5,           // 一次減少超過 50% 觸發保護鎖
+  FALLBACK_WRITE_KEY: ''             // 建議改用「指令碼屬性 WRITE_KEY」，勿直接填於此
+};
+
+const ALLOWED_IMAGE_MIMES = {
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif'
+};
+
+// ============================================================================
+// 輔助函式：讀取設定與初始化 Drive 結構
+// ============================================================================
+
+function getConfig_() {
+  const props = PropertiesService.getScriptProperties();
+  return {
+    writeKey: (props.getProperty('WRITE_KEY') || DEFAULT_CONFIG.FALLBACK_WRITE_KEY || '').trim(),
+    rootFolderId: (props.getProperty('ROOT_FOLDER_ID') || '').trim(),
+    appFolderName: (props.getProperty('APP_FOLDER_NAME') || DEFAULT_CONFIG.APP_FOLDER_NAME).trim()
+  };
+}
+
+/**
+ * 供使用者在編輯器手動執行：檢查設定並自動初始化 Drive 資料夾與 JSON 檔
+ */
+function initSystem() {
+  const ctx = ensureDriveStructure_();
+  const cfg = getConfig_();
+  Logger.log('✅ 初始化完成！');
+  Logger.log('主資料夾：' + ctx.appFolder.getName() + ' (ID: ' + ctx.appFolder.getId() + ')');
+  Logger.log('資料庫檔：' + ctx.dbFile.getName() + ' (ID: ' + ctx.dbFile.getId() + ')');
+  Logger.log('圖片目錄：' + ctx.imagesFolder.getId());
+  Logger.log('備份目錄：' + ctx.backupsFolder.getId());
+  if (!cfg.writeKey) {
+    Logger.log('⚠️ 警告：尚未設定指令碼屬性 WRITE_KEY！請至「專案設定 → 指令碼屬性」新增 WRITE_KEY，否則寫入 API 將拒絕存取。');
+  } else {
+    Logger.log('🔐 WRITE_KEY 已設定（長度：' + cfg.writeKey.length + ' 字元）。');
+  }
+  return {
+    ok: true,
+    folderId: ctx.appFolder.getId(),
+    dbFileId: ctx.dbFile.getId(),
+    hasWriteKey: !!cfg.writeKey
+  };
+}
+
+function getOrCreateFolder_(parent, name) {
+  const it = parent.getFoldersByName(name);
+  if (it.hasNext()) {
+    const f = it.next();
+    if (!f.isTrashed()) return f;
+  }
+  return parent.createFolder(name);
+}
+
+function createInitialDbObject_() {
+  return {
+    schemaVersion: 2,
+    version: 1,
+    updatedAt: new Date().toISOString(),
+    items: [],
+    trash: [],
+    meta: {
+      smartTabs: [],
+      customMembers: [],
+      pinnedMembers: [],
+      customTypes: [],
+      customSources: [],
+      customStorages: [],
+      customCurrencies: [],
+      templates: [],
+      savedFilters: [],
+      illustrators: [],
+      sellers: [],
+      dashboardConfig: null
+    }
+  };
+}
+
+function ensureDriveStructure_() {
+  const cfg = getConfig_();
+  const props = PropertiesService.getScriptProperties();
+
+  // #5 提速改造：優先直接透過快取 ID 讀取 Drive 目錄與主檔（省去每次掃描資料夾，快 2~3 倍）
+  const cachedKeyPrefix = (cfg.rootFolderId || 'root') + '::' + cfg.appFolderName;
+  if (props.getProperty('CACHE_SCOPE_KEY') === cachedKeyPrefix) {
+    try {
+      const aId = props.getProperty('CACHE_APP_FOLDER_ID');
+      const iId = props.getProperty('CACHE_IMAGES_FOLDER_ID');
+      const bId = props.getProperty('CACHE_BACKUPS_FOLDER_ID');
+      const dId = props.getProperty('CACHE_DB_FILE_ID');
+      if (aId && iId && bId && dId) {
+        const appFolder = DriveApp.getFolderById(aId);
+        const imagesFolder = DriveApp.getFolderById(iId);
+        const backupsFolder = DriveApp.getFolderById(bId);
+        const dbFile = DriveApp.getFileById(dId);
+        if (!appFolder.isTrashed() && !imagesFolder.isTrashed() && !backupsFolder.isTrashed() && !dbFile.isTrashed()) {
+          return { appFolder, imagesFolder, backupsFolder, dbFile };
+        }
+      }
+    } catch (cacheErr) {
+      // 快取失效時自動降級重新搜尋
+    }
+  }
+
+  let parentFolder;
+  if (cfg.rootFolderId) {
+    try {
+      parentFolder = DriveApp.getFolderById(cfg.rootFolderId);
+    } catch (err) {
+      throw new Error('無法讀取指定的 ROOT_FOLDER_ID，請檢查資料夾 ID 與權限：' + err.message);
+    }
+  } else {
+    parentFolder = DriveApp.getRootFolder();
+  }
+
+  const appFolder = getOrCreateFolder_(parentFolder, cfg.appFolderName);
+  const imagesFolder = getOrCreateFolder_(appFolder, DEFAULT_CONFIG.IMAGES_FOLDER_NAME);
+  const backupsFolder = getOrCreateFolder_(appFolder, DEFAULT_CONFIG.BACKUPS_FOLDER_NAME);
+
+  let dbFile = null;
+  const files = appFolder.getFilesByName(DEFAULT_CONFIG.DB_FILENAME);
+  while (files.hasNext()) {
+    const f = files.next();
+    if (!f.isTrashed()) {
+      dbFile = f;
+      break;
+    }
+  }
+
+  if (!dbFile) {
+    const initJson = JSON.stringify(createInitialDbObject_(), null, 2);
+    dbFile = appFolder.createFile(DEFAULT_CONFIG.DB_FILENAME, initJson, MimeType.PLAIN_TEXT);
+  }
+
+  try {
+    props.setProperties({
+      CACHE_SCOPE_KEY: cachedKeyPrefix,
+      CACHE_APP_FOLDER_ID: appFolder.getId(),
+      CACHE_IMAGES_FOLDER_ID: imagesFolder.getId(),
+      CACHE_BACKUPS_FOLDER_ID: backupsFolder.getId(),
+      CACHE_DB_FILE_ID: dbFile.getId()
+    }, false);
+  } catch (e) {}
+
+  return { appFolder, imagesFolder, backupsFolder, dbFile };
+}
+
+function readDbSafe_(dbFile) {
+  const raw = dbFile.getBlob().getDataAsString('UTF-8');
+  if (!raw || !raw.trim()) {
+    return createInitialDbObject_();
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return createInitialDbObject_();
+    if (!Array.isArray(parsed.items)) parsed.items = [];
+    if (!Array.isArray(parsed.trash)) parsed.trash = [];
+    if (typeof parsed.version !== 'number') parsed.version = 1;
+    return parsed;
+  } catch (err) {
+    throw new Error('主資料庫 JSON 格式損毀，請先從 backups/ 還原備份：' + err.message);
+  }
+}
+
+function computeHash_(str) {
+  const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, str, Utilities.Charset.UTF_8);
+  return digest.map(function (b) {
+    const v = b < 0 ? b + 256 : b;
+    return (v < 16 ? '0' : '') + v.toString(16);
+  }).join('');
+}
+
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function validateWriteKey_(providedKey) {
+  const cfg = getConfig_();
+  if (!cfg.writeKey) {
+    return {
+      ok: false,
+      code: 'WRITE_KEY_NOT_CONFIGURED',
+      error: '後端尚未設定 WRITE_KEY（請於 Apps Script 專案設定 → 指令碼屬性新增 WRITE_KEY）。'
+    };
+  }
+  if (!providedKey || String(providedKey).trim() !== cfg.writeKey) {
+    return {
+      ok: false,
+      code: 'UNAUTHORIZED',
+      error: '寫入密鑰驗證失敗，請確認前端輸入的 WRITE_KEY 是否正確。'
+    };
+  }
+  return { ok: true };
+}
+
+function sanitizeFileName_(name, ext) {
+  const clean = String(name || 'merch')
+    .replace(/[\\\/:*?"<>|\r\n\t]+/g, '_')
+    .replace(/\s+/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^_|_$/g, '')
+    .slice(0, 80);
+  const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'Asia/Taipei', 'yyyyMMdd_HHmmss');
+  const suffix = ext ? '.' + ext : '.jpg';
+  return (clean || 'merch') + '_' + stamp + suffix;
+}
+
+function buildDriveImageUrls_(fileId) {
+  return {
+    fileId: fileId,
+    thumbUrl: 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w400',
+    mediumUrl: 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w1000',
+    fullUrl: 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w2000',
+    directUrl: 'https://lh3.googleusercontent.com/d/' + fileId,
+    downloadUrl: 'https://drive.google.com/uc?export=download&id=' + fileId
+  };
+}
+
+function createRollingBackup_(backupsFolder, rawJsonText, label) {
+  const tz = Session.getScriptTimeZone() || 'Asia/Taipei';
+  const ts = Utilities.formatDate(new Date(), tz, 'yyyyMMdd_HHmmss');
+  const tag = label ? '_' + String(label).replace(/[^a-zA-Z0-9_-]/g, '') : '';
+  const backupName = 'backup_' + ts + tag + '.json';
+  const created = backupsFolder.createFile(backupName, rawJsonText, MimeType.PLAIN_TEXT);
+
+  // 清除超出數量的舊備份（保留最新 MAX_BACKUPS 份）
+  const list = [];
+  const it = backupsFolder.getFiles();
+  while (it.hasNext()) {
+    const f = it.next();
+    if (!f.isTrashed() && /\.json$/i.test(f.getName())) {
+      list.push({ file: f, ts: f.getDateCreated().getTime() });
+    }
+  }
+  list.sort(function (a, b) { return b.ts - a.ts; });
+  for (let i = DEFAULT_CONFIG.MAX_BACKUPS; i < list.length; i++) {
+    try {
+      list[i].file.setTrashed(true);
+    } catch (e) {
+      // 忽略單檔刪除失敗
+    }
+  }
+  return {
+    fileId: created.getId(),
+    name: created.getName(),
+    size: created.getSize(),
+    createdAt: created.getDateCreated().toISOString()
+  };
+}
+
+function stripPrivateFieldsForShare_(db, options) {
+  const hidePrice = options.hidePrice !== false;
+  const hidePrivate = !!options.hidePrivate;
+  const wishlistOnly = !!options.wishlistOnly;
+  const wishlistStatuses = { '考慮中': true, '還沒買': true };
+
+  const cloned = JSON.parse(JSON.stringify(db));
+  cloned.trash = []; // 公開唯讀不回傳回收桶
+
+  cloned.items = (cloned.items || [])
+    .filter(function (it) {
+      if (it.isDraft) return false;
+      if (wishlistOnly) return !!wishlistStatuses[it.status];
+      return true;
+    })
+    .map(function (it) {
+      if (hidePrice) {
+        it.unitPrice = null;
+        it.totalPrice = null;
+        it.originalPrice = null;
+        it.shippingFee = null;
+        it.depositPaid = null;
+        it.balanceDue = null;
+        it.soldPrice = null;
+      }
+      if (hidePrivate) {
+        it.privateNote = '';
+        it.seller = '';
+        if (it.note && wishlistOnly === false) {
+          // 保留基本備註或依使用者勾選隱藏私密欄位
+        }
+      }
+      return it;
+    });
+
+  return cloned;
+}
+
+// ============================================================================
+// HTTP GET 路由：讀取主資料庫、Ping 連線測試、列出備份、儲存空間查詢
+// ============================================================================
+
+function doGet(e) {
+  try {
+    const params = (e && e.parameter) ? e.parameter : {};
+    const action = (params.action || 'get_db').trim();
+    const ctx = ensureDriveStructure_();
+
+    // 1. 連線與權限測試（含前後端版本相容性檢查 scriptVersion）
+    if (action === 'ping') {
+      const cfg = getConfig_();
+      const key = (params.key || '').trim();
+      const canWrite = !!cfg.writeKey && key === cfg.writeKey;
+      const db = readDbSafe_(ctx.dbFile);
+      return jsonResponse_({
+        ok: true,
+        action: 'ping',
+        scriptVersion: SCRIPT_VERSION,
+        serverTime: new Date().toISOString(),
+        folderName: ctx.appFolder.getName(),
+        version: db.version || 1,
+        itemCount: (db.items || []).length,
+        hasWriteKeyConfigured: !!cfg.writeKey,
+        canWrite: canWrite
+      });
+    }
+
+    // 2. 列出雲端滾動備份（需驗證 WRITE_KEY）
+    if (action === 'list_backups') {
+      const auth = validateWriteKey_(params.key);
+      if (!auth.ok) return jsonResponse_(auth);
+
+      const backups = [];
+      const it = ctx.backupsFolder.getFiles();
+      while (it.hasNext()) {
+        const f = it.next();
+        if (!f.isTrashed() && /\.json$/i.test(f.getName())) {
+          backups.push({
+            fileId: f.getId(),
+            name: f.getName(),
+            size: f.getSize(),
+            createdAt: f.getDateCreated().toISOString(),
+            updatedAt: f.getLastUpdated().toISOString()
+          });
+        }
+      }
+      backups.sort(function (a, b) {
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      });
+      return jsonResponse_({ ok: true, backups: backups });
+    }
+
+    // 3. 查詢 images/ 與 backups/ 佔用空間 MB 與檔案數
+    if (action === 'storage_info') {
+      const auth = validateWriteKey_(params.key);
+      if (!auth.ok) return jsonResponse_(auth);
+
+      const calcFolder = function (folder) {
+        let count = 0;
+        let bytes = 0;
+        const it = folder.getFiles();
+        while (it.hasNext()) {
+          const f = it.next();
+          if (!f.isTrashed()) {
+            count++;
+            bytes += f.getSize();
+          }
+        }
+        return {
+          count: count,
+          bytes: bytes,
+          mb: Math.round((bytes / (1024 * 1024)) * 100) / 100
+        };
+      };
+
+      const imagesStats = calcFolder(ctx.imagesFolder);
+      const backupsStats = calcFolder(ctx.backupsFolder);
+      const dbBytes = ctx.dbFile.getSize();
+      const totalBytes = imagesStats.bytes + backupsStats.bytes + dbBytes;
+
+      return jsonResponse_({
+        ok: true,
+        images: imagesStats,
+        backups: backupsStats,
+        db: {
+          bytes: dbBytes,
+          kb: Math.round((dbBytes / 1024) * 100) / 100
+        },
+        totalMB: Math.round((totalBytes / (1024 * 1024)) * 100) / 100
+      });
+    }
+
+    // 4. 預設：讀取主資料庫 JSON（支援唯讀展示與願望清單過濾）
+    const db = readDbSafe_(ctx.dbFile);
+    const mode = (params.mode || '').trim();
+    const hidePrivate = params.hidePrivate === '1' || params.hidePrivate === 'true';
+    const hidePrice = params.hidePrice === '1' || params.hidePrice === 'true';
+
+    let payloadDb = db;
+    if (mode === 'wishlist') {
+      payloadDb = stripPrivateFieldsForShare_(db, {
+        wishlistOnly: true,
+        hidePrice: true,
+        hidePrivate: true
+      });
+    } else if (mode === 'readonly') {
+      payloadDb = stripPrivateFieldsForShare_(db, {
+        wishlistOnly: false,
+        hidePrice: true,
+        hidePrivate: hidePrivate
+      });
+    } else if (hidePrice || hidePrivate) {
+      payloadDb = stripPrivateFieldsForShare_(db, {
+        wishlistOnly: false,
+        hidePrice: hidePrice,
+        hidePrivate: hidePrivate
+      });
+    }
+
+    return jsonResponse_({
+      ok: true,
+      scriptVersion: SCRIPT_VERSION,
+      db: payloadDb,
+      serverTime: new Date().toISOString()
+    });
+  } catch (err) {
+    return jsonResponse_({
+      ok: false,
+      error: err && err.message ? err.message : String(err)
+    });
+  }
+}
+
+// ============================================================================
+// HTTP POST 路由：寫入資料庫、圖片上傳、外部圖轉存、移至垃圾桶、孤兒清理、備份還原
+// 採用 Content-Type: text/plain;charset=utf-8 避開 CORS 預檢
+// ============================================================================
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    const params = (e && e.parameter) ? e.parameter : {};
+    const bodyText = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    let body;
+    try {
+      body = JSON.parse(bodyText);
+    } catch (parseErr) {
+      return jsonResponse_({ ok: false, code: 'BAD_JSON', error: '請求 JSON 格式錯誤：' + parseErr.message });
+    }
+
+    const providedKey = (params.key || body.key || '').trim();
+    const auth = validateWriteKey_(providedKey);
+    if (!auth.ok) return jsonResponse_(auth);
+
+    const action = (body.action || params.action || '').trim();
+    if (!action) {
+      return jsonResponse_({ ok: false, code: 'MISSING_ACTION', error: '缺少 action 參數。' });
+    }
+
+    // 取得並發寫入鎖
+    if (!lock.tryLock(DEFAULT_CONFIG.LOCK_TIMEOUT_MS)) {
+      return jsonResponse_({
+        ok: false,
+        code: 'LOCK_BUSY',
+        error: '目前有另一個裝置正在寫入資料，請稍候 3 秒再試。'
+      });
+    }
+
+    const ctx = ensureDriveStructure_();
+
+    if (action === 'save_db') {
+      return jsonResponse_(handleSaveDb_(ctx, body));
+    }
+    if (action === 'upload_and_save') {
+      return jsonResponse_(handleUploadAndSave_(ctx, body));
+    }
+    if (action === 'upload_image') {
+      return jsonResponse_(handleUploadImage_(ctx, body));
+    }
+    if (action === 'fetch_image_url') {
+      return jsonResponse_(handleFetchImageUrl_(ctx, body));
+    }
+    if (action === 'trash_images') {
+      return jsonResponse_(handleTrashImages_(ctx, body));
+    }
+    if (action === 'cleanup_orphan_images') {
+      return jsonResponse_(handleCleanupOrphanImages_(ctx));
+    }
+    if (action === 'restore_backup') {
+      return jsonResponse_(handleRestoreBackup_(ctx, body));
+    }
+
+    return jsonResponse_({ ok: false, code: 'UNKNOWN_ACTION', error: '不支援的 action：' + action });
+  } catch (err) {
+    return jsonResponse_({
+      ok: false,
+      error: err && err.message ? err.message : String(err)
+    });
+  } finally {
+    try { lock.releaseLock(); } catch (e) {}
+  }
+}
+
+// ============================================================================
+// POST 各項業務實作
+// ============================================================================
+
+/**
+ * 1. save_db：雜湊比對 + 版本衝突偵測 + 驟減保護鎖 + 智慧節流滾動備份
+ */
+function handleSaveDb_(ctx, body) {
+  const incomingDb = body.db;
+  if (!incomingDb || typeof incomingDb !== 'object' || !Array.isArray(incomingDb.items)) {
+    return { ok: false, code: 'INVALID_DB', error: '資料庫結構無效，缺少 items 陣列。' };
+  }
+
+  const force = body.force === true || body.force === 1 || body.force === '1';
+  const expectedVersion = typeof body.expectedVersion === 'number' ? body.expectedVersion : null;
+
+  const currentRaw = ctx.dbFile.getBlob().getDataAsString('UTF-8');
+  const currentDb = readDbSafe_(ctx.dbFile);
+  const currentVersion = typeof currentDb.version === 'number' ? currentDb.version : 1;
+
+  // 1) 版本衝突偵測（防舊蓋新）
+  if (!force && expectedVersion !== null && expectedVersion !== currentVersion) {
+    return {
+      ok: false,
+      code: 'VERSION_CONFLICT',
+      error: '雲端已有更新的版本（雲端 v' + currentVersion + '，本地基底 v' + expectedVersion + '），已阻止覆蓋。請先重新載入或確認強制覆蓋。',
+      serverVersion: currentVersion,
+      serverUpdatedAt: currentDb.updatedAt || null
+    };
+  }
+
+  // 2) 驟減保護鎖（防誤傳空陣列或異常清空）
+  const oldCount = (currentDb.items || []).length;
+  const newCount = (incomingDb.items || []).length;
+  if (!force && oldCount >= DEFAULT_CONFIG.DROP_PROTECT_MIN_ITEMS) {
+    if (newCount === 0 || (newCount / oldCount) < (1 - DEFAULT_CONFIG.DROP_PROTECT_RATIO)) {
+      return {
+        ok: false,
+        code: 'DROP_PROTECTION',
+        error: '觸發安全驟減保護鎖：原資料庫有 ' + oldCount + ' 筆，本次欲寫入僅 ' + newCount + ' 筆。若確定大量刪除，請使用「強制覆蓋寫入」。',
+        oldCount: oldCount,
+        newCount: newCount
+      };
+    }
+  }
+
+  // 3) 雜湊檢查（忽略 version 與 updatedAt 比對內容是否有實質變更）
+  const stripVolatility = function (obj) {
+    return JSON.stringify({
+      items: obj.items || [],
+      trash: obj.trash || [],
+      meta: obj.meta || {}
+    });
+  };
+  const oldHash = computeHash_(stripVolatility(currentDb));
+  const newHash = computeHash_(stripVolatility(incomingDb));
+  if (!force && oldHash === newHash) {
+    return {
+      ok: true,
+      skipped: true,
+      version: currentVersion,
+      updatedAt: currentDb.updatedAt || new Date().toISOString(),
+      message: '內容無變動，已略過重複寫入。'
+    };
+  }
+
+  // 4) #5 智慧備份節流：距離上次備份 >= 10 分鐘、或筆數減少（刪除）、或強制寫入時才建立新備份，大幅提速！
+  let backupInfo = null;
+  const props = PropertiesService.getScriptProperties();
+  const lastBackupTs = Number(props.getProperty('LAST_BACKUP_TS') || '0');
+  const shouldBackup = force || (newCount < oldCount) || (Date.now() - lastBackupTs >= 10 * 60 * 1000);
+  if (shouldBackup && currentRaw && currentRaw.trim().length > 2) {
+    backupInfo = createRollingBackup_(ctx.backupsFolder, currentRaw, 'v' + currentVersion);
+    try { props.setProperty('LAST_BACKUP_TS', String(Date.now())); } catch (e) {}
+  }
+
+  // 5) 寫入新版本資料庫
+  const nextVersion = currentVersion + 1;
+  const nowIso = new Date().toISOString();
+  const dbToSave = {
+    schemaVersion: 2,
+    version: nextVersion,
+    updatedAt: nowIso,
+    items: incomingDb.items || [],
+    trash: incomingDb.trash || [],
+    meta: incomingDb.meta || {}
+  };
+
+  ctx.dbFile.setContent(JSON.stringify(dbToSave));
+
+  return {
+    ok: true,
+    skipped: false,
+    version: nextVersion,
+    updatedAt: nowIso,
+    itemCount: dbToSave.items.length,
+    backup: backupInfo
+  };
+}
+
+/**
+ * 1B. upload_and_save（#5 合併單趟 API）：一次 POST 同時上傳多張圖片並更新 JSON 資料庫，砍半網路往返延遲！
+ */
+function handleUploadAndSave_(ctx, body) {
+  const pendingImgs = Array.isArray(body.images) ? body.images : [];
+  const uploadedMap = {};
+  const failedImgIds = [];
+
+  for (var i = 0; i < pendingImgs.length; i++) {
+    var reqImg = pendingImgs[i];
+    if (!reqImg || !reqImg.dataUrl) continue;
+    var res = handleUploadImage_(ctx, {
+      dataUrl: reqImg.dataUrl,
+      mimeType: reqImg.mimeType,
+      fileName: reqImg.fileName || 'merch'
+    });
+    if (res && res.ok) {
+      uploadedMap[reqImg.imgId] = res;
+    } else {
+      failedImgIds.push({ imgId: reqImg.imgId, error: (res && res.error) || '上傳失敗' });
+    }
+  }
+
+  // 將已成功上傳的圖片資訊回填至 body.db.items 內對應的圖片物件
+  if (body.db && Array.isArray(body.db.items)) {
+    for (var j = 0; j < body.db.items.length; j++) {
+      var item = body.db.items[j];
+      if (!item || !Array.isArray(item.images)) continue;
+      for (var k = 0; k < item.images.length; k++) {
+        var im = item.images[k];
+        if (im && im.id && uploadedMap[im.id]) {
+          var up = uploadedMap[im.id];
+          im.fileId = up.fileId;
+          im.thumbUrl = up.thumbUrl;
+          im.mediumUrl = up.mediumUrl;
+          im.fullUrl = up.fullUrl;
+          im.directUrl = up.directUrl;
+          im.downloadUrl = up.downloadUrl;
+          im.size = up.size;
+          delete im.localBlobId;
+          delete im.dataUrl;
+          delete im._needsUpload;
+        }
+      }
+    }
+  }
+
+  const saveRes = handleSaveDb_(ctx, body);
+  saveRes.uploadedImages = uploadedMap;
+  saveRes.failedImages = failedImgIds;
+  return saveRes;
+}
+
+/**
+ * 2. upload_image：接收前端 base64 / dataURL 圖片，檢查格式與 5MB 上限並存入 images/
+ */
+function handleUploadImage_(ctx, body) {
+  let base64Data = String(body.dataUrl || body.base64 || '').trim();
+  let mimeType = String(body.mimeType || '').toLowerCase().trim();
+
+  if (!base64Data) {
+    return { ok: false, code: 'EMPTY_IMAGE', error: '未提供圖片內容。' };
+  }
+
+  const dataUrlMatch = base64Data.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+  if (dataUrlMatch) {
+    mimeType = dataUrlMatch[1].toLowerCase();
+    base64Data = dataUrlMatch[2];
+  }
+
+  const ext = ALLOWED_IMAGE_MIMES[mimeType];
+  if (!ext) {
+    return {
+      ok: false,
+      code: 'UNSUPPORTED_MIME',
+      error: '不支援的圖片格式：' + (mimeType || '未知') + '（僅支援 JPG / PNG / WebP / GIF）。'
+    };
+  }
+
+  const bytes = Utilities.base64Decode(base64Data);
+  if (bytes.length > DEFAULT_CONFIG.MAX_IMAGE_BYTES) {
+    return {
+      ok: false,
+      code: 'FILE_TOO_LARGE',
+      error: '圖片大小超過 5MB 上限（目前 ' + (bytes.length / 1024 / 1024).toFixed(2) + ' MB）。'
+    };
+  }
+
+  const fileName = sanitizeFileName_(body.fileName || 'merch', ext);
+  const blob = Utilities.newBlob(bytes, mimeType, fileName);
+  const file = ctx.imagesFolder.createFile(blob);
+
+  try {
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (shareErr) {
+    // 某些 Google Workspace 網域限制外部公開時仍保留檔案，回傳警告
+  }
+
+  const urls = buildDriveImageUrls_(file.getId());
+  return {
+    ok: true,
+    fileId: urls.fileId,
+    fileName: file.getName(),
+    mimeType: mimeType,
+    size: bytes.length,
+    thumbUrl: urls.thumbUrl,
+    mediumUrl: urls.mediumUrl,
+    fullUrl: urls.fullUrl,
+    directUrl: urls.directUrl,
+    downloadUrl: urls.downloadUrl
+  };
+}
+
+/**
+ * 3. fetch_image_url：由後端 UrlFetchApp 抓取外部圖片網址並轉存至 images/
+ */
+function handleFetchImageUrl_(ctx, body) {
+  const imageUrl = String(body.url || '').trim();
+  if (!/^https?:\/\/.+/i.test(imageUrl)) {
+    return { ok: false, code: 'INVALID_URL', error: '請提供有效的 http:// 或 https:// 圖片網址。' };
+  }
+
+  const resp = UrlFetchApp.fetch(imageUrl, {
+    muteHttpExceptions: true,
+    followRedirects: true,
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (compatible; HololiveMerchBot/2.0)'
+    }
+  });
+
+  const code = resp.getResponseCode();
+  if (code < 200 || code >= 300) {
+    return { ok: false, code: 'FETCH_FAILED', error: '抓取外部圖片失敗（HTTP ' + code + '）。' };
+  }
+
+  const blob = resp.getBlob();
+  let mimeType = (blob.getContentType() || '').split(';')[0].toLowerCase().trim();
+  const bytes = blob.getBytes();
+
+  if (bytes.length === 0) {
+    return { ok: false, code: 'EMPTY_REMOTE_FILE', error: '外部圖片回應內容為空。' };
+  }
+  if (bytes.length > DEFAULT_CONFIG.MAX_IMAGE_BYTES) {
+    return {
+      ok: false,
+      code: 'FILE_TOO_LARGE',
+      error: '外部圖片超過 5MB 上限（' + (bytes.length / 1024 / 1024).toFixed(2) + ' MB）。'
+    };
+  }
+
+  // 若伺服器回傳 application/octet-stream，嘗試由 magic bytes 推斷
+  if (!ALLOWED_IMAGE_MIMES[mimeType] && bytes.length >= 12) {
+    const b0 = bytes[0] & 0xff, b1 = bytes[1] & 0xff, b2 = bytes[2] & 0xff, b3 = bytes[3] & 0xff;
+    if (b0 === 0xff && b1 === 0xd8) mimeType = 'image/jpeg';
+    else if (b0 === 0x89 && b1 === 0x50 && b2 === 0x4e && b3 === 0x47) mimeType = 'image/png';
+    else if (b0 === 0x47 && b1 === 0x49 && b2 === 0x46) mimeType = 'image/gif';
+    else if (b0 === 0x52 && b1 === 0x49 && b2 === 0x46 && b3 === 0x46) mimeType = 'image/webp';
+  }
+
+  const ext = ALLOWED_IMAGE_MIMES[mimeType];
+  if (!ext) {
+    return {
+      ok: false,
+      code: 'NOT_AN_IMAGE',
+      error: '目標網址不是支援的圖片格式（偵測為：' + (mimeType || '未知') + '）。'
+    };
+  }
+
+  const fileName = sanitizeFileName_(body.fileName || 'migrated_merch', ext);
+  const newBlob = Utilities.newBlob(bytes, mimeType, fileName);
+  const file = ctx.imagesFolder.createFile(newBlob);
+
+  try {
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (e) {}
+
+  const urls = buildDriveImageUrls_(file.getId());
+  return {
+    ok: true,
+    fileId: urls.fileId,
+    fileName: file.getName(),
+    mimeType: mimeType,
+    size: bytes.length,
+    thumbUrl: urls.thumbUrl,
+    mediumUrl: urls.mediumUrl,
+    fullUrl: urls.fullUrl,
+    directUrl: urls.directUrl,
+    downloadUrl: urls.downloadUrl
+  };
+}
+
+/**
+ * 4. trash_images：安全確認檔案位於 images/ 目錄後移至 Google Drive 垃圾桶
+ */
+function handleTrashImages_(ctx, body) {
+  const fileIds = Array.isArray(body.fileIds) ? body.fileIds : [];
+  const imagesFolderId = ctx.imagesFolder.getId();
+  const trashed = [];
+  const skipped = [];
+
+  fileIds.forEach(function (fid) {
+    const id = String(fid || '').trim();
+    if (!id) return;
+    try {
+      const f = DriveApp.getFileById(id);
+      // 僅允許移除 images/ 目錄內的檔案，防止誤刪其他雲端檔案
+      let inImagesFolder = false;
+      const parents = f.getParents();
+      while (parents.hasNext()) {
+        if (parents.next().getId() === imagesFolderId) {
+          inImagesFolder = true;
+          break;
+        }
+      }
+      if (inImagesFolder && !f.isTrashed()) {
+        f.setTrashed(true);
+        trashed.push(id);
+      } else {
+        skipped.push(id);
+      }
+    } catch (err) {
+      skipped.push(id);
+    }
+  });
+
+  return { ok: true, trashed: trashed, skipped: skipped };
+}
+
+/**
+ * 5. cleanup_orphan_images：比對 images/ 與主資料庫（含站內回收桶），清理孤兒圖片
+ */
+function handleCleanupOrphanImages_(ctx) {
+  const db = readDbSafe_(ctx.dbFile);
+  const referenced = {};
+
+  const collectFromList = function (list) {
+    (list || []).forEach(function (item) {
+      (item.images || []).forEach(function (img) {
+        if (img && img.fileId) referenced[String(img.fileId)] = true;
+      });
+    });
+  };
+  collectFromList(db.items);
+  collectFromList(db.trash);
+
+  // 也保留自訂背景若存在 images/ 的情況
+  if (db.meta && db.meta.backgroundFileId) {
+    referenced[String(db.meta.backgroundFileId)] = true;
+  }
+
+  let removedCount = 0;
+  let reclaimedBytes = 0;
+  const it = ctx.imagesFolder.getFiles();
+  while (it.hasNext()) {
+    const f = it.next();
+    if (f.isTrashed()) continue;
+    if (!referenced[f.getId()]) {
+      reclaimedBytes += f.getSize();
+      f.setTrashed(true);
+      removedCount++;
+    }
+  }
+
+  return {
+    ok: true,
+    removedCount: removedCount,
+    reclaimedMB: Math.round((reclaimedBytes / (1024 * 1024)) * 100) / 100
+  };
+}
+
+/**
+ * 6. restore_backup：從 backups/ 還原指定備份至主資料庫
+ */
+function handleRestoreBackup_(ctx, body) {
+  const backupFileId = String(body.fileId || '').trim();
+  if (!backupFileId) {
+    return { ok: false, code: 'MISSING_BACKUP_ID', error: '請指定要還原的備份檔案 ID。' };
+  }
+
+  const backupFile = DriveApp.getFileById(backupFileId);
+  // 確認檔案確實屬於 backups/ 資料夾
+  const backupsFolderId = ctx.backupsFolder.getId();
+  let inBackups = false;
+  const parents = backupFile.getParents();
+  while (parents.hasNext()) {
+    if (parents.next().getId() === backupsFolderId) {
+      inBackups = true;
+      break;
+    }
+  }
+  if (!inBackups) {
+    return { ok: false, code: 'INVALID_BACKUP_FILE', error: '指定的檔案不在 backups 資料夾內。' };
+  }
+
+  const backupText = backupFile.getBlob().getDataAsString('UTF-8');
+  let restoredDb;
+  try {
+    restoredDb = JSON.parse(backupText);
+    if (!restoredDb || !Array.isArray(restoredDb.items)) {
+      throw new Error('缺少 items 陣列');
+    }
+  } catch (err) {
+    return { ok: false, code: 'CORRUPTED_BACKUP', error: '備份檔格式損毀：' + err.message };
+  }
+
+  // 還原前先備份當前資料庫
+  const currentRaw = ctx.dbFile.getBlob().getDataAsString('UTF-8');
+  const currentDb = readDbSafe_(ctx.dbFile);
+  createRollingBackup_(ctx.backupsFolder, currentRaw, 'pre_restore');
+
+  restoredDb.version = (currentDb.version || 1) + 1;
+  restoredDb.updatedAt = new Date().toISOString();
+  ctx.dbFile.setContent(JSON.stringify(restoredDb));
+
+  return {
+    ok: true,
+    version: restoredDb.version,
+    itemCount: restoredDb.items.length,
+    restoredFrom: backupFile.getName(),
+    db: restoredDb
+  };
+}
+
+// ============================================================================
+// 預留每日排程函式：預購到期與逾期 Email 提醒（預設不啟用，需手動設定觸發條件）
+// ============================================================================
+
+function sendPreorderReminders() {
+  const ctx = ensureDriveStructure_();
+  const db = readDbSafe_(ctx.dbFile);
+  const now = new Date();
+  const todayYmd = Utilities.formatDate(now, Session.getScriptTimeZone() || 'Asia/Taipei', 'yyyy-MM-dd');
+  const todayYm = todayYmd.slice(0, 7);
+  const soonDate = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+  const soonYmd = Utilities.formatDate(soonDate, Session.getScriptTimeZone() || 'Asia/Taipei', 'yyyy-MM-dd');
+
+  const overdue = [];
+  const dueSoon = [];
+
+  (db.items || []).forEach(function (it) {
+    if (it.status !== '預購中' || !it.expectedDate) return;
+    const exp = String(it.expectedDate).trim();
+    const isMonthOnly = /^\d{4}-\d{2}$/.test(exp);
+
+    if (isMonthOnly) {
+      if (exp < todayYm) overdue.push(it);
+      else if (exp === todayYm) dueSoon.push(it);
+    } else if (/^\d{4}-\d{2}-\d{2}$/.test(exp)) {
+      if (exp < todayYmd) overdue.push(it);
+      else if (exp <= soonYmd) dueSoon.push(it);
+    }
+  });
+
+  if (overdue.length === 0 && dueSoon.length === 0) {
+    Logger.log('今日無到期或逾期預購周邊。');
+    return;
+  }
+
+  const recipient = Session.getEffectiveUser().getEmail();
+  if (!recipient) {
+    Logger.log('無法取得有效 Email 地址，略過寄信。');
+    return;
+  }
+
+  const lines = [];
+  lines.push('Hololive 周邊預購到貨提醒（' + todayYmd + '）');
+  lines.push('====================================');
+
+  if (overdue.length > 0) {
+    lines.push('\n【⚠️ 逾期未到貨（' + overdue.length + ' 件）】');
+    overdue.forEach(function (it) {
+      lines.push('- [' + it.expectedDate + '] ' + (it.name || '(未命名)') + ' × ' + (it.qty || 1) + (it.seller ? '（管道：' + it.seller + '）' : ''));
+    });
+  }
+
+  if (dueSoon.length > 0) {
+    lines.push('\n【📦 本月／7 日內預計到貨（' + dueSoon.length + ' 件）】');
+    dueSoon.forEach(function (it) {
+      lines.push('- [' + it.expectedDate + '] ' + (it.name || '(未命名)') + ' × ' + (it.qty || 1) + (it.seller ? '（管道：' + it.seller + '）' : ''));
+    });
+  }
+
+  lines.push('\n— Hololive 個人周邊盤點系統自動通知');
+
+  MailApp.sendEmail({
+    to: recipient,
+    subject: '【Hololive 周邊提醒】逾期 ' + overdue.length + ' 件 / 即將到貨 ' + dueSoon.length + ' 件',
+    body: lines.join('\n')
+  });
+
+  Logger.log('已寄送預購提醒信至 ' + recipient);
+}
   </script>
 </body>
 </html>
