@@ -577,14 +577,15 @@
         </div>
       </div>
 
-      <!-- 顯眼即時同步狀態條（含 #2 一鍵解鎖／上鎖密鑰 + 明確區分「重讀雲端」與「立即上傳」） -->
+      <!-- 顯眼即時同步狀態條（含 #2 解鎖鈕 + R5 #6 暫緩上傳開關 + 明確「⬇️ 重讀雲端」與「⬆️ 上傳」） -->
       <div id="sync-live-bar" class="border-t px-3 md:px-5 py-1.5 text-[11px] flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border); background: var(--card);">
         <div class="flex items-center gap-1.5 min-w-0 flex-1">
           <span id="sync-bar-icon">💻</span>
           <span id="sync-bar-msg" class="font-semibold truncate">正在初始化收藏庫...</span>
         </div>
-        <div class="flex items-center gap-1 shrink-0">
+        <div class="flex items-center gap-1 shrink-0 flex-wrap">
           <button type="button" id="sync-bar-lock-btn" onclick="App.openKeyUnlockModal()" class="hidden ui-btn text-[11px] py-0.5 px-2" title="輸入或管理本機寫入密鑰 WRITE_KEY">🔐 解鎖編輯</button>
+          <button type="button" id="sync-bar-pause-btn" onclick="App.togglePauseAutoSync()" class="hidden ui-btn text-[11px] py-0.5 px-2" title="逛展或大批補建時開啟「暫緩自動上傳」，全部建完一次上傳">⚡ 即時傳</button>
           <button type="button" id="sync-bar-pull-btn" onclick="App.pullFromCloud(true)" class="hidden ui-btn text-[11px] py-0.5 px-2" title="從 Google Drive 重新拉取最新收藏（跨裝置讀取）">⬇️ 重讀雲端</button>
           <button type="button" id="sync-bar-action-btn" onclick="App.handleSyncBarAction()" class="ui-btn text-[11px] py-0.5 px-2">⚙️ 綁定雲端</button>
         </div>
@@ -702,19 +703,23 @@
           </div>
         </div>
 
-        <!-- #5 清單控制工具列（手機極簡 1 行＋「顯示選項」抽屜，第一眼即露出 2~3 排周邊！） -->
+        <!-- #5 清單控制工具列（含 R5 #7/#8/#9/#10/#11 展示區直接篩選條、期生分組與快捷膠囊） -->
         <section id="list-toolbar" class="ui-card rounded-2xl p-2 md:p-2.5 space-y-2">
           <div class="flex items-center justify-between gap-1.5 flex-wrap">
-            <div class="flex items-center gap-1.5 flex-1 min-w-0">
-              <select id="group-by-select" onchange="App.setGroupBy(this.value)" class="ui-input text-xs py-1 px-2 max-w-[138px] md:max-w-none" title="分組依據">
-                <option value="member">分組：成員</option>
-                <option value="type">分組：類型</option>
-                <option value="storage">分組：收納</option>
+            <div class="flex items-center gap-1.5 flex-1 min-w-[215px]">
+              <select id="group-by-select" onchange="App.setGroupBy(this.value)" class="ui-input text-xs py-1 px-2 min-w-0 flex-1 sm:flex-none sm:max-w-none" title="分組依據">
+                <option value="gen">分組：期生</option>
+                <option value="genMember">分組：期生＞角色</option>
+                <option value="member">分組：角色成員</option>
+                <option value="branch">分組：分部 (JP/EN/ID)</option>
+                <option value="type">分組：商品種類</option>
+                <option value="style">分組：造型／髮型</option>
+                <option value="storage">分組：收納位置</option>
                 <option value="eventYear">分組：活動年份</option>
                 <option value="expectedMonth">分組：到貨月</option>
                 <option value="none">不分組平鋪</option>
               </select>
-              <select id="sort-by-select" onchange="App.setSortBy(this.value)" class="ui-input text-xs py-1 px-2 max-w-[125px] md:max-w-none" title="排序方式">
+              <select id="sort-by-select" onchange="App.setSortBy(this.value)" class="ui-input text-xs py-1 px-2 min-w-0 w-[96px] sm:w-auto" title="排序方式">
                 <option value="createdDesc">最新加入</option>
                 <option value="purchaseDesc">購入日期</option>
                 <option value="expectedAsc">預計到貨</option>
@@ -736,6 +741,12 @@
             </div>
           </div>
 
+          <!-- R5 #7/#10 展示區外露快速篩選條（期生⇄角色連動 + 種類 + 造型 + 狀態，皆含擁有筆數） -->
+          <div id="quick-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t" style="border-color: var(--border);"></div>
+
+          <!-- R5 #11 常用種類／狀態單手快捷膠囊列 -->
+          <div id="quick-cat-strip" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5"></div>
+
           <!-- 進階顯示控制列（桌機常駐，手機收進 🎛️ 顯示抽屜不佔空間） -->
           <div id="display-options-drawer" class="hidden md:flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t" style="border-color: var(--border);">
             <div class="flex items-center gap-1.5 flex-wrap">
@@ -745,6 +756,7 @@
                 <span>顯示空分類</span>
               </label>
               <button type="button" onclick="App.toggleCollapseSets()" id="btn-collapse-sets" class="ui-btn text-[11px] py-1 px-2" title="將同套組周邊折疊成一張堆疊卡片">📚 套組折疊</button>
+              <button type="button" onclick="App.openBoothShoppingListModal()" class="ui-btn text-[11px] py-1 px-2" title="R6 #4 逛展掃攤必買清單（依攤位編號排序）">📍 掃攤清單</button>
               <button type="button" onclick="App.openMissingImageWorkbench()" class="ui-btn text-[11px] py-1 px-2" title="#9 一頁式快速為缺圖周邊貼圖">🖼️ 缺圖快補</button>
               <button type="button" onclick="App.openDisplayPlannerModal()" class="ui-btn text-[11px] py-1 px-2" title="#10 虛擬展示櫃與痛包排版畫布">🧩 展示排版</button>
               <button type="button" onclick="App.openSyncHealthModal()" class="ui-btn text-[11px] py-1 px-2" title="#20 檢查是否有未上傳雲端的漏網圖片並清理本機快取">🩺 圖片健檢</button>
@@ -829,6 +841,7 @@
     const GEN_BRANCH_MAP = {
       'JP 0期生': 'JP', 'JP 1期生': 'JP', 'JP 2期生': 'JP', 'JP Gamers': 'JP',
       'JP 3期生': 'JP', 'JP 4期生': 'JP', 'JP 5期生': 'JP', 'JP 秘密結社holoX': 'JP',
+      'JP アソビ☆まわり隊！': 'JP',
       'DEV_IS ReGLOSS': 'DEV_IS', 'DEV_IS FLOW GLOW': 'DEV_IS',
       'EN Myth': 'EN', 'EN Promise': 'EN', 'EN Advent': 'EN', 'EN Justice': 'EN',
       'ID 1期生': 'ID', 'ID 2期生': 'ID', 'ID 3期生': 'ID',
@@ -836,6 +849,7 @@
       'HOLOSTARS EN TEMPUS': 'HOLOSTARS', 'HOLOSTARS EN ARMIS': 'HOLOSTARS',
       '工作人員 / 箱推': 'ALL'
     };
+    const GEN_ORDER = Object.keys(GEN_BRANCH_MAP);
 
     const DEFAULT_MEMBERS = [
       // JP 0期
@@ -867,7 +881,7 @@
       { id: 'noel', name: '白銀ノエル', en: 'Shirogane Noel', nick: '團長', aliases: ['白銀諾艾爾', 'ノエル', 'Noel'], gen: 'JP 3期生', branch: 'JP', color: '#8a939e' },
       { id: 'marine', name: '宝鐘マリン', en: 'Houshou Marine', nick: '船長', aliases: ['寶鐘瑪琳', 'マリン', 'Marine', 'Senchou'], gen: 'JP 3期生', branch: 'JP', color: '#a72413' },
       // JP 4期
-      { id: 'kanata', name: '天音かなた', en: 'Amane Kanata', nick: 'PPT', aliases: ['天音彼方', '猩猩', 'かなた', 'Kanata'], gen: 'JP 4期生', branch: 'JP', color: '#75c0ea' },
+      { id: 'kanata', name: '天音かなた', en: 'Amane Kanata', nick: 'PPT', aliases: ['天音彼方', '猩猩', 'かなた', 'Kanata'], gen: 'JP 4期生', branch: 'JP', graduated: true, color: '#75c0ea' },
       { id: 'coco', name: '桐生ココ', en: 'Kiryu Coco', nick: '會長', aliases: ['桐生可可', 'ココ', 'Coco'], gen: 'JP 4期生', branch: 'JP', graduated: true, color: '#db724c' },
       { id: 'watame', name: '角巻わため', en: 'Tsunomaki Watame', nick: '羊', aliases: ['角卷綿芽', 'WTM', 'わため', 'Watame'], gen: 'JP 4期生', branch: 'JP', color: '#d7c66c' },
       { id: 'towa', name: '常闇トワ', en: 'Tokoyami Towa', nick: 'TMT', aliases: ['常闇永遠', 'Towa', 'トワ'], gen: 'JP 4期生', branch: 'JP', color: '#a674d6' },
@@ -883,8 +897,13 @@
       { id: 'koyori', name: '博衣こより', en: 'Hakui Koyori', nick: '博士', aliases: ['博衣小夜璃', '郊狼', 'こより', 'Koyori'], gen: 'JP 秘密結社holoX', branch: 'JP', color: '#f472b6' },
       { id: 'chloe', name: '沙花叉クロヱ', en: 'Sakamata Chloe', nick: '虎鯨', aliases: ['沙花叉克蘿耶', 'クロヱ', 'Chloe', 'Sakamata'], gen: 'JP 秘密結社holoX', branch: 'JP', graduated: true, color: '#b91c1c' },
       { id: 'iroha', name: '風真いろは', en: 'Kazama Iroha', nick: '168', aliases: ['風真伊呂波', '小忍者', 'ござる', 'いろは', 'Iroha'], gen: 'JP 秘密結社holoX', branch: 'JP', color: '#2cb5a0' },
+      // JP アソビ☆まわり隊！（玩樂巡遊隊／遊玩隊，2026年9月出道）
+      { id: 'kyoko', name: '百灯キョーコ', en: 'Hyakuto Kyoko', nick: '京子', aliases: ['百燈京子', '百燈杏子', '杏子', 'キョーコ', 'Kyoko', '警察', '遊玩隊', '玩樂巡遊隊'], gen: 'JP アソビ☆まわり隊！', branch: 'JP', color: '#e11d48' },
+      { id: 'mela', name: '熱千めら', en: 'Achichi Mela', nick: '玫拉', aliases: ['熱千玫拉', '熱千美拉', '美拉', 'めら', 'Mela', '消防', '山椒魚', '遊玩隊', '玩樂巡遊隊'], gen: 'JP アソビ☆まわり隊！', branch: 'JP', color: '#f97316' },
+      { id: 'tsuzuri', name: '鈴鳴つづり', en: 'Suzuna Tsuzuri', nick: '綴', aliases: ['鈴鳴綴', 'つづり', 'Tsuzuri', '郵差', '山羊', '遊玩隊', '玩樂巡遊隊'], gen: 'JP アソビ☆まわり隊！', branch: 'JP', color: '#10b981' },
+      { id: 'sopia', name: '宙科そぴあ', en: 'Sorashina Sopia', nick: '索菲亞', aliases: ['宙科索菲亞', 'そぴあ', 'Sopia', '太空人', '遊玩隊', '玩樂巡遊隊'], gen: 'JP アソビ☆まわり隊！', branch: 'JP', color: '#3b82f6' },
       // DEV_IS
-      { id: 'ao', name: '火威青', en: 'Hiodoshi Ao', nick: '青君', aliases: ['火威青', 'Ao', 'あお'], gen: 'DEV_IS ReGLOSS', branch: 'DEV_IS', color: '#1d4ed8' },
+      { id: 'ao', name: '火威青', en: 'Hiodoshi Ao', nick: '青君', aliases: ['火威青', 'Ao', 'あお'], gen: 'DEV_IS ReGLOSS', branch: 'DEV_IS', graduated: true, color: '#1d4ed8' },
       { id: 'kanade', name: '音乃瀬奏', en: 'Otonose Kanade', nick: '奏', aliases: ['音乃瀨奏', 'Kanade', 'かなで'], gen: 'DEV_IS ReGLOSS', branch: 'DEV_IS', color: '#eab308' },
       { id: 'ririka', name: '一条莉々華', en: 'Ichijou Ririka', nick: '莉莉華', aliases: ['一條莉莉華', '社長', 'Ririka'], gen: 'DEV_IS ReGLOSS', branch: 'DEV_IS', color: '#ec4899' },
       { id: 'raden', name: '儒烏風亭らでん', en: 'Juufuutei Raden', nick: '螺鈿', aliases: ['Raden', 'らでん'], gen: 'DEV_IS ReGLOSS', branch: 'DEV_IS', color: '#15803d' },
@@ -952,7 +971,8 @@
     ];
 
     const DEFAULT_SOURCES_OFFICIAL = ['生日紀念', '周年紀念', 'HoloExpo', '一番賞', '聯名合作', '官方常駐', '演唱會', '季節限定'];
-    const DEFAULT_SOURCES_DOUJIN = ['FF', 'PF', 'CWT', 'C104', 'C105', 'C106', 'C107', 'C108', 'C109', 'BOOTH通販', '虎之穴/蜜瓜'];
+    const DEFAULT_SOURCES_DOUJIN = ['ホロクル', 'FF', 'PF', 'CWT', 'HoloOnly', 'COMITIA', 'NiCE', 'C104', 'C105', 'C106', 'C107', 'C108', 'C109', 'BOOTH通販', '虎之穴/蜜瓜'];
+    const DOUJIN_KIT_PARTS = ['新刊', '紙袋', '壓克力立牌', '壓克力吊飾', '色紙', '徽章', '明信片', '滑鼠墊', '掛軸', '資料夾'];
     const DEFAULT_STORAGES = ['資料夾／資料冊', '展示框', '掛出展示', '壓克力展示櫃', '收納箱', '抽屜', '書桌展示', '未拆封箱存'];
     const DEFAULT_CURRENCIES = ['TWD', 'JPY', 'USD', 'KRW', 'MYR', 'CNY', 'HKD', 'SGD', 'EUR'];
     const CURRENCY_LABELS = {
@@ -1492,16 +1512,16 @@
           dataUrl = out.toDataURL('image/jpeg', quality);
         }
 
-        // #20 同步產生超輕量 180px WebP 微縮圖供 4G 清單秒開快取
+        // R5 #3 超輕量 88px WebP 微縮圖（每張 < 2.5KB，讓雲端主 JSON 維持輕盈秒存秒讀）
         let microThumb = '';
         try {
-          const ms = Math.min(1, 180 / Math.max(dw, dh));
+          const ms = Math.min(1, 88 / Math.max(dw, dh));
           const mc = document.createElement('canvas');
           mc.width = Math.max(1, Math.round(dw * ms));
           mc.height = Math.max(1, Math.round(dh * ms));
           mc.getContext('2d').drawImage(out, 0, 0, mc.width, mc.height);
-          const mt = mc.toDataURL('image/webp', 0.65);
-          if (mt.length < 18000) microThumb = mt;
+          const mt = mc.toDataURL('image/webp', 0.5);
+          if (mt.length < 3600) microThumb = mt;
         } catch (e) {}
 
         const approxBytes = Math.round((dataUrl.length - (dataUrl.indexOf(',') + 1)) * 0.75);
@@ -1938,11 +1958,14 @@
       hideQty: false,
       noImageMode: false,
       viewMode: 'grid',
-      groupBy: 'member',
+      groupBy: 'gen',
       sortBy: 'createdDesc',
       showEmptyGroups: false,
       collapseSets: false,
       quickEntryMode: false,
+      uploadQuality: 1000, // R5 #4 預設 1000px 快傳平衡（可隨時切 1600px 高畫質）
+      pauseAutoSync: false, // R5 #6 暫緩自動上傳開關（逛展／大批建檔專用）
+      savedQuickFilters: null, // R5 #12 記住上次篩選狀態
       gridDensityMobile: 3,
       gridDensityDesktop: 5,
       dashboardCollapsed: true,
@@ -1974,16 +1997,24 @@
           smartTabs: JSON.parse(JSON.stringify(DEFAULT_SMART_TABS)),
           customMembers: [],
           memberNickOverrides: {},
+          ownerNickname: '',
+          cloudPrefs: null,
           pinnedMembers: ['laplus'],
           customTypes: [],
           customStyles: [],
           customSources: [],
+          customSourcesOfficial: [],
+          customSourcesDoujin: [],
           customStorages: [],
           customCurrencies: [],
           templates: JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)),
           savedFilters: [],
           illustrators: [],
+          circles: [],
+          creatorLinks: { illustrators: {}, circles: {} },
           sellers: [],
+          setMeta: {},
+          displayLayouts: [],
           dashboardConfig: JSON.parse(JSON.stringify(DASHBOARD_CARDS))
         }
       },
@@ -1995,6 +2026,9 @@
       lastSyncError: '',
       lastSyncTimeText: '',
       pendingDirty: false,
+      bgSyncRunning: false,
+      bgSyncQueued: false,
+      bgPendingItemsCount: 0,
       brokenImageItemIds: new Set(),
       collapsedGroups: new Set(),
       allGroupsCollapsed: false,
@@ -2025,6 +2059,7 @@
         isPonytail: false,
         eventYear: '',
         illustrator: '',
+        circle: '',
         seller: '',
         currency: '',
         tag: '',
@@ -2070,7 +2105,17 @@
             if (!parsed.uiCollectionFirstApplied) {
               this.prefs.dashboardCollapsed = true;
               this.prefs.uiCollectionFirstApplied = true;
-              this.savePrefs();
+              this.savePrefs(false);
+            }
+            // R5 #12 還原上次離開時的快速篩選條件
+            if (parsed.savedQuickFilters && typeof parsed.savedQuickFilters === 'object') {
+              const sf = parsed.savedQuickFilters;
+              if (Array.isArray(sf.gens)) this.filters.gens = sf.gens;
+              if (Array.isArray(sf.memberIds)) this.filters.memberIds = sf.memberIds;
+              if (Array.isArray(sf.types)) this.filters.types = sf.types;
+              if (Array.isArray(sf.styleTags)) this.filters.styleTags = sf.styleTags;
+              if (Array.isArray(sf.statuses)) this.filters.statuses = sf.statuses;
+              if (Array.isArray(sf.origins)) this.filters.origins = sf.origins;
             }
           }
         } catch (e) {}
@@ -2109,7 +2154,22 @@
           this.saveProfiles();
         }
       },
-      savePrefs() {
+      savePrefs(syncCloud = false) {
+        try { localStorage.setItem(LS_KEY, JSON.stringify(this.prefs)); } catch (e) {}
+        if (syncCloud && !this.readonlyMode && this.getActiveProfile()?.writeKey) {
+          this.captureCloudPrefsIntoMeta();
+          this.persistDb('同步個人偏好設定', { skipSnapshot: true });
+        }
+      },
+      saveQuickFiltersMemory() {
+        this.prefs.savedQuickFilters = {
+          gens: [...(this.filters.gens || [])],
+          memberIds: [...(this.filters.memberIds || [])],
+          types: [...(this.filters.types || [])],
+          styleTags: [...(this.filters.styleTags || [])],
+          statuses: [...(this.filters.statuses || [])],
+          origins: [...(this.filters.origins || [])]
+        };
         try { localStorage.setItem(LS_KEY, JSON.stringify(this.prefs)); } catch (e) {}
       },
       saveProfiles() {
@@ -2381,15 +2441,21 @@
           smartTabs: JSON.parse(JSON.stringify(DEFAULT_SMART_TABS)),
           customMembers: [],
           memberNickOverrides: {},
+          ownerNickname: '',
+          cloudPrefs: null,
           pinnedMembers: ['laplus'],
           customTypes: [],
           customStyles: [],
           customSources: [],
+          customSourcesOfficial: [],
+          customSourcesDoujin: [],
           customStorages: [],
           customCurrencies: [],
           templates: JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)),
           savedFilters: [],
           illustrators: [],
+          circles: [],
+          creatorLinks: { illustrators: {}, circles: {} },
           sellers: [],
           setMeta: {}, // #13 { [setGroupId]: { title, targetCount, missingNote } }
           displayLayouts: [], // #10 展示櫃／痛包模擬排版
@@ -2409,6 +2475,14 @@
         };
         if (!this.db.meta.setMeta || typeof this.db.meta.setMeta !== 'object') this.db.meta.setMeta = {};
         if (!Array.isArray(this.db.meta.displayLayouts)) this.db.meta.displayLayouts = [];
+        if (!Array.isArray(this.db.meta.customSourcesOfficial)) this.db.meta.customSourcesOfficial = [];
+        if (!Array.isArray(this.db.meta.customSourcesDoujin)) this.db.meta.customSourcesDoujin = [];
+        if (!Array.isArray(this.db.meta.circles)) this.db.meta.circles = [];
+        if (!this.db.meta.creatorLinks || typeof this.db.meta.creatorLinks !== 'object') {
+          this.db.meta.creatorLinks = { illustrators: {}, circles: {} };
+        }
+        if (!this.db.meta.creatorLinks.illustrators) this.db.meta.creatorLinks.illustrators = {};
+        if (!this.db.meta.creatorLinks.circles) this.db.meta.creatorLinks.circles = {};
         if (!Array.isArray(this.db.meta.smartTabs) || this.db.meta.smartTabs.length === 0) {
           this.db.meta.smartTabs = JSON.parse(JSON.stringify(DEFAULT_SMART_TABS));
         }
@@ -2421,6 +2495,24 @@
             }
           });
         }
+        // R6 #16 套用雲端個人偏好（外觀／匯率／浮水印／常用分組跨裝置一致）
+        if (this.db.meta.cloudPrefs && typeof this.db.meta.cloudPrefs === 'object') {
+          const cp = this.db.meta.cloudPrefs;
+          const syncKeys = ['theme', 'font', 'accent', 'groupBy', 'sortBy', 'viewMode', 'collapseSets', 'uploadQuality', 'quickEntryMode', 'watermarkText', 'fxRates', 'cardFields'];
+          syncKeys.forEach(k => {
+            if (cp[k] !== undefined && cp[k] !== null) this.prefs[k] = cp[k];
+          });
+          this.savePrefs(false);
+          this.applyAppearance();
+        }
+      },
+
+      // R6 #16 擷取可跨裝置同步的個人偏好寫入 db.meta.cloudPrefs
+      captureCloudPrefsIntoMeta() {
+        const syncKeys = ['theme', 'font', 'accent', 'groupBy', 'sortBy', 'viewMode', 'collapseSets', 'uploadQuality', 'quickEntryMode', 'watermarkText', 'fxRates', 'cardFields'];
+        const cp = {};
+        syncKeys.forEach(k => { cp[k] = this.prefs[k]; });
+        this.db.meta.cloudPrefs = cp;
       },
 
       async purgeExpiredTrash() {
@@ -2443,13 +2535,14 @@
         if (dot) dot.textContent = map[status] || '💻';
         if (lbl) lbl.textContent = label || ({ synced: '已同步', dirty: '未同步', syncing: '同步中...', local: '本機模式', error: '同步失敗' }[status]);
 
-        // 更新頂部顯眼同步狀態條（含 #2 解鎖鈕 + 明確「⬇️ 重讀雲端」與「⬆️ 上傳」）
+        // 更新頂部顯眼同步狀態條（含 #2 解鎖鈕 + R5 #6 暫緩上傳開關 + 明確「⬇️ 重讀雲端」與「⬆️ 上傳」）
         const bar = document.getElementById('sync-live-bar');
         const icon = document.getElementById('sync-bar-icon');
         const msg = document.getElementById('sync-bar-msg');
         const btn = document.getElementById('sync-bar-action-btn');
         const lockBtn = document.getElementById('sync-bar-lock-btn');
         const pullBtn = document.getElementById('sync-bar-pull-btn');
+        const pauseBtn = document.getElementById('sync-bar-pause-btn');
         if (!bar || !icon || !msg || !btn) return;
 
         const prof = this.getActiveProfile();
@@ -2467,11 +2560,16 @@
           pullBtn.classList.toggle('hidden', !hasApi);
           pullBtn.disabled = status === 'syncing';
         }
+        if (pauseBtn) {
+          pauseBtn.classList.toggle('hidden', !(hasApi && hasKey));
+          pauseBtn.textContent = this.prefs.pauseAutoSync ? '📦 暫緩中' : '⚡ 即時傳';
+          pauseBtn.classList.toggle('ui-btn-accent', !!this.prefs.pauseAutoSync);
+        }
 
         const styles = {
           synced: { bg: 'rgba(16, 185, 129, 0.12)', text: '#047857', btn: '⬆️ 立即上傳' },
-          syncing: { bg: 'rgba(2, 132, 199, 0.14)', text: '#0369a1', btn: '⏳ 同步中...' },
-          dirty: { bg: 'rgba(217, 119, 6, 0.15)', text: '#b45309', btn: hasKey ? '⬆️ 立即上傳' : '🔐 解鎖上傳' },
+          syncing: { bg: 'rgba(2, 132, 199, 0.14)', text: '#0369a1', btn: '⏳ 背景同步...' },
+          dirty: { bg: 'rgba(217, 119, 6, 0.15)', text: '#b45309', btn: hasKey ? '⬆️ 全部上傳' : '🔐 解鎖上傳' },
           error: { bg: 'rgba(220, 38, 38, 0.15)', text: '#b91c1c', btn: '🔄 重試上傳' },
           local: { bg: 'var(--card)', text: 'var(--muted)', btn: '⚙️ 綁定雲端' }
         }[status] || { bg: 'var(--card)', text: 'var(--ink)', btn: '⚙️ 設定' };
@@ -2482,8 +2580,20 @@
         msg.textContent = detailMsg || label || '';
         btn.textContent = this.readonlyMode ? '👁️ 唯讀' : styles.btn;
         btn.disabled = status === 'syncing' || !!this.readonlyMode;
-        // 已有 apiUrl 但尚未解鎖時隱藏多餘按鈕（避免跟 🔐 解鎖編輯重複）
         btn.classList.toggle('hidden', hasApi && !hasKey && !this.pendingDirty);
+      },
+
+      togglePauseAutoSync() {
+        this.prefs.pauseAutoSync = !this.prefs.pauseAutoSync;
+        this.savePrefs(false);
+        if (this.prefs.pauseAutoSync) {
+          this.setSyncStatus(this.pendingDirty ? 'dirty' : 'synced', '暫緩上傳', '📦 已開啟「暫緩自動上傳」（逛展／大批建檔超快），全部記完再按「⬆️ 全部上傳」即可！');
+          this.toast('📦 已開啟暫緩自動上傳，建檔全程 0.1 秒秒存！');
+        } else {
+          this.toast('⚡ 已切回即時背景自動同步！');
+          if (this.pendingDirty) this.enqueueBackgroundCloudSync();
+          else this.setSyncStatus('synced', '已同步', `🟢 即時背景同步已恢復（共 ${this.db.items.length} 筆）`);
+        }
       },
 
       handleSyncBarAction() {
@@ -2493,34 +2603,58 @@
         } else if (!prof.writeKey) {
           this.openKeyUnlockModal();
         } else {
-          this.syncNow();
+          this.syncNow(false);
         }
       },
 
+      // R5 #3 產生輕量化雲端 JSON（移除已有 Drive 網址圖片的冗餘大微縮圖與暫存 dataUrl，縮小 80% 體積）
+      buildLeanCloudDb() {
+        this.captureCloudPrefsIntoMeta();
+        return {
+          ...this.db,
+          items: (this.db.items || []).map(it => ({
+            ...it,
+            images: (it.images || []).map(im => {
+              const copy = { ...im };
+              delete copy.dataUrl;
+              delete copy._needsUpload;
+              if (copy.thumbUrl && copy.microThumb && copy.microThumb.length > 3600) {
+                delete copy.microThumb;
+              }
+              return copy;
+            })
+          }))
+        };
+      },
+
+      // R5 #1 0.1 秒樂觀秒存：先極速寫入本機雙重快取，再於背景自動排隊上傳雲端（絕不卡畫面！）
       async persistDb(reason = '更新資料', opts = {}) {
         if (this.readonlyMode) return;
         this.db.updatedAt = new Date().toISOString();
+        this.captureCloudPrefsIntoMeta();
         const prof = this.getActiveProfile();
         const hasApi = !!(prof && prof.apiUrl);
         const hasCloud = !!(prof && prof.apiUrl && prof.writeKey);
 
-        // 1. 立即同步寫入 localStorage 鏡像 + IndexedDB（雙重防遺失）
+        // 1. 立即寫入 localStorage 鏡像 + IndexedDB（雙重防遺失，耗時 < 30ms）
         this.saveLocalMirror(this.activeProfileId, this.db, hasApi);
         try {
           await IDB.put('databases', { profileId: this.activeProfileId, db: this.db, dirty: hasApi });
-          if (!opts.skipSnapshot) await IDB.addSnapshot(this.activeProfileId, reason, this.db);
-          await IDB.addLog(this.activeProfileId, reason, `目前共 ${this.db.items.length} 筆`);
+          if (!opts.skipSnapshot) IDB.addSnapshot(this.activeProfileId, reason, this.db).catch(() => {});
+          IDB.addLog(this.activeProfileId, reason, `目前共 ${this.db.items.length} 筆`).catch(() => {});
         } catch (e) {}
 
-        // 2. 若已綁定雲端且已解鎖，立即同步
+        // 2. 若已綁定雲端且已解鎖：檢查是否處於「📦 暫緩自動上傳」模式
         if (hasCloud && !opts.skipCloud) {
           this.pendingDirty = true;
-          clearTimeout(this._autoSyncTimer);
+          if (this.prefs.pauseAutoSync && !opts.forceImmediate) {
+            this.setSyncStatus('dirty', '待批次上傳', `📦 暫緩上傳中（已本機秒存共 ${this.db.items.length} 筆），建完按右側「⬆️ 全部上傳」一次同步`);
+            return;
+          }
           if (opts.awaitSync) {
-            await this.syncNow();
+            await this.syncNow(false);
           } else {
-            this.setSyncStatus('syncing', '同步中...', '🔵 正在自動同步至 Google Drive，請稍候...');
-            this._autoSyncTimer = setTimeout(() => this.syncNow(), 150);
+            this.enqueueBackgroundCloudSync();
           }
         } else if (hasApi && !prof.writeKey) {
           this.pendingDirty = true;
@@ -2530,26 +2664,174 @@
         }
       },
 
-      async syncNow(force = false) {
+      // R5 #1 背景同步佇列（可連續秒存 10 筆，背景自動合併排程上傳！）
+      enqueueBackgroundCloudSync() {
+        this.bgSyncQueued = true;
+        this.bgPendingItemsCount++;
+        if (this.bgSyncRunning) {
+          this.setSyncStatus('syncing', '背景排隊中...', `🔵 背景同步中（佇列尚有更新待寫入，您可以繼續操作）...`);
+          return;
+        }
+        clearTimeout(this._autoSyncTimer);
+        this.setSyncStatus('syncing', '背景同步中...', `🔵 正在背景上傳圖片與同步 Google Drive（可繼續操作免等待）...`);
+        this._autoSyncTimer = setTimeout(() => this.runBackgroundCloudSync(), 250);
+      },
+
+      async runBackgroundCloudSync() {
+        if (this.bgSyncRunning) { this.bgSyncQueued = true; return; }
+        this.bgSyncRunning = true;
+        try {
+          while (this.bgSyncQueued) {
+            this.bgSyncQueued = false;
+            this.bgPendingItemsCount = 0;
+            const ok = await this.syncNow(false, true);
+            if (!ok) break;
+          }
+        } finally {
+          this.bgSyncRunning = false;
+        }
+      },
+
+      // 收集本機尚未上傳至 Google Drive 的圖片清單
+      async collectPendingCloudImages() {
+        const jobs = [];
+        for (const it of (this.db.items || [])) {
+          for (const im of (it.images || [])) {
+            if (!im.fileId && !im.url && (im.dataUrl || im.localBlobId)) {
+              let dataUrl = im.dataUrl || (im.localBlobId ? this.blobUrlCache.get(im.localBlobId) : '');
+              if (!dataUrl && im.localBlobId) {
+                try {
+                  const rec = await IDB.get('blobs', im.localBlobId);
+                  if (rec && rec.dataUrl) {
+                    dataUrl = rec.dataUrl;
+                    this.blobUrlCache.set(im.localBlobId, dataUrl);
+                  }
+                } catch (e) {}
+              }
+              if (dataUrl) {
+                jobs.push({ item: it, img: im, dataUrl, mimeType: im.mimeType || 'image/webp', fileName: this.buildDriveImageName(it) });
+              }
+            }
+          }
+        }
+        return jobs;
+      },
+
+      // R5 #2 多圖並行上傳（同時 3 張並發，速度提升 2~3 倍）
+      async uploadImagesParallel(jobs, concurrency = 3) {
+        const prof = this.getActiveProfile();
+        if (!prof || !prof.apiUrl || !prof.writeKey || !jobs.length) return 0;
+        const bar = document.getElementById('upload-progress-bar');
+        const fill = document.getElementById('upload-progress-fill');
+        const text = document.getElementById('upload-progress-text');
+        if (bar) bar.classList.remove('hidden');
+
+        let done = 0, okCount = 0, cursor = 0;
+        const total = jobs.length;
+        const updateUi = () => {
+          if (fill) fill.style.width = Math.round((done / total) * 100) + '%';
+          if (text) text.textContent = `${done}/${total}`;
+        };
+        updateUi();
+
+        const worker = async () => {
+          while (cursor < total) {
+            const job = jobs[cursor++];
+            try {
+              const res = await CloudClient.post(prof.apiUrl, prof.writeKey, {
+                action: 'upload_image',
+                dataUrl: job.dataUrl,
+                mimeType: job.mimeType,
+                fileName: job.fileName
+              });
+              if (res && res.ok) {
+                job.img.fileId = res.fileId;
+                job.img.thumbUrl = res.thumbUrl;
+                job.img.mediumUrl = res.mediumUrl;
+                job.img.fullUrl = res.fullUrl;
+                job.img.directUrl = res.directUrl;
+                job.img.downloadUrl = res.downloadUrl;
+                job.img.size = res.size;
+                delete job.img.localBlobId;
+                delete job.img.dataUrl;
+                delete job.img._needsUpload;
+                okCount++;
+              }
+            } catch (e) {}
+            done++;
+            updateUi();
+          }
+        };
+        await Promise.all(Array.from({ length: Math.min(concurrency, total) }, () => worker()));
+        if (bar) setTimeout(() => bar.classList.add('hidden'), 1000);
+        return okCount;
+      },
+
+      async syncNow(force = false, silentToast = false) {
         if (this.readonlyMode) return false;
         const prof = this.getActiveProfile();
         if (!prof || !prof.apiUrl) {
-          this.toast('目前為純本機模式，若需雲端同步請至「⚙️ 設定」綁定 Code.gs', 'warn');
+          if (!silentToast) this.toast('目前為純本機模式，若需雲端同步請至「⚙️ 設定」綁定 Code.gs', 'warn');
           return false;
         }
         if (!prof.writeKey) {
-          this.setSyncStatus('error', '缺 WRITE_KEY', '🔴 同步失敗：尚未在「⚙️ 設定」填寫寫入密鑰 WRITE_KEY！');
-          this.toast('尚未填寫寫入密鑰 WRITE_KEY，無法寫入雲端', 'error');
+          this.setSyncStatus('dirty', '未解鎖寫入', '🔐 請先點「🔐 解鎖編輯」輸入 WRITE_KEY 才能同步雲端！');
+          if (!silentToast) this.openKeyUnlockModal();
           return false;
         }
-        this.setSyncStatus('syncing', '同步中...', '🔵 正在寫入 Google Drive，完成前請勿重新整理...');
+
+        const pendingImgs = await this.collectPendingCloudImages();
+        const totalPendingBytes = pendingImgs.reduce((s, j) => s + j.dataUrl.length, 0);
+        this.setSyncStatus('syncing', '同步中...', pendingImgs.length > 0
+          ? `🔵 正在背景上傳 ${pendingImgs.length} 張圖片並寫入 Google Drive...`
+          : '🔵 正在寫入 Google Drive，請稍候...');
+
         try {
-          const res = await CloudClient.post(prof.apiUrl, prof.writeKey, {
-            action: 'save_db',
-            expectedVersion: this.db.version,
-            force: force ? 1 : 0,
-            db: this.db
-          });
+          let res;
+          // R5 #5 若待傳圖片 1~3 張且總量 < 3.5MB，優先用單趟合併 API（upload_and_save），砍半等待時間！
+          if (pendingImgs.length > 0 && pendingImgs.length <= 3 && totalPendingBytes < 3500000 && !this._legacyBackendOnly) {
+            res = await CloudClient.post(prof.apiUrl, prof.writeKey, {
+              action: 'upload_and_save',
+              expectedVersion: this.db.version,
+              force: force ? 1 : 0,
+              images: pendingImgs.map(j => ({ imgId: j.img.id, dataUrl: j.dataUrl, mimeType: j.mimeType, fileName: j.fileName })),
+              db: this.buildLeanCloudDb()
+            });
+            // 若使用者尚未重新部署新版 Code.gs（回傳 UNKNOWN_ACTION），自動無縫降級為並行上傳＋save_db！
+            if (res && res.code === 'UNKNOWN_ACTION') {
+              this._legacyBackendOnly = true;
+              res = null;
+            } else if (res && res.uploadedImages) {
+              pendingImgs.forEach(j => {
+                const up = res.uploadedImages[j.img.id];
+                if (up && up.ok) {
+                  j.img.fileId = up.fileId;
+                  j.img.thumbUrl = up.thumbUrl;
+                  j.img.mediumUrl = up.mediumUrl;
+                  j.img.fullUrl = up.fullUrl;
+                  j.img.directUrl = up.directUrl;
+                  j.img.downloadUrl = up.downloadUrl;
+                  j.img.size = up.size;
+                  delete j.img.localBlobId;
+                  delete j.img.dataUrl;
+                  delete j.img._needsUpload;
+                }
+              });
+            }
+          }
+
+          if (!res) {
+            if (pendingImgs.length > 0) {
+              await this.uploadImagesParallel(pendingImgs, 3);
+            }
+            res = await CloudClient.post(prof.apiUrl, prof.writeKey, {
+              action: 'save_db',
+              expectedVersion: this.db.version,
+              force: force ? 1 : 0,
+              db: this.buildLeanCloudDb()
+            });
+          }
+
           if (res.ok) {
             this.db.version = res.version || this.db.version;
             this.db.updatedAt = res.updatedAt || this.db.updatedAt;
@@ -2558,8 +2840,8 @@
             this.lastSyncTimeText = new Date().toLocaleTimeString('zh-TW', { hour12: false });
             try { await IDB.put('databases', { profileId: this.activeProfileId, db: this.db, dirty: false }); } catch (e) {}
             this.saveLocalMirror(this.activeProfileId, this.db, false);
-            this.setSyncStatus('synced', '已同步', `🟢 雲端同步成功！（v${this.db.version} · 共 ${this.db.items.length} 筆 · ${this.lastSyncTimeText}）`);
-            if (!res.skipped) this.toast(`🟢 雲端同步成功！(v${this.db.version})`);
+            this.setSyncStatus('synced', '已同步', `🟢 雲端已同步！（v${this.db.version} · 共 ${this.db.items.length} 筆 · ${this.lastSyncTimeText}）`);
+            if (!res.skipped && !silentToast) this.toast(`🟢 雲端同步成功！(v${this.db.version})`);
             return true;
           } else if (res.code === 'VERSION_CONFLICT' || res.code === 'DROP_PROTECTION') {
             this.lastSyncError = res.error || res.code;
@@ -2576,15 +2858,37 @@
           this.lastSyncError = err.message || '網路錯誤';
           this.setSyncStatus('error', '離線／失敗', `🔴 同步失敗（${this.lastSyncError}），資料已暫存本機，請點重試`);
           try { await IDB.put('syncQueue', { id: 'pending_db_' + this.activeProfileId, profileId: this.activeProfileId, type: 'save_db', time: Date.now() }); } catch (e) {}
-          this.toast('網路或權限錯誤，變更已暫存本機並加入補傳佇列', 'warn');
+          if (!silentToast) this.toast('網路或權限錯誤，變更已暫存本機並加入補傳佇列', 'warn');
           return false;
         }
+      },
+
+      // R6 #20 一鍵修復本機快取並乾淨重拉雲端（不動雲端資料與密鑰）
+      async repairLocalCacheAndPull() {
+        const prof = this.getActiveProfile();
+        if (!prof || !prof.apiUrl) {
+          this.toast('尚未綁定雲端網址，無需重拉雲端', 'warn');
+          return;
+        }
+        if (!confirm('此動作只會清除「本機瀏覽器的舊資料庫暫存」並從 Google Drive 乾淨重新讀取（絕不動雲端資料與您的密鑰），確定嗎？')) return;
+        try {
+          localStorage.removeItem(LS_DB_MIRROR_PREFIX + this.activeProfileId);
+          await IDB.delete('databases', this.activeProfileId);
+          const qs = await IDB.getAll('syncQueue');
+          for (const q of qs) {
+            if (q.profileId === this.activeProfileId) await IDB.delete('syncQueue', q.id);
+          }
+        } catch (e) {}
+        this.pendingDirty = false;
+        this.closeModal();
+        await this.pullFromCloud(true);
+        this.toast('🔧 已修復本機快取並從 Google Drive 乾淨重載完成！');
       },
 
       async flushSyncQueue() {
         const all = (await IDB.getAll('syncQueue')).filter(q => q.profileId === this.activeProfileId);
         if (all.length === 0) return;
-        const ok = await this.syncNow();
+        const ok = await this.syncNow(false, true);
         if (ok) {
           for (const q of all) await IDB.delete('syncQueue', q.id);
         }
@@ -2631,11 +2935,29 @@
         if (item && item.isPonytail && !arr.includes('馬尾') && !arr.includes('雙馬尾')) arr.push('馬尾');
         return arr;
       },
+      // 官方與同人來源徹底分開（舊版共用 customSources 歸類至同人，不再污染官方選單！）
       getAllSources(origin) {
-        const custom = this.db.meta.customSources || [];
-        if (origin === '官方') return [...new Set(DEFAULT_SOURCES_OFFICIAL.concat(custom))];
-        if (origin === '同人') return [...new Set(DEFAULT_SOURCES_DOUJIN.concat(custom))];
-        return [...new Set(DEFAULT_SOURCES_OFFICIAL.concat(DEFAULT_SOURCES_DOUJIN, custom))];
+        const offCustom = this.db.meta.customSourcesOfficial || [];
+        const doujinCustom = this.db.meta.customSourcesDoujin || [];
+        const legacy = (this.db.meta.customSources || []).filter(s => !offCustom.includes(s));
+        if (origin === '官方') return [...new Set(DEFAULT_SOURCES_OFFICIAL.concat(offCustom))];
+        if (origin === '同人') return [...new Set(DEFAULT_SOURCES_DOUJIN.concat(doujinCustom, legacy))];
+        return [...new Set(DEFAULT_SOURCES_OFFICIAL.concat(offCustom, DEFAULT_SOURCES_DOUJIN, doujinCustom, legacy))];
+      },
+      addSourceByOrigin(sourceName, origin) {
+        const s = String(sourceName || '').trim();
+        if (!s) return;
+        if (origin === '官方') {
+          this.db.meta.customSourcesOfficial = this.db.meta.customSourcesOfficial || [];
+          if (!DEFAULT_SOURCES_OFFICIAL.includes(s) && !this.db.meta.customSourcesOfficial.includes(s)) {
+            this.db.meta.customSourcesOfficial.push(s);
+          }
+        } else {
+          this.db.meta.customSourcesDoujin = this.db.meta.customSourcesDoujin || [];
+          if (!DEFAULT_SOURCES_DOUJIN.includes(s) && !this.db.meta.customSourcesDoujin.includes(s)) {
+            this.db.meta.customSourcesDoujin.push(s);
+          }
+        }
       },
       getAllStorages() {
         return [...new Set(DEFAULT_STORAGES.concat(this.db.meta.customStorages || []))];
@@ -2779,6 +3101,7 @@
           if (f.isPonytail && !it.isPonytail && !itemStyles.includes('馬尾') && !itemStyles.includes('雙馬尾')) return false;
           if (f.eventYear && String(it.eventYear || '') !== String(f.eventYear)) return false;
           if (f.illustrator && it.illustrator !== f.illustrator) return false;
+          if (f.circle && it.circle !== f.circle) return false;
           if (f.seller && it.seller !== f.seller) return false;
           if (f.currency && it.currency !== f.currency) return false;
           if (f.tag && !(it.tags || []).includes(f.tag)) return false;
@@ -2793,14 +3116,14 @@
           if (ex.branches.length > 0 && (it.branches || []).some(b => ex.branches.includes(b))) return false;
           if (ex.specials.length > 0 && (it.specials || []).some(s => ex.specials.includes(s))) return false;
 
-          // #19 多關鍵字空白交集搜尋（例：「空媽 雙馬尾 立牌 未拆」每一詞皆命中即符合）
+          // #19 多關鍵字空白交集搜尋（含繪師、社團、攤位號、新刊配件與多語別名）
           if (q) {
             const qTokens = q.split(/\s+/).filter(Boolean);
             const mText = (it.memberIds || []).map(id => memberSearchCache.get(id) || id).join(' ');
             const fullHay = [
               it.name, it.type, it.origin, it.source, it.eventYear, it.status, it.condition,
-              it.illustrator, it.seller, it.storage, it.storageLocation, it.size, it.currency, it.jan, it.note,
-              ...itemStyles, ...(it.tags || []), ...(it.specials || []), mText
+              it.illustrator, it.circle, it.boothNo, it.seller, it.storage, it.storageLocation, it.size, it.currency, it.jan, it.note,
+              ...itemStyles, ...(it.doujinKitParts || []), ...(it.tags || []), ...(it.specials || []), mText
             ].join(' ').toLowerCase();
             if (!qTokens.every(tok => fullHay.includes(tok))) return false;
           }
@@ -3109,13 +3432,144 @@
         this.renderPreorderBanner();
         this.renderSmartTabs();
         this.renderOshiQuickBar();
+        this.renderQuickFilterBar();
+        this.renderQuickCatStrip();
         this.renderSidebarFilters();
         this.renderDashboard();
         this.renderToolbarState();
         this.renderActiveFilterPills();
         this.renderItemList();
+        this.saveQuickFiltersMemory();
         document.getElementById('trash-count-badge').textContent = String(this.db.trash.length);
         document.getElementById('draft-count-badge').textContent = String(this.db.items.filter(i => i.isDraft).length);
+      },
+
+      // R5 #7/#10 展示區外露快速篩選條（期生⇄角色連動 + 種類 + 造型 + 狀態，下拉皆帶擁有筆數）
+      renderQuickFilterBar() {
+        const bar = document.getElementById('quick-filter-bar');
+        if (!bar) return;
+        const f = this.filters;
+        const items = this.db.items || [];
+        const genCounts = {}, memCounts = {}, typeCounts = {}, styleCounts = {}, statusCounts = {};
+        items.forEach(it => {
+          const seenGens = new Set();
+          (it.memberIds || []).forEach(id => {
+            memCounts[id] = (memCounts[id] || 0) + 1;
+            const g = this.getMemberById(id)?.gen;
+            if (g) seenGens.add(g);
+          });
+          seenGens.forEach(g => { genCounts[g] = (genCounts[g] || 0) + 1; });
+          if (it.type) typeCounts[it.type] = (typeCounts[it.type] || 0) + 1;
+          this.getItemStyleTags(it).forEach(s => { styleCounts[s] = (styleCounts[s] || 0) + 1; });
+          if (it.status) statusCounts[it.status] = (statusCounts[it.status] || 0) + 1;
+        });
+
+        const curGen = (f.gens && f.gens[0]) || '';
+        const curMem = (f.memberIds && f.memberIds[0]) || '';
+        const curType = (f.types && f.types[0]) || '';
+        const curStyle = (f.styleTags && f.styleTags[0]) || '';
+        const curStatus = (f.statuses && f.statuses[0]) || '';
+
+        // 期生照官方順序排列，優先顯示有收藏的期生（若全庫為空則顯示全部期生）
+        const gensWithItems = GEN_ORDER.filter(g => (genCounts[g] || 0) > 0 || g === curGen);
+        const genList = gensWithItems.length > 0 ? gensWithItems : GEN_ORDER;
+
+        // 角色下拉：若已選定期生，自動連動只顯示該期成員！
+        let memberPool = this.getAllMembers();
+        if (curGen) {
+          memberPool = memberPool.filter(m => m.gen === curGen);
+        } else {
+          const ownedM = memberPool.filter(m => (memCounts[m.id] || 0) > 0 || m.id === curMem);
+          if (ownedM.length > 0) memberPool = ownedM;
+        }
+
+        const typesOwned = this.getAllTypes().filter(t => (typeCounts[t.name] || 0) > 0 || t.name === curType);
+        const typeList = typesOwned.length > 0 ? typesOwned : this.getAllTypes();
+
+        const stylesOwned = this.getAllStyleTags().filter(s => (styleCounts[s.name] || 0) > 0 || s.name === curStyle);
+        const styleList = stylesOwned.length > 0 ? stylesOwned : this.getAllStyleTags();
+
+        const hasAny = !!(curGen || curMem || curType || curStyle || curStatus || (f.origins && f.origins.length) || f.circle || f.illustrator);
+
+        bar.innerHTML = `
+          <select id="qf-gen" onchange="App.onQuickFilterChange('gen', this.value)" class="ui-input text-[11px] py-1 px-2 shrink-0 ${curGen ? 'border-[var(--accent)] font-bold' : ''}" title="依期生篩選">
+            <option value="">🏷️ 全部期生 (${items.length})</option>
+            ${genList.map(g => `<option value="${U.esc(g)}" ${curGen === g ? 'selected' : ''}>${U.esc(g)}${genCounts[g] ? ` (${genCounts[g]})` : ''}</option>`).join('')}
+          </select>
+          <select id="qf-member" onchange="App.onQuickFilterChange('member', this.value)" class="ui-input text-[11px] py-1 px-2 shrink-0 ${curMem ? 'border-[var(--accent)] font-bold' : ''}" title="依角色篩選（會隨期生自動連動）">
+            <option value="">👑 ${curGen ? '該期全部角色' : '全部角色'}</option>
+            ${memberPool.map(m => `<option value="${U.esc(m.id)}" ${curMem === m.id ? 'selected' : ''}>${U.esc(m.nick)}${memCounts[m.id] ? ` (${memCounts[m.id]})` : ''}</option>`).join('')}
+          </select>
+          <select id="qf-type" onchange="App.onQuickFilterChange('type', this.value)" class="ui-input text-[11px] py-1 px-2 shrink-0 ${curType ? 'border-[var(--accent)] font-bold' : ''}" title="依商品種類篩選">
+            <option value="">📦 全部種類</option>
+            ${typeList.map(t => `<option value="${U.esc(t.name)}" ${curType === t.name ? 'selected' : ''}>${t.icon} ${U.esc(t.name)}${typeCounts[t.name] ? ` (${typeCounts[t.name]})` : ''}</option>`).join('')}
+          </select>
+          <select id="qf-style" onchange="App.onQuickFilterChange('style', this.value)" class="ui-input text-[11px] py-1 px-2 shrink-0 ${curStyle ? 'border-[var(--accent)] font-bold' : ''}" title="依造型／馬尾標籤篩選">
+            <option value="">🎀 全部造型</option>
+            ${styleList.map(s => `<option value="${U.esc(s.name)}" ${curStyle === s.name ? 'selected' : ''}>${s.icon || '🎀'} ${U.esc(s.name)}${styleCounts[s.name] ? ` (${styleCounts[s.name]})` : ''}</option>`).join('')}
+          </select>
+          <select id="qf-status" onchange="App.onQuickFilterChange('status', this.value)" class="ui-input text-[11px] py-1 px-2 shrink-0 ${curStatus ? 'border-[var(--accent)] font-bold' : ''}" title="依持有狀態篩選">
+            <option value="">📌 全部狀態</option>
+            ${STATUS_LIST.map(s => `<option value="${U.esc(s)}" ${curStatus === s ? 'selected' : ''}>${U.esc(s)}${statusCounts[s] ? ` (${statusCounts[s]})` : ''}</option>`).join('')}
+          </select>
+          ${hasAny ? `<button type="button" onclick="App.resetFilters()" class="ui-btn text-[11px] py-1 px-2 text-red-600 shrink-0">✕ 清除</button>` : ''}`;
+      },
+      onQuickFilterChange(kind, val) {
+        if (kind === 'gen') {
+          this.filters.gens = val ? [val] : [];
+          // 若目前選的角色不屬於新選的期生，自動清空角色避免空結果
+          if (val && this.filters.memberIds.length > 0) {
+            const m = this.getMemberById(this.filters.memberIds[0]);
+            if (!m || m.gen !== val) this.filters.memberIds = [];
+          }
+        } else if (kind === 'member') {
+          this.filters.memberIds = val ? [val] : [];
+        } else if (kind === 'type') {
+          this.filters.types = val ? [val] : [];
+        } else if (kind === 'style') {
+          this.filters.styleTags = val ? [val] : [];
+        } else if (kind === 'status') {
+          this.filters.statuses = val ? [val] : [];
+        }
+        this.renderAll();
+      },
+
+      // R5 #11 常用種類／造型／同人單手快捷膠囊列
+      renderQuickCatStrip() {
+        const strip = document.getElementById('quick-cat-strip');
+        if (!strip) return;
+        const f = this.filters;
+        const isAll = !f.types.length && !(f.styleTags || []).length && !f.statuses.length && !f.origins.length;
+        const pills = [
+          { label: '✨ 全部', active: isAll, action: `App.applyQuickCat('all','')` },
+          { label: '🧍 立牌', active: f.types.includes('立牌'), action: `App.applyQuickCat('type','立牌')` },
+          { label: '🧸 娃娃', active: f.types.includes('娃娃'), action: `App.applyQuickCat('type','娃娃')` },
+          { label: '🎀 雙馬尾', active: (f.styleTags || []).includes('雙馬尾'), action: `App.applyQuickCat('style','雙馬尾')` },
+          { label: '🎀 馬尾', active: (f.styleTags || []).includes('馬尾'), action: `App.applyQuickCat('style','馬尾')` },
+          { label: '📦 預購中', active: f.statuses.includes('預購中'), action: `App.applyQuickCat('status','預購中')` },
+          { label: '🎪 同人', active: f.origins.includes('同人'), action: `App.applyQuickCat('origin','同人')` },
+          { label: '🏢 官方', active: f.origins.includes('官方'), action: `App.applyQuickCat('origin','官方')` }
+        ];
+        strip.innerHTML = pills.map(p =>
+          `<button type="button" onclick="${p.action}" class="ui-chip cursor-pointer shrink-0 ${p.active ? 'ui-chip-active' : 'hover:opacity-80'}">${p.label}</button>`
+        ).join('');
+      },
+      applyQuickCat(kind, val) {
+        if (kind === 'all') {
+          this.filters.types = [];
+          this.filters.styleTags = [];
+          this.filters.statuses = [];
+          this.filters.origins = [];
+        } else if (kind === 'type') {
+          this.filters.types = this.filters.types.includes(val) ? [] : [val];
+        } else if (kind === 'style') {
+          this.filters.styleTags = (this.filters.styleTags || []).includes(val) ? [] : [val];
+        } else if (kind === 'status') {
+          this.filters.statuses = this.filters.statuses.includes(val) ? [] : [val];
+        } else if (kind === 'origin') {
+          this.filters.origins = this.filters.origins.includes(val) ? [] : [val];
+        }
+        this.renderAll();
       },
 
       renderPreorderBanner() {
@@ -3340,6 +3794,9 @@
         if (f.isGraduated) pills.push('🎓 畢業生');
         if (f.isPonytail) pills.push('🎀 馬尾／雙馬尾');
         if (f.eventYear) pills.push(`🗓️ ${f.eventYear} 年`);
+        if (f.illustrator) pills.push(`🎨 繪師：${f.illustrator}`);
+        if (f.circle) pills.push(`🏠 社團：${f.circle}`);
+        (f.gens || []).forEach(g => pills.push('期生：' + g));
         f.memberIds.forEach(id => pills.push('成員：' + (this.getMemberById(id)?.nick || id)));
         (f.styleTags || []).forEach(s => pills.push('造型：' + s));
         f.statuses.forEach(s => pills.push('狀態：' + s));
@@ -3556,17 +4013,17 @@
           doujinEvents: () => {
             const max = Math.max(1, ...st.doujinRank.map(x => x.qty));
             return `
-              <h3 class="font-bold text-xs mb-2">🎪 同人場次戰績排行</h3>
+              <h3 class="font-bold text-xs mb-2">🎪 同人場次戰績排行（點擊看戰利品牆）</h3>
               <div class="space-y-1.5">
-                ${st.doujinRank.length === 0 ? '<div class="text-xs text-muted py-4 text-center">尚無同人場次紀錄</div>' : st.doujinRank.map(d => barRow(U.esc(d.name), `${d.qty} 件`, (d.qty / max) * 100, '#ec4899')).join('')}
+                ${st.doujinRank.length === 0 ? '<div class="text-xs text-muted py-4 text-center">尚無同人場次紀錄</div>' : st.doujinRank.map(d => barRow(U.esc(d.name), `${d.qty} 件`, (d.qty / max) * 100, '#ec4899', `App.openEventShowcaseModal('${U.esc(d.name)}')`)).join('')}
               </div>`;
           },
           topIllustrators: () => {
             const max = Math.max(1, ...st.topIllustrators.map(x => x.qty));
             return `
-              <h3 class="font-bold text-xs mb-2">🎨 繪師 Top 10 排行榜</h3>
+              <h3 class="font-bold text-xs mb-2">🎨 繪師 Top 10 排行榜（點擊看作品集）</h3>
               <div class="space-y-1.5 max-h-44 overflow-y-auto">
-                ${st.topIllustrators.length === 0 ? '<div class="text-xs text-muted py-4 text-center">尚無繪師紀錄</div>' : st.topIllustrators.map((x, i) => barRow(`${i + 1}. ${U.esc(x.name)}`, `${x.qty} 件`, (x.qty / max) * 100, '#6366f1', `App.setScalarFilter('illustrator','${U.esc(x.name)}')`)).join('')}
+                ${st.topIllustrators.length === 0 ? '<div class="text-xs text-muted py-4 text-center">尚無繪師紀錄</div>' : st.topIllustrators.map((x, i) => barRow(`${i + 1}. ${U.esc(x.name)}`, `${x.qty} 件`, (x.qty / max) * 100, '#6366f1', `App.openCreatorPortfolioModal('illustrator','${U.esc(x.name)}')`)).join('')}
               </div>`;
           },
           topSellers: () => {
@@ -3622,7 +4079,7 @@
 
       // ----------------- 清單工具列、分組、排序與三種檢視模式渲染 -----------------
       renderToolbarState() {
-        document.getElementById('group-by-select').value = this.prefs.groupBy || 'member';
+        document.getElementById('group-by-select').value = this.prefs.groupBy || 'gen';
         document.getElementById('sort-by-select').value = this.prefs.sortBy || 'createdDesc';
         document.getElementById('toggle-show-empty-groups').checked = !!this.prefs.showEmptyGroups;
 
@@ -3691,7 +4148,7 @@
       },
 
       buildGroups(items) {
-        const gBy = this.prefs.groupBy || 'member';
+        const gBy = this.prefs.groupBy || 'gen';
         if (gBy === 'none') return [{ key: 'all', title: '全部周邊', items }];
         const map = new Map();
         const add = (key, title, item) => {
@@ -3700,19 +4157,32 @@
         };
 
         if (this.prefs.showEmptyGroups) {
+          if (gBy === 'gen' || gBy === 'genMember') GEN_ORDER.forEach(g => map.set(g, { key: g, title: `🏷️ ${g}`, items: [] }));
           if (gBy === 'type') this.getAllTypes().forEach(t => map.set(t.name, { key: t.name, title: `${t.icon} ${t.name}`, items: [] }));
           if (gBy === 'storage') this.getAllStorages().forEach(s => map.set(s, { key: s, title: `🗄️ ${s}`, items: [] }));
         }
 
         items.forEach(it => {
-          if (gBy === 'member') {
+          if (gBy === 'gen' || gBy === 'genMember') {
+            const firstId = (it.memberIds && it.memberIds[0]) || '_none';
+            const m = this.getMemberById(firstId);
+            const g = m ? m.gen : '未指定期生';
+            add(g, `🏷️ ${g}`, it);
+          } else if (gBy === 'member') {
             const firstId = (it.memberIds && it.memberIds[0]) || '_none';
             const m = this.getMemberById(firstId);
             const title = m ? `${m.gen}｜${m.nick}` : '未指定成員';
             add(firstId, title, it);
+          } else if (gBy === 'branch') {
+            const b = (it.branches && it.branches[0]) || '未分部';
+            add(b, `🌐 ${b}`, it);
           } else if (gBy === 'type') {
             const t = it.type || '未分類';
             add(t, `${this.getTypeIcon(t)} ${t}`, it);
+          } else if (gBy === 'style') {
+            const stags = this.getItemStyleTags(it);
+            const st = stags[0] || '一般／未標記造型';
+            add(st, `${(st === '馬尾' || st === '雙馬尾') ? '🎀' : '👗'} ${st}`, it);
           } else if (gBy === 'storage') {
             const s = it.storage || '未填收納方式';
             add(s, `🗄️ ${s}`, it);
@@ -3727,6 +4197,28 @@
 
         let arr = Array.from(map.values());
         if (!this.prefs.showEmptyGroups) arr = arr.filter(g => g.items.length > 0);
+        if (gBy === 'gen' || gBy === 'genMember') {
+          arr.sort((a, b) => {
+            const ia = GEN_ORDER.indexOf(a.key), ib = GEN_ORDER.indexOf(b.key);
+            return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+          });
+          // 同期生內部自動依角色順序聚在一起，陳列更整齊！
+          const allM = this.getAllMembers();
+          const mRank = new Map(allM.map((m, idx) => [m.id, idx]));
+          arr.forEach(g => {
+            if (gBy === 'gen') {
+              g.items.sort((a, b) => {
+                const ma = mRank.get((a.memberIds || [])[0]) ?? 9999;
+                const mb = mRank.get((b.memberIds || [])[0]) ?? 9999;
+                return ma - mb;
+              });
+            }
+          });
+        }
+        if (gBy === 'branch') {
+          const bOrder = ['JP', 'DEV_IS', 'EN', 'ID', 'HOLOSTARS', 'ALL', '未分部'];
+          arr.sort((a, b) => (bOrder.indexOf(a.key) < 0 ? 99 : bOrder.indexOf(a.key)) - (bOrder.indexOf(b.key) < 0 ? 99 : bOrder.indexOf(b.key)));
+        }
         if (gBy === 'expectedMonth') arr.sort((a, b) => a.key.localeCompare(b.key));
         if (gBy === 'eventYear') arr.sort((a, b) => b.key.localeCompare(a.key));
         return arr;
@@ -4260,6 +4752,14 @@
                   </div>
                   <button type="button" onclick="App.cleanupSyncedLocalBlobs()" ${cleanableBlobs.length === 0 ? 'disabled' : ''} class="ui-btn text-xs py-1.5 px-3">🧹 清理 ${cleanableBlobs.length} 筆快取</button>
                 </div>
+
+                <div class="p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 border-amber-500/40 bg-amber-500/5">
+                  <div>
+                    <div class="font-bold">🔧 修復本機快取並重拉雲端（R6 #20）</div>
+                    <div class="text-[11px] text-muted">如果覺得圖片顯示錯亂、跨裝置不同步或瀏覽器快取異常，一鍵清除本機快取並從 Google Drive 乾淨重載（絕不刪雲端資料）。</div>
+                  </div>
+                  <button type="button" id="btn-repair-local-cache" onclick="App.repairLocalCacheAndPull()" class="ui-btn text-xs py-1.5 px-3 border-amber-500/60">🔧 一鍵修復並重拉雲端</button>
+                </div>
               </div>
             </div>
           </div>`;
@@ -4365,18 +4865,52 @@
         }
 
         const viewMode = this.prefs.viewMode || 'grid';
+        const renderEntriesHtml = (itemsArr) => {
+          if (viewMode === 'grid') {
+            const displayEntries = this.collapseSetItemsForDisplay(itemsArr);
+            return `<div class="thumb-wall-grid">${displayEntries.map(e => e.kind === 'set' ? this.renderStackedSetTile(e, q) : this.renderGridTile(e.item, q)).join('')}</div>`;
+          } else if (viewMode === 'card') {
+            return `<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${itemsArr.map(it => this.renderDetailCard(it, q)).join('')}</div>`;
+          }
+          return this.renderExcelTable(itemsArr, q);
+        };
+        const allM = this.getAllMembers();
+        const mRank = new Map(allM.map((m, idx) => [m.id, idx]));
+
         root.innerHTML = groups.map((g, gIdx) => {
           const isCollapsed = this.collapsedGroups.has(g.key);
           const qtySum = g.items.reduce((s, i) => s + (Number(i.qty) || 1), 0);
           let bodyHtml = '';
           if (!isCollapsed) {
-            if (viewMode === 'grid') {
-              const displayEntries = this.collapseSetItemsForDisplay(g.items);
-              bodyHtml = `<div class="thumb-wall-grid">${displayEntries.map(e => e.kind === 'set' ? this.renderStackedSetTile(e, q) : this.renderGridTile(e.item, q)).join('')}</div>`;
-            } else if (viewMode === 'card') {
-              bodyHtml = `<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${g.items.map(it => this.renderDetailCard(it, q)).join('')}</div>`;
+            if (this.prefs.groupBy === 'genMember') {
+              const subMap = new Map();
+              g.items.forEach(it => {
+                const mid = (it.memberIds && it.memberIds[0]) || '_none';
+                if (!subMap.has(mid)) {
+                  const m = this.getMemberById(mid);
+                  subMap.set(mid, {
+                    id: mid,
+                    nick: m ? m.nick : '未指定成員',
+                    rank: mRank.has(mid) ? mRank.get(mid) : 9999,
+                    items: []
+                  });
+                }
+                subMap.get(mid).items.push(it);
+              });
+              const subs = Array.from(subMap.values()).sort((a, b) => a.rank - b.rank);
+              bodyHtml = `<div class="space-y-3 pl-1 sm:pl-2 border-l-2" style="border-color: var(--border);">${subs.map(sub => {
+                const subQty = sub.items.reduce((s, i) => s + (Number(i.qty) || 1), 0);
+                return `
+                  <div class="space-y-1.5">
+                    <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-bold gallery-hide" style="background: var(--chip-bg);">
+                      <span>👤 ${U.esc(sub.nick)}</span>
+                      <span class="text-[10px] text-muted font-normal">${sub.items.length} 筆 · ${subQty} 件</span>
+                    </div>
+                    ${renderEntriesHtml(sub.items)}
+                  </div>`;
+              }).join('')}</div>`;
             } else {
-              bodyHtml = this.renderExcelTable(g.items, q);
+              bodyHtml = renderEntriesHtml(g.items);
             }
           }
           return `
@@ -4496,11 +5030,15 @@
                   ${fields.has('members') ? `<span class="ui-chip">${U.hl(this.formatMemberNames(it.memberIds), q)}</span>` : ''}
                   ${this.getItemStyleTags(it).map(st => `<span class="ui-chip bg-pink-500/15">${(st === '馬尾' || st === '雙馬尾') ? '🎀' : '👗'} ${U.esc(st)}</span>`).join('')}
                   ${fields.has('type') && it.type ? `<span class="ui-chip">${this.getTypeIcon(it.type)} ${U.esc(it.type)}</span>` : ''}
-                  ${fields.has('origin') ? `<span class="ui-chip">${U.esc(it.origin || '官方')}${it.eventYear ? '·' + U.esc(it.eventYear) : ''}${it.source ? '·' + U.esc(it.source) : ''}</span>` : ''}
+                  ${fields.has('origin') ? (it.origin === '同人' && it.source
+                    ? `<button type="button" onclick="event.stopPropagation(); App.openEventShowcaseModal('${U.esc(it.source)}')" class="ui-chip hover:underline" title="點擊查看此同人場次戰利品牆">🎪 ${U.esc(it.origin)}${it.eventYear ? '·' + U.esc(it.eventYear) : ''}·${U.esc(it.source)}</button>`
+                    : `<span class="ui-chip">${U.esc(it.origin || '官方')}${it.eventYear ? '·' + U.esc(it.eventYear) : ''}${it.source ? '·' + U.esc(it.source) : ''}</span>`) : ''}
+                  ${it.boothNo ? `<span class="ui-chip bg-amber-500/15">📍 ${U.hl(it.boothNo, q)}</span>` : ''}
                   ${fields.has('status') ? `<span class="ui-chip ui-chip-active">${U.esc(it.status)}${it.condition ? '·' + U.esc(it.condition) : ''}</span>` : ''}
                 </div>
                 ${fields.has('storage') && (it.storage || it.storageLocation) ? `<div class="text-[11px] text-muted mt-1 truncate">🗄️ ${U.esc(it.storage || '')} ${U.esc(it.storageLocation || '')}</div>` : ''}
-                ${fields.has('illustrator') && it.illustrator ? `<div class="text-[11px] text-muted truncate">🎨 繪師：${U.hl(it.illustrator, q)}</div>` : ''}
+                ${fields.has('illustrator') && (it.illustrator || it.circle) ? `<div class="text-[11px] text-muted truncate flex flex-wrap items-center gap-x-2 mt-0.5">${it.illustrator ? `<button type="button" onclick="event.stopPropagation(); App.openCreatorPortfolioModal('illustrator','${U.esc(it.illustrator)}')" class="hover:underline" style="color:var(--accent);">🎨 繪師：${U.hl(it.illustrator, q)}</button>` : ''}${it.circle ? `<button type="button" onclick="event.stopPropagation(); App.openCreatorPortfolioModal('circle','${U.esc(it.circle)}')" class="hover:underline" style="color:var(--accent);">🏠 社團：${U.hl(it.circle, q)}</button>` : ''}</div>` : ''}
+                ${(it.doujinKitParts && it.doujinKitParts.length) ? `<div class="flex flex-wrap gap-1 mt-1">${it.doujinKitParts.slice(0, 5).map(p => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/15">📦 ${U.esc(p)}</span>`).join('')}${it.doujinKitParts.length > 5 ? `<span class="text-[10px] text-muted">+${it.doujinKitParts.length - 5}</span>` : ''}</div>` : ''}
                 ${fields.has('dates') && (it.purchaseDate || it.expectedDate) ? `<div class="text-[11px] text-muted">📅 ${it.purchaseDate ? '購入 ' + U.esc(it.purchaseDate) : ''} ${it.expectedDate ? '預計到貨 ' + U.esc(it.expectedDate) : ''}</div>` : ''}
                 ${fields.has('tags') && ((it.specials || []).length || (it.tags || []).length) ? `
                   <div class="flex flex-wrap gap-1 mt-1">
@@ -4586,6 +5124,7 @@
         const idx = target.indexOf(val);
         if (idx >= 0) target.splice(idx, 1);
         else target.push(val);
+        this.saveQuickFiltersMemory();
         this.renderAll();
       },
       toggleBoolFilter(field) { this.filters[field] = !this.filters[field]; this.renderAll(); },
@@ -4593,15 +5132,17 @@
       setHealthFilter(code) { this.filters.health = this.filters.health === code ? '' : code; this.renderAll(); },
       filterDraftsOnly() { this.filters.health = this.filters.health === 'draft' ? '' : 'draft'; this.toggleMobileDrawer(false); this.renderAll(); },
       filterPreorderDue() { this.filters.health = 'preorderDue'; this.renderAll(); },
-      quickFilterMember(id) { this.filters.memberIds = [id]; this.renderAll(); },
-      quickFilterType(type) { this.filters.types = [type]; this.renderAll(); },
+      quickFilterMember(id) { this.filters.memberIds = [id]; this.saveQuickFiltersMemory(); this.renderAll(); },
+      quickFilterType(type) { this.filters.types = [type]; this.saveQuickFiltersMemory(); this.renderAll(); },
       resetFilters() {
         this.filters = {
           search: '', notMode: false, branches: [], gens: [], memberIds: [], statuses: [], origins: [],
           sources: [], types: [], styleTags: [], conditions: [], storages: [], specials: [], isGraduated: false,
-          isPonytail: false, eventYear: '', illustrator: '', seller: '', currency: '', tag: '', health: '',
+          isPonytail: false, eventYear: '', illustrator: '', circle: '', seller: '', currency: '', tag: '', health: '',
           exclude: { memberIds: [], statuses: [], origins: [], types: [], styleTags: [], specials: [], branches: [] }
         };
+        this.prefs.savedQuickFilters = null;
+        this.savePrefs(false);
         const si = document.getElementById('filter-search'); if (si) si.value = '';
         const nm = document.getElementById('filter-not-mode'); if (nm) nm.checked = false;
         this.renderAll();
@@ -4834,6 +5375,10 @@
         if (existing) {
           form = JSON.parse(JSON.stringify(existing));
           form.styleTags = this.getItemStyleTags(existing);
+          form.circle = existing.circle || '';
+          form.boothNo = existing.boothNo || '';
+          form.doujinKitParts = Array.isArray(existing.doujinKitParts) ? [...existing.doujinKitParts] : [];
+          form.creatorUrl = this.getCreatorSavedUrl(existing.illustrator, existing.circle);
           form.shippingFee = existing.shippingFee ?? '';
           form.eventYear = existing.eventYear || '';
           form._origExpectedDate = existing.expectedDate || '';
@@ -4859,6 +5404,10 @@
             eventYear: '',
             type: initType,
             illustrator: '',
+            circle: '',
+            boothNo: '',
+            doujinKitParts: [],
+            creatorUrl: '',
             qty: 1,
             qtySplit: { sealed: 0, display: 0, stored: 0 },
             status: lock.enabled ? lock.status : ((tabCrit.statuses && tabCrit.statuses[0]) || '已入手'),
@@ -4946,6 +5495,7 @@
         const prevMemberQ = document.getElementById('fm-member-search')?.value || '';
 
         const quickMode = !!this.prefs.quickEntryMode;
+        const uploadQ = this.prefs.uploadQuality || 1000;
         const allMembers = this.getSortedMembersForPicker();
         const pinned = new Set(this.db.meta.pinnedMembers || []);
         const types = this.getSortedTypesByHotness();
@@ -4955,6 +5505,7 @@
         const currencies = this.getAllCurrencies();
         const templates = this.db.meta.templates || [];
         const illustrators = [...new Set(this.db.items.map(i => i.illustrator).filter(Boolean).concat(this.db.meta.illustrators || []))];
+        const circles = [...new Set(this.db.items.map(i => i.circle).filter(Boolean).concat(this.db.meta.circles || []))];
         const sellers = [...new Set(this.db.items.map(i => i.seller).filter(Boolean).concat(this.db.meta.sellers || []))];
 
         const typeNames = types.map(t => t.name);
@@ -4977,6 +5528,7 @@
                     <button type="button" onclick="App.setQuickEntryMode(true)" class="px-2 py-0.5 rounded-md font-bold ${quickMode ? 'bg-[var(--accent)] text-white' : ''}">⚡ 極速模式</button>
                     <button type="button" onclick="App.setQuickEntryMode(false)" class="px-2 py-0.5 rounded-md font-bold ${!quickMode ? 'bg-[var(--accent)] text-white' : ''}">📋 完整表單</button>
                   </div>
+                  ${f.isNew && this.db.items.length > 0 ? `<button type="button" id="fm-clone-last-btn" onclick="App.cloneLastItemTaxonomy()" class="ui-btn text-[11px] py-1 px-2" title="複製上一筆的成員、性質、場次、繪師、社團、收納位置">⚡ 帶入上一筆分類</button>` : ''}
                   ${templates.length > 0 && f.isNew && !quickMode ? `
                     <select onchange="App.applyTemplateToForm(this.value); this.value='';" class="ui-input text-[11px] py-1">
                       <option value="">⚡ 套用範本...</option>
@@ -4998,9 +5550,14 @@
                 <!-- 左欄：多圖管理、貼圖、URL 轉存、Canvas 編輯與焦點選擇 -->
                 <div class="lg:col-span-5 space-y-3">
                   <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
-                    <div class="flex items-center justify-between">
-                      <span class="font-bold text-xs">🖼️ 圖片（自動 WebP 壓縮省空間）</span>
-                      <span class="text-[10px] text-muted">${f.images.length} 張</span>
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="font-bold text-xs">🖼️ 圖片（WebP 極速上傳）</span>
+                      <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="App.toggleUploadQuality()" class="ui-btn text-[10px] py-0.5 px-1.5" title="切換圖片上傳解析度">
+                          ${uploadQ === 1000 ? '⚡ 1000px省空間' : '🖼️ 1600px高畫質'}
+                        </button>
+                        <span class="text-[10px] text-muted">${f.images.length} 張</span>
+                      </div>
                     </div>
                     <div class="flex flex-wrap gap-1.5">
                       <label class="ui-btn ui-btn-accent text-xs py-1.5 px-2.5 cursor-pointer">
@@ -5009,7 +5566,7 @@
                       </label>
                       <button type="button" onclick="App.promptAddImageUrl()" class="ui-btn text-xs py-1.5 px-2.5">🌐 貼網址</button>
                     </div>
-                    ${!quickMode ? `<div class="text-[11px] text-muted">提示：第 1 張為封面圖，電腦版可直接 <kbd class="px-1 py-0.5 rounded bg-black/10 font-mono">Ctrl+V</kbd> 貼圖。</div>` : ''}
+                    ${!quickMode ? `<div class="text-[11px] text-muted">提示：第 1 張為封面圖，多圖可點「⭐ 設封面」一鍵切換；電腦可直接 <kbd class="px-1 py-0.5 rounded bg-black/10 font-mono">Ctrl+V</kbd> 貼圖。</div>` : ''}
 
                     <div id="form-images-list" class="space-y-2 max-h-[280px] overflow-y-auto pr-0.5">
                       ${f.images.length === 0
@@ -5021,12 +5578,13 @@
                               <div class="p-2 rounded-xl border flex gap-2 items-start" style="border-color: var(--border); background: var(--surface);">
                                 <div class="w-16 h-16 rounded-lg overflow-hidden shrink-0 bg-black/5 relative">
                                   <img src="${U.esc(src)}" class="w-full h-full object-cover" style="object-position:${img.focalX ?? 50}% ${img.focalY ?? 50}%; transform:scale(${img.focalZoom ?? 1}); transform-origin:${img.focalX ?? 50}% ${img.focalY ?? 50}%;" />
-                                  ${idx === 0 ? '<span class="absolute bottom-0 inset-x-0 bg-black/65 text-white text-[9px] text-center">封面</span>' : ''}
+                                  ${idx === 0 ? '<span class="absolute bottom-0 inset-x-0 bg-black/65 text-white text-[9px] text-center">⭐ 封面</span>' : ''}
                                 </div>
                                 <div class="flex-1 min-w-0 space-y-1">
                                   <div class="flex items-center justify-between gap-1 text-[10px] text-muted">
                                     <span>#${idx + 1} ${img.size ? U.formatBytes(img.size) : ''} ${isExternal ? '· 外部網址' : (img.fileId ? '· ☁️Drive' : '· WebP')}</span>
                                     <div class="flex gap-1">
+                                      ${idx > 0 ? `<button type="button" onclick="App.setFormCoverImage(${idx})" class="px-1.5 rounded border text-amber-600 font-bold" title="一鍵設為封面圖">⭐設封面</button>` : ''}
                                       ${idx > 0 ? `<button type="button" onclick="App.moveFormImg(${idx},-1)" class="px-1 rounded border" title="上移">↑</button>` : ''}
                                       ${idx < f.images.length - 1 ? `<button type="button" onclick="App.moveFormImg(${idx},1)" class="px-1 rounded border" title="下移">↓</button>` : ''}
                                       <button type="button" onclick="App.removeFormImg(${idx})" class="px-1 rounded border text-red-600" title="移除圖片">✕</button>
@@ -5114,7 +5672,7 @@
                     </div>
                   </div>
 
-                  <!-- 核心分類列：周邊類型（極速也顯示）+ 性質/來源/活動年份（完整顯示） -->
+                  <!-- 核心分類列：周邊類型（極速也顯示）+ 性質/分流來源/活動年份（完整顯示） -->
                   <div class="grid grid-cols-1 ${quickMode ? 'sm:grid-cols-2' : 'sm:grid-cols-4'} gap-2">
                     <div>
                       <label class="text-[11px] font-bold block mb-1">周邊類型（🔥熱度下拉）</label>
@@ -5132,28 +5690,60 @@
                         </select>
                       </div>` : `
                       <div>
-                        <label class="text-[11px] font-bold block mb-1">性質</label>
+                        <label class="text-[11px] font-bold block mb-1">性質（官方／同人分流）</label>
                         <div class="grid grid-cols-2 gap-1">
                           ${['官方', '同人'].map(o => `<button type="button" onclick="App._editingForm.origin='${o}'; App.renderItemFormModal();" class="ui-btn text-xs py-1.5 ${f.origin === o ? 'ui-btn-accent' : ''}">${o}</button>`).join('')}
                         </div>
                       </div>
                       <div>
-                        <label class="text-[11px] font-bold block mb-1">來源企劃／場次</label>
-                        <select onchange="App.onFormSourceSelect(this.value)" class="ui-input w-full text-xs">
+                        <label class="text-[11px] font-bold block mb-1">${f.origin === '同人' ? '🎪 同人場次' : '🏢 官方來源'}</label>
+                        <select id="fm-source-select" onchange="App.onFormSourceSelect(this.value)" class="ui-input w-full text-xs">
                           <option value="">— 未指定 —</option>
                           ${sources.map(s => `<option value="${U.esc(s)}" ${f.source === s ? 'selected' : ''}>${U.esc(s)}</option>`).join('')}
                           ${isCustomSource ? `<option value="${U.esc(f.source)}" selected>${U.esc(f.source)}</option>` : ''}
-                          <option value="__custom__">＋ 手動輸入其他...</option>
+                          <option value="__custom__">＋ 新增${f.origin === '同人' ? '同人場次' : '官方來源'}...</option>
                         </select>
                       </div>
                       <div>
-                        <label class="text-[11px] font-bold block mb-1">🗓️ 活動年份（#16）</label>
+                        <label class="text-[11px] font-bold block mb-1">🗓️ 活動年份</label>
                         <select onchange="App.onFormEventYearChange(this.value)" class="ui-input w-full text-xs">
                           <option value="">— 無年份 —</option>
                           ${yearChoices.map(y => `<option value="${y}" ${String(f.eventYear) === y ? 'selected' : ''}>${y} 年</option>`).join('')}
                         </select>
                       </div>`}
                   </div>
+
+                  <!-- 🎨 繪師 ＆ 🏠 社團名稱獨立專區（R6 #1 雙向自動帶入；同人模式加開 📍 攤位號碼與 📦 套組配件） -->
+                  ${!quickMode ? `
+                  <div class="p-2.5 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 ${f.origin === '同人' ? 'md:grid-cols-3' : ''} gap-2">
+                      <div>
+                        <label class="text-[11px] font-bold block mb-1">🎨 繪師（自動帶入社團）</label>
+                        <input id="fm-illustrator-input" list="dl-illustrators" value="${U.esc(f.illustrator || '')}" oninput="App.onFormIllustratorChange(this.value)" placeholder="例：rurudo、さしみねこ" class="ui-input w-full text-xs" />
+                        <datalist id="dl-illustrators">${illustrators.map(x => `<option value="${U.esc(x)}">`).join('')}</datalist>
+                      </div>
+                      <div>
+                        <label class="text-[11px] font-bold block mb-1">🏠 社團名稱（自動帶入繪師）</label>
+                        <input id="fm-circle-input" list="dl-circles" value="${U.esc(f.circle || '')}" oninput="App.onFormCircleChange(this.value)" placeholder="例：さしみねこ屋" class="ui-input w-full text-xs" />
+                        <datalist id="dl-circles">${circles.map(x => `<option value="${U.esc(x)}">`).join('')}</datalist>
+                      </div>
+                      ${f.origin === '同人' ? `
+                      <div>
+                        <label class="text-[11px] font-bold block mb-1">📍 攤位號碼（掃攤清單用）</label>
+                        <input id="fm-booth-input" type="text" value="${U.esc(f.boothNo || '')}" oninput="App._editingForm.boothNo=this.value" placeholder="例：A-12 / 東4ア12a" class="ui-input w-full text-xs font-mono" />
+                      </div>` : ''}
+                    </div>
+                    ${f.origin === '同人' ? `
+                    <div>
+                      <div class="text-[11px] font-bold mb-1">📦 同人新刊套組配件快勾（可複選，會場點收不怕漏）</div>
+                      <div class="flex flex-wrap gap-1">
+                        ${DOUJIN_KIT_PARTS.map(part => {
+                          const on = (f.doujinKitParts || []).includes(part);
+                          return `<button type="button" onclick="App.toggleDoujinKitPart('${U.esc(part)}')" class="ui-chip text-[11px] cursor-pointer ${on ? 'ui-chip-active' : ''}">${on ? '✓ ' : ''}${U.esc(part)}</button>`;
+                        }).join('')}
+                      </div>
+                    </div>` : ''}
+                  </div>` : ''}
 
                   ${!quickMode ? `
                   <!-- 核心庫存列：狀態、保存狀態、數量快捷鈕 -->
@@ -5228,7 +5818,7 @@
 
                   <!-- 收折區：▸ 更多細節（極速模式下可點此切換完整表單或展開填寫） -->
                   <details id="item-form-more-details" class="${quickMode ? 'hidden' : ''} rounded-xl border p-3" style="border-color: var(--border); background: var(--card);" ${prevDetailsOpen ? 'open' : ''}>
-                    <summary class="font-bold text-xs cursor-pointer select-none">▸ 更多細節（收納、個體分拆、繪師、訂金／尾款、來源連結、屬性標籤、JAN、備註）</summary>
+                    <summary class="font-bold text-xs cursor-pointer select-none">▸ 更多細節（收納、個體分拆、創作者網址、訂金／尾款、來源連結、屬性標籤、JAN、備註）</summary>
                     <div class="mt-3 space-y-3 text-xs">
                       <!-- 個體狀態分拆（複數數量用） -->
                       ${Number(f.qty) > 1 ? `
@@ -5260,9 +5850,8 @@
 
                       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <div>
-                          <label class="text-[11px] font-bold block mb-1">繪師（自動補完）</label>
-                          <input list="dl-illustrators" value="${U.esc(f.illustrator || '')}" oninput="App._editingForm.illustrator=this.value" placeholder="繪師名稱" class="ui-input w-full text-xs" />
-                          <datalist id="dl-illustrators">${illustrators.map(x => `<option value="${U.esc(x)}">`).join('')}</datalist>
+                          <label class="text-[11px] font-bold block mb-1">🔗 繪師／社團主頁（X / Pixiv / Booth）</label>
+                          <input id="fm-creator-url-input" type="url" value="${U.esc(f.creatorUrl || '')}" oninput="App._editingForm.creatorUrl=this.value" placeholder="https://x.com/..." class="ui-input w-full text-xs" />
                         </div>
                         <div>
                           <label class="text-[11px] font-bold block mb-1">購買管道／代購名稱</label>
@@ -5354,7 +5943,7 @@
                 <div class="flex items-center gap-1.5">
                   <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1.5">取消</button>
                   ${f.isNew ? `<button type="button" id="fm-save-next-btn" onclick="App.saveItemForm(true)" class="ui-btn text-xs font-bold py-1.5">✅ 存並新增</button>` : ''}
-                  <button type="button" id="fm-save-btn" onclick="App.saveItemForm(false)" class="ui-btn ui-btn-accent text-xs px-4 py-1.5">💾 儲存</button>
+                  <button type="button" id="fm-save-btn" onclick="App.saveItemForm(false)" class="ui-btn ui-btn-accent text-xs px-4 py-1.5">⚡ 儲存</button>
                 </div>
               </div>
             </div>
@@ -5450,14 +6039,12 @@
       },
       onFormSourceSelect(val) {
         if (val === '__custom__') {
-          const custom = prompt('請輸入自訂來源企劃或同人場次（例如：C110、FF44、聯名咖啡）：');
+          const originLabel = this._editingForm.origin === '同人' ? '同人場次（只會出現在同人清單，例：ホロクル、FF44、C110）' : '官方來源企劃（只會出現在官方清單，例：聯名咖啡、一番賞）';
+          const custom = prompt(`請輸入自訂${originLabel}：`);
           if (custom && custom.trim()) {
             const s = custom.trim();
             this._editingForm.source = s;
-            if (!this.getAllSources().includes(s)) {
-              this.db.meta.customSources = this.db.meta.customSources || [];
-              this.db.meta.customSources.push(s);
-            }
+            this.addSourceByOrigin(s, this._editingForm.origin);
           }
           this.renderItemFormModal();
           return;
@@ -5469,6 +6056,119 @@
           this._editingForm.eventYear = yr;
           this.syncAutoFieldsOnForm(this._editingForm);
           this.renderItemFormModal();
+        }
+      },
+      toggleUploadQuality() {
+        this.prefs.uploadQuality = (this.prefs.uploadQuality || 1000) === 1000 ? 1600 : 1000;
+        this.savePrefs(true);
+        this.renderItemFormModal();
+        this.toast(this.prefs.uploadQuality === 1000 ? '⚡ 已切換為 1000px 省空間快速畫質（預設）' : '🖼️ 已切換為 1600px 高畫質上傳');
+      },
+      // R6 #8 一鍵帶入上一筆分類（連買同場次／同角色／同繪師超省時間）
+      cloneLastItemTaxonomy() {
+        const last = this.db.items[0];
+        if (!last || !this._editingForm) {
+          this.toast('目前尚無上一筆紀錄可帶入', 'warn');
+          return;
+        }
+        const f = this._editingForm;
+        f.memberIds = Array.isArray(last.memberIds) ? [...last.memberIds] : [];
+        f.origin = last.origin || '官方';
+        f.source = last.source || '';
+        f.eventYear = last.eventYear || '';
+        f.illustrator = last.illustrator || '';
+        f.circle = last.circle || '';
+        f.boothNo = last.boothNo || '';
+        f.currency = last.currency || f.currency || 'TWD';
+        f.storage = last.storage || '';
+        f.storageLocation = last.storageLocation || '';
+        f.seller = last.seller || '';
+        f.creatorUrl = this.getCreatorSavedUrl(f.illustrator, f.circle);
+        this.syncAutoFieldsOnForm(f);
+        this.renderItemFormModal();
+        this.toast(`⚡ 已帶入上一筆「${last.name || '周邊'}」的分類與繪師／社團！`);
+      },
+      // R6 #5 同人新刊套組配件快勾
+      toggleDoujinKitPart(part) {
+        const f = this._editingForm;
+        if (!f) return;
+        f.doujinKitParts = Array.isArray(f.doujinKitParts) ? f.doujinKitParts : [];
+        const i = f.doujinKitParts.indexOf(part);
+        if (i >= 0) f.doujinKitParts.splice(i, 1);
+        else f.doujinKitParts.push(part);
+        this.renderItemFormModal();
+      },
+      // R6 #1 繪師 ⇄ 社團雙向記憶＋網址記憶
+      getCreatorSavedUrl(illustrator, circle) {
+        const links = (this.db.meta && this.db.meta.creatorLinks) || {};
+        const il = String(illustrator || '').trim();
+        const ci = String(circle || '').trim();
+        if (il && links['i:' + il]?.url) return links['i:' + il].url;
+        if (ci && links['c:' + ci]?.url) return links['c:' + ci].url;
+        return '';
+      },
+      saveCreatorLinkRecord(illustrator, circle, url) {
+        const il = String(illustrator || '').trim();
+        const ci = String(circle || '').trim();
+        const u = String(url || '').trim();
+        if (!il && !ci) return;
+        this.db.meta.creatorLinks = this.db.meta.creatorLinks || {};
+        const map = this.db.meta.creatorLinks;
+        if (il) {
+          const prev = map['i:' + il] || {};
+          map['i:' + il] = { circle: ci || prev.circle || '', url: u || prev.url || '' };
+        }
+        if (ci) {
+          const prev = map['c:' + ci] || {};
+          map['c:' + ci] = { illustrator: il || prev.illustrator || '', url: u || prev.url || '' };
+        }
+      },
+      onFormIllustratorChange(val) {
+        const f = this._editingForm;
+        if (!f) return;
+        f.illustrator = val;
+        const il = String(val || '').trim();
+        if (!il) return;
+        const rec = (this.db.meta.creatorLinks || {})['i:' + il];
+        let inferredCircle = rec?.circle || '';
+        if (!inferredCircle) {
+          const past = this.db.items.find(it => it.illustrator === il && it.circle);
+          if (past) inferredCircle = past.circle;
+        }
+        if (!f.circle && inferredCircle) {
+          f.circle = inferredCircle;
+          const el = document.getElementById('fm-circle-input');
+          if (el) el.value = inferredCircle;
+        }
+        const savedUrl = rec?.url || this.getCreatorSavedUrl(il, f.circle);
+        if (!f.creatorUrl && savedUrl) {
+          f.creatorUrl = savedUrl;
+          const uEl = document.getElementById('fm-creator-url-input');
+          if (uEl) uEl.value = savedUrl;
+        }
+      },
+      onFormCircleChange(val) {
+        const f = this._editingForm;
+        if (!f) return;
+        f.circle = val;
+        const ci = String(val || '').trim();
+        if (!ci) return;
+        const rec = (this.db.meta.creatorLinks || {})['c:' + ci];
+        let inferredIllustrator = rec?.illustrator || '';
+        if (!inferredIllustrator) {
+          const past = this.db.items.find(it => it.circle === ci && it.illustrator);
+          if (past) inferredIllustrator = past.illustrator;
+        }
+        if (!f.illustrator && inferredIllustrator) {
+          f.illustrator = inferredIllustrator;
+          const el = document.getElementById('fm-illustrator-input');
+          if (el) el.value = inferredIllustrator;
+        }
+        const savedUrl = rec?.url || this.getCreatorSavedUrl(f.illustrator, ci);
+        if (!f.creatorUrl && savedUrl) {
+          f.creatorUrl = savedUrl;
+          const uEl = document.getElementById('fm-creator-url-input');
+          if (uEl) uEl.value = savedUrl;
         }
       },
       onFormTypeChange(val) {
@@ -5536,10 +6236,11 @@
         this.toast(`💾 已儲存範本「${name.trim()}」`);
       },
 
-      // #20 表單圖片輸入（自動 WebP 輕量壓縮＋同步產生 180px microThumb 提速快取）
+      // R5 #4 表單圖片輸入（預設 1000px WebP 省空間快速上傳＋88px 超輕 microThumb）
       async handleFormImageFiles(fileList) {
         const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
         if (!files.length || !this._editingForm) return;
+        const maxDim = this.prefs.uploadQuality || 1000;
         for (const file of files) {
           const dataUrl = await new Promise((res, rej) => {
             const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file);
@@ -5547,7 +6248,7 @@
           let processed = { dataUrl, microThumb: '', size: file.size, mimeType: file.type };
           try {
             const im = await CanvasTools.loadImage(dataUrl);
-            processed = await CanvasTools.processImage(im, { maxDim: 1600, mime: 'image/webp' });
+            processed = await CanvasTools.processImage(im, { maxDim, mime: 'image/webp' });
           } catch (e) {}
           this._editingForm.images.push({
             id: U.uid('img'),
@@ -5576,6 +6277,15 @@
           focalZoom: 1
         });
         this.renderItemFormModal();
+      },
+      // R6 #10 一鍵設為封面圖
+      setFormCoverImage(idx) {
+        const imgs = this._editingForm && this._editingForm.images;
+        if (!imgs || idx <= 0 || idx >= imgs.length) return;
+        const [picked] = imgs.splice(idx, 1);
+        imgs.unshift(picked);
+        this.renderItemFormModal();
+        this.toast('⭐ 已將該張圖片設為封面圖！');
       },
       moveFormImg(idx, delta) {
         const imgs = this._editingForm.images;
@@ -6005,7 +6715,7 @@
         };
       },
 
-      // ----------------- 儲存表單（含圖片自動上傳至 Drive 或存 IndexedDB、預計出貨日異動自動留痕） -----------------
+      // ----------------- 儲存表單（R5 #1 0.1 秒樂觀秒存＋背景自動同步、分流來源、繪師⇄社團記憶） -----------------
       async saveItemForm(addNext = false) {
         const f = this._editingForm;
         if (!f) return;
@@ -6025,41 +6735,37 @@
           f.note = f.note ? `${f.note}\n${auditLine}` : auditLine;
         }
 
-        // 自動記住新類型 / 來源 / 收納 / 幣別 / 繪師 / 代購
+        // 自動記住新類型 / 分流來源（官方 vs 同人）/ 收納 / 幣別 / 繪師 / 社團 / 代購 / 創作者主頁
+        f.illustrator = String(f.illustrator || '').trim();
+        f.circle = String(f.circle || '').trim();
+        f.boothNo = String(f.boothNo || '').trim();
         if (f.type && !this.getAllTypes().some(t => t.name === f.type)) this.db.meta.customTypes.push({ name: f.type, icon: '📦' });
-        if (f.source && !this.getAllSources().includes(f.source)) this.db.meta.customSources.push(f.source);
+        if (f.source) this.addSourceByOrigin(f.source, f.origin || '官方');
         if (f.storage && !this.getAllStorages().includes(f.storage)) this.db.meta.customStorages.push(f.storage);
         if (f.currency && !this.getAllCurrencies().includes(f.currency)) this.db.meta.customCurrencies.push(f.currency);
         if (f.illustrator && !(this.db.meta.illustrators || []).includes(f.illustrator)) this.db.meta.illustrators.push(f.illustrator);
+        this.db.meta.circles = this.db.meta.circles || [];
+        if (f.circle && !this.db.meta.circles.includes(f.circle)) this.db.meta.circles.push(f.circle);
         if (f.seller && !(this.db.meta.sellers || []).includes(f.seller)) this.db.meta.sellers.push(f.seller);
+        if (f.illustrator || f.circle) this.saveCreatorLinkRecord(f.illustrator, f.circle, f.creatorUrl || '');
 
-        // 鎖定儲存按鈕避免連點，並顯示上傳／同步狀態
-        const saveBtn = document.getElementById('fm-save-btn');
-        const saveNextBtn = document.getElementById('fm-save-next-btn');
-        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '⏳ 儲存同步中...'; }
-        if (saveNextBtn) saveNextBtn.disabled = true;
-
-        // 處理待上傳圖片（雲端模式上傳 Drive；本機模式寫入 IndexedDB blobs）
+        // R5 #1：所有新圖立即寫入本機 IndexedDB blobs（<30ms），不卡介面；若已連雲端，由背景佇列 3 張並行上傳至 Google Drive！
         const prof = this.getActiveProfile();
         const canCloudUpload = !!(prof && prof.apiUrl && prof.writeKey);
         const pendingImgs = (f.images || []).filter(img => img._needsUpload && img.dataUrl);
 
         if (pendingImgs.length > 0) {
-          if (canCloudUpload) {
-            await this.uploadImagesBatchWithProgress(pendingImgs, f);
-          } else {
-            for (const img of pendingImgs) {
-              const blobId = U.uid('blob');
-              try { await IDB.put('blobs', { id: blobId, dataUrl: img.dataUrl, size: img.size || 0 }); } catch (e) {}
-              this.blobUrlCache.set(blobId, img.dataUrl);
-              img.localBlobId = blobId;
-              delete img.dataUrl;
-              delete img._needsUpload;
-            }
+          for (const img of pendingImgs) {
+            const blobId = img.localBlobId || U.uid('blob');
+            try { await IDB.put('blobs', { id: blobId, dataUrl: img.dataUrl, size: img.size || 0 }); } catch (e) {}
+            this.blobUrlCache.set(blobId, img.dataUrl);
+            img.localBlobId = blobId;
+            delete img.dataUrl;
+            delete img._needsUpload;
           }
         }
 
-        // 若有換圖／刪圖且連雲端，呼叫後端將舊圖移至 Drive 垃圾桶
+        // 若有換圖／刪圖且連雲端，背景呼叫後端將舊圖移至 Drive 垃圾桶（絕不阻塞 UI）
         if (canCloudUpload && f._removedDriveFileIds && f._removedDriveFileIds.length > 0) {
           CloudClient.post(prof.apiUrl, prof.writeKey, { action: 'trash_images', fileIds: f._removedDriveFileIds }).catch(() => {});
         }
@@ -6067,9 +6773,11 @@
         // 清理內部暫存欄位
         const nowIso = new Date().toISOString();
         const styleTagsClean = Array.isArray(f.styleTags) ? Array.from(new Set(f.styleTags.filter(Boolean))) : [];
+        const kitPartsClean = Array.isArray(f.doujinKitParts) ? Array.from(new Set(f.doujinKitParts.filter(Boolean))) : [];
         const itemToSave = {
           ...f,
           styleTags: styleTagsClean,
+          doujinKitParts: kitPartsClean,
           isPonytail: styleTagsClean.includes('馬尾') || styleTagsClean.includes('雙馬尾'),
           eventYear: String(f.eventYear || '').trim(),
           links: (f.links || []).filter(l => l && l.url && l.url.trim()),
@@ -6083,6 +6791,7 @@
           createdAt: f.createdAt || nowIso
         };
         delete itemToSave.isNew;
+        delete itemToSave.creatorUrl;
         delete itemToSave._origExpectedDate;
         delete itemToSave._removedDriveFileIds;
 
@@ -6099,19 +6808,20 @@
         else this.db.items.unshift(itemToSave);
 
         this.brokenImageItemIds.delete(itemToSave.id);
-        await this.persistDb(idx >= 0 ? `編輯周邊：${itemToSave.name}` : `新增周邊：${itemToSave.name}`, { awaitSync: true });
+        // R5 #1：不等待雲端回傳，先寫本機快照＋背景自動上傳（0.1 秒即可關窗或繼續下一筆！）
+        await this.persistDb(idx >= 0 ? `編輯周邊：${itemToSave.name}` : `新增周邊：${itemToSave.name}`);
         this.renderAll();
 
         const syncNote = canCloudUpload
-          ? (this.syncStatus === 'synced' ? '（🟢 已同步雲端）' : '（⚠️ 雲端同步未完成，已存本機）')
+          ? (this.prefs.pauseAutoSync ? '（📦 已暫緩自動上傳，稍後一鍵同步）' : '（⚡ 背景自動上傳雲端中）')
           : '（💻 本機已儲存）';
 
         if (addNext) {
-          this.toast(`✅ 已儲存「${itemToSave.name}」${syncNote}，繼續新增下一筆`);
+          this.toast(`⚡ 已秒存「${itemToSave.name}」${syncNote}，繼續下一筆`);
           this.openItemModal(null);
         } else {
           this.closeModal();
-          this.toast(`✅ 已儲存「${itemToSave.name}」${syncNote}`);
+          this.toast(`⚡ 已秒存「${itemToSave.name}」${syncNote}`);
         }
       },
 
@@ -6151,7 +6861,6 @@
             delete img.dataUrl;
             delete img._needsUpload;
           } catch (err) {
-            // 失敗先暫存本機 IndexedDB 並加入單張重試佇列，絕不丟圖
             const blobId = U.uid('blob');
             await IDB.put('blobs', { id: blobId, dataUrl: img.dataUrl, size: img.size || 0 });
             this.blobUrlCache.set(blobId, img.dataUrl);
@@ -6200,14 +6909,12 @@
         }
       },
 
-      // ----------------- 批次選圖建立逛展草稿卡片 -----------------
+      // ----------------- 批次選圖建立逛展草稿卡片（R5 #1 秒建草稿＋背景並行上傳） -----------------
       async handleBatchDraftFiles(fileList) {
         if (this.readonlyMode) return;
         const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
         if (!files.length) return;
-        const prof = this.getActiveProfile();
-        const canCloud = !!(prof && prof.apiUrl && prof.writeKey);
-        const createdImgs = [];
+        const maxDim = this.prefs.uploadQuality || 1000;
         const nowIso = new Date().toISOString();
 
         for (let i = 0; i < files.length; i++) {
@@ -6215,39 +6922,40 @@
           const dataUrl = await new Promise((res, rej) => {
             const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file);
           });
-          let processed = { dataUrl, size: file.size, mimeType: file.type };
+          let processed = { dataUrl, microThumb: '', size: file.size, mimeType: file.type };
           try {
             const im = await CanvasTools.loadImage(dataUrl);
-            processed = await CanvasTools.processImage(im, { maxDim: 1600 });
+            processed = await CanvasTools.processImage(im, { maxDim, mime: 'image/webp' });
           } catch (e) {}
-          const imgObj = { id: U.uid('img'), dataUrl: processed.dataUrl, microThumb: processed.microThumb || '', mimeType: processed.mimeType, size: processed.size, focalX: 50, focalY: 50, focalZoom: 1, _needsUpload: true };
+          const blobId = U.uid('blob');
+          try { await IDB.put('blobs', { id: blobId, dataUrl: processed.dataUrl, size: processed.size || 0 }); } catch (e) {}
+          this.blobUrlCache.set(blobId, processed.dataUrl);
+          const imgObj = {
+            id: U.uid('img'),
+            localBlobId: blobId,
+            microThumb: processed.microThumb || '',
+            mimeType: processed.mimeType,
+            size: processed.size,
+            focalX: 50,
+            focalY: 50,
+            focalZoom: 1
+          };
           const item = {
             id: U.uid('draft'),
             name: `逛展草稿 #${i + 1} (${file.name.replace(/\.[^.]+$/, '').slice(0, 18)})`,
-            memberIds: [], branches: [], styleTags: [], eventYear: '', origin: '同人', source: '', type: '立牌',
+            memberIds: [], branches: [], styleTags: [], doujinKitParts: [], eventYear: '', origin: '同人', source: '', type: '立牌',
+            illustrator: '', circle: '', boothNo: '',
             qty: 1, status: '已入手', condition: '全新未拆', currency: 'TWD', priceMode: 'total', shippingFee: null,
             purchaseDate: U.todayYmd(), images: [imgObj], links: [], specials: [], tags: ['待補齊'],
             isDraft: true, createdAt: nowIso, updatedAt: nowIso
           };
           this.db.items.unshift(item);
-          createdImgs.push({ imgObj, item });
         }
 
-        if (canCloud) {
-          await this.uploadImagesBatchWithProgress(createdImgs.map(x => x.imgObj), createdImgs[0].item);
-        } else {
-          for (const { imgObj } of createdImgs) {
-            const blobId = U.uid('blob');
-            await IDB.put('blobs', { id: blobId, dataUrl: imgObj.dataUrl, size: imgObj.size });
-            this.blobUrlCache.set(blobId, imgObj.dataUrl);
-            imgObj.localBlobId = blobId;
-            delete imgObj.dataUrl; delete imgObj._needsUpload;
-          }
-        }
         await this.persistDb(`批次建立 ${files.length} 筆草稿`);
         this.filters.health = 'draft';
         this.renderAll();
-        this.toast(`📷 已自動建立 ${files.length} 筆草稿卡片，已切換至草稿箱`);
+        this.toast(`⚡ 已秒建 ${files.length} 筆草稿卡片（圖片於背景自動上傳），已切換至草稿箱`);
       },
 
       // =====================================================================
@@ -6318,19 +7026,42 @@
                     <div><span class="text-muted">成員：</span><strong>${U.esc(this.formatMemberNames(it.memberIds))}</strong></div>
                     <div><span class="text-muted">分部：</span><strong>${U.esc((it.branches || []).join(' / ') || '-')}</strong></div>
                     <div><span class="text-muted">類型：</span><strong>${this.getTypeIcon(it.type)} ${U.esc(it.type || '-')}</strong></div>
-                    <div><span class="text-muted">來源：</span><strong>${U.esc(it.origin || '')}${it.eventYear ? ' · ' + U.esc(it.eventYear) : ''}${it.source ? ' · ' + U.esc(it.source) : ''}</strong></div>
+                    <div><span class="text-muted">來源：</span>${it.origin === '同人' && it.source
+                      ? `<button type="button" onclick="App.openEventShowcaseModal('${U.esc(it.source)}')" class="font-bold underline" style="color:var(--accent);" title="查看此場次所有戰利品">🎪 ${U.esc(it.origin)}${it.eventYear ? ' · ' + U.esc(it.eventYear) : ''} · ${U.esc(it.source)}</button>`
+                      : `<strong>${U.esc(it.origin || '')}${it.eventYear ? ' · ' + U.esc(it.eventYear) : ''}${it.source ? ' · ' + U.esc(it.source) : ''}</strong>`}</div>
                     <div><span class="text-muted">造型／髮型：</span><strong>${U.esc(this.getItemStyleTags(it).join(' / ') || '-')}</strong></div>
                     <div><span class="text-muted">活動年份：</span><strong class="font-mono">${U.esc(it.eventYear || '-')}</strong></div>
                     <div><span class="text-muted">保存狀態：</span><strong>${U.esc(it.condition || '-')}</strong></div>
                     <div><span class="text-muted">數量：</span><strong class="qty-val">${Number(it.qty) || 1} 件</strong></div>
                     <div><span class="text-muted">收納方式：</span><strong>${U.esc([it.storage, it.storageLocation].filter(Boolean).join(' · ') || '-')}</strong></div>
                     <div><span class="text-muted">尺寸／規格：</span><strong>${U.esc(it.size || '-')}</strong></div>
-                    <div><span class="text-muted">繪師：</span><strong>${U.esc(it.illustrator || '-')}</strong></div>
+                    <div><span class="text-muted">🎨 繪師：</span>${it.illustrator
+                      ? `<button type="button" onclick="App.openCreatorPortfolioModal('illustrator','${U.esc(it.illustrator)}')" class="font-bold underline" style="color:var(--accent);" title="查看此繪師所有收藏">${U.esc(it.illustrator)}</button>`
+                      : '<strong>-</strong>'}</div>
+                    <div><span class="text-muted">🏠 社團名稱：</span>${it.circle
+                      ? `<button type="button" onclick="App.openCreatorPortfolioModal('circle','${U.esc(it.circle)}')" class="font-bold underline" style="color:var(--accent);" title="查看此社團所有收藏">${U.esc(it.circle)}</button>`
+                      : '<strong>-</strong>'}</div>
+                    ${it.boothNo ? `<div><span class="text-muted">📍 攤位號碼：</span><strong class="font-mono">${U.esc(it.boothNo)}</strong></div>` : ''}
                     <div><span class="text-muted">購買管道：</span><strong>${U.esc(this.readonlyHidePrivate ? '***' : (it.seller || '-'))}</strong></div>
                     <div><span class="text-muted">購入日期：</span><strong class="font-mono">${U.esc(it.purchaseDate || '-')}</strong></div>
                     <div><span class="text-muted">預計到貨：</span><strong class="font-mono">${U.esc(it.expectedDate || '-')}</strong></div>
+                    ${(() => {
+                      const cUrl = this.getCreatorSavedUrl(it.illustrator, it.circle);
+                      if (!cUrl) return '';
+                      const site = U.detectSite(cUrl);
+                      return `<div class="col-span-2 flex items-center justify-between gap-2 pt-1 border-t" style="border-color:var(--border);"><a href="${U.esc(cUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold hover:underline truncate" style="color:var(--accent);">${site.icon} 繪師／社團主頁：${U.esc(cUrl)}</a><button type="button" onclick="U.copyText('${U.esc(cUrl).replace(/'/g, "\\'")}', '已複製創作者主頁網址')" class="ui-btn text-[10px] py-0.5 px-2 shrink-0">複製</button></div>`;
+                    })()}
                     ${it.jan ? `<div class="col-span-2"><span class="text-muted">JAN 條碼：</span><strong class="font-mono">${U.esc(it.jan)}</strong></div>` : ''}
                   </div>
+
+                  <!-- 同人新刊套組配件清單 -->
+                  ${(it.doujinKitParts && it.doujinKitParts.length > 0) ? `
+                    <div class="p-2.5 rounded-xl border" style="border-color: var(--border); background: var(--card);">
+                      <div class="font-bold text-[11px] mb-1">📦 同人新刊套組配件（${it.doujinKitParts.length} 項）</div>
+                      <div class="flex flex-wrap gap-1">
+                        ${it.doujinKitParts.map(p => `<span class="ui-chip ui-chip-active text-[11px]">✓ ${U.esc(p)}</span>`).join('')}
+                      </div>
+                    </div>` : ''}
 
                   <!-- 複數個體分拆 -->
                   ${Number(it.qty) > 1 && it.qtySplit && (it.qtySplit.sealed || it.qtySplit.display || it.qtySplit.stored) ? `
@@ -6408,6 +7139,276 @@
                     <button type="button" onclick="App.softDeleteItem('${U.esc(it.id)}')" class="ui-btn text-xs text-red-600">🗑️ 刪除</button>
                     <button type="button" onclick="App.openItemModal('${U.esc(it.id)}')" class="ui-btn ui-btn-accent text-xs px-4">✏️ 編輯</button>
                   </div>` : ''}
+              </div>
+            </div>
+          </div>`;
+      },
+
+      // =====================================================================
+      // R6 #2 繪師／社團專屬作品集牆（點繪師或社團名直接開作品集＋花費總計＋主頁記憶）
+      // =====================================================================
+      openCreatorPortfolioModal(kind, name) {
+        const cleanName = String(name || '').trim();
+        if (!cleanName) return;
+        const isCircle = kind === 'circle';
+        const items = this.db.items.filter(it => isCircle ? it.circle === cleanName : it.illustrator === cleanName);
+        const totalQty = items.reduce((s, it) => s + (Number(it.qty) || 1), 0);
+        const curMap = {};
+        items.forEach(it => {
+          if (Number(it.totalPrice) > 0) {
+            const c = it.currency || 'TWD';
+            curMap[c] = (curMap[c] || 0) + Number(it.totalPrice);
+          }
+        });
+        const spendStr = Object.entries(curMap).map(([c, v]) => `${c} ${U.formatNum(v)}`).join(' · ') || '未填金額';
+        const pairedNames = [...new Set(items.map(it => isCircle ? it.illustrator : it.circle).filter(Boolean))];
+        const savedUrl = isCircle ? this.getCreatorSavedUrl('', cleanName) : this.getCreatorSavedUrl(cleanName, '');
+        const keyPrefix = isCircle ? 'c:' : 'i:';
+        const safeNameAttr = U.esc(cleanName).replace(/'/g, "\\'");
+
+        document.getElementById('modal-root').innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
+            <div class="modal-panel w-full max-w-4xl">
+              <div class="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border);">
+                <div class="min-w-0">
+                  <div class="text-[11px] text-muted">${isCircle ? '🏠 同人社團專屬作品集' : '🎨 繪師專屬作品集'}</div>
+                  <h2 class="font-bold text-base truncate">${isCircle ? '🏠' : '🎨'} ${U.esc(cleanName)}</h2>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="App.closeModal(); App.setScalarFilter('${isCircle ? 'circle' : 'illustrator'}','${safeNameAttr}');" class="ui-btn text-xs py-1">🔍 在主頁篩選</button>
+                  <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
+                </div>
+              </div>
+              <div class="p-4 flex-1 overflow-y-auto space-y-3 text-xs">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <div class="p-2.5 rounded-xl border" style="border-color: var(--border); background: var(--card);">
+                    <div class="text-[11px] text-muted">收藏數量</div>
+                    <div class="text-lg font-extrabold" style="color:var(--accent);">${items.length} 筆 <span class="text-xs font-normal text-muted">/ ${totalQty} 件</span></div>
+                  </div>
+                  <div class="p-2.5 rounded-xl border" style="border-color: var(--border); background: var(--card);">
+                    <div class="text-[11px] text-muted">累計花費</div>
+                    <div class="text-sm font-extrabold mt-0.5"><span class="money-val">${U.esc(spendStr)}</span><span class="money-mask text-muted">🙈 已隱藏</span></div>
+                  </div>
+                  <div class="p-2.5 rounded-xl border col-span-2 sm:col-span-1" style="border-color: var(--border); background: var(--card);">
+                    <div class="text-[11px] text-muted">${isCircle ? '🎨 關聯繪師' : '🏠 關聯社團'}</div>
+                    <div class="flex flex-wrap gap-1 mt-1">
+                      ${pairedNames.length ? pairedNames.map(p => `<button type="button" onclick="App.openCreatorPortfolioModal('${isCircle ? 'illustrator' : 'circle'}','${U.esc(p).replace(/'/g, "\\'")}')" class="ui-chip ui-chip-active text-[10px]">${U.esc(p)}</button>`).join('') : '<span class="text-muted">未記錄</span>'}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 創作者主頁網址（可即時檢視或記憶） -->
+                <div class="p-2.5 rounded-xl border flex flex-wrap items-center gap-2" style="border-color: var(--border); background: var(--card);">
+                  <span class="font-bold shrink-0">🔗 創作者主頁：</span>
+                  ${savedUrl ? `<a href="${U.esc(savedUrl)}" target="_blank" rel="noopener noreferrer" class="underline truncate font-semibold" style="color:var(--accent);">${U.esc(savedUrl)}</a>` : '<span class="text-muted">尚未設定（可貼 X / Pixiv / Booth）</span>'}
+                  ${!this.readonlyMode ? `
+                    <div class="flex gap-1.5 w-full sm:w-auto sm:ml-auto">
+                      <input id="cp-url-inp" type="url" value="${U.esc(savedUrl)}" placeholder="https://x.com/..." class="ui-input flex-1 sm:w-52 text-xs py-1" />
+                      <button type="button" onclick="App.saveCreatorUrlFromModal('${keyPrefix}','${safeNameAttr}','${kind}')" class="ui-btn ui-btn-accent text-xs py-1 px-2.5 shrink-0">💾 記住網址</button>
+                    </div>` : ''}
+                </div>
+
+                <!-- 作品牆 -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+                  ${items.length === 0 ? '<div class="col-span-full text-center text-muted py-6">尚無收藏品項</div>' : items.map(it => {
+                    const src = this.getItemCoverSrc(it, true);
+                    return `
+                      <div onclick="App.openDetailModal('${U.esc(it.id)}')" class="ui-card rounded-xl p-1.5 cursor-pointer hover:-translate-y-0.5 transition">
+                        <div class="aspect-square rounded-lg overflow-hidden bg-black/5 flex items-center justify-center">
+                          ${src ? `<img src="${U.esc(src)}" loading="lazy" class="w-full h-full object-cover" />` : `<span class="text-3xl">${this.getTypeIcon(it.type)}</span>`}
+                        </div>
+                        <div class="p-1">
+                          <div class="font-bold truncate text-[11px]">${U.esc(it.name || '(未命名)')}</div>
+                          <div class="text-[10px] text-muted truncate">${U.esc(it.source || it.origin || '')} · ${U.esc(it.status)}</div>
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      },
+      saveCreatorUrlFromModal(keyPrefix, name, kind) {
+        const inp = document.getElementById('cp-url-inp');
+        const url = inp ? inp.value.trim() : '';
+        this.db.meta.creatorLinks = this.db.meta.creatorLinks || {};
+        const prev = this.db.meta.creatorLinks[keyPrefix + name] || {};
+        this.db.meta.creatorLinks[keyPrefix + name] = { ...prev, url };
+        this.persistDb(`更新創作者主頁：${name}`);
+        this.toast(`🔗 已記住「${name}」的主頁網址！`);
+        this.openCreatorPortfolioModal(kind, name);
+      },
+
+      // =====================================================================
+      // R6 #3 單一場次戰利品回顧牆＋一鍵匯出場次戰利品合圖 PNG（如 ホロクル / FF）
+      // =====================================================================
+      openEventShowcaseModal(eventName) {
+        const ev = String(eventName || '').trim();
+        if (!ev) return;
+        const items = this.db.items.filter(it => it.source === ev);
+        const totalQty = items.reduce((s, it) => s + (Number(it.qty) || 1), 0);
+        const curMap = {};
+        const circleCount = {};
+        items.forEach(it => {
+          if (Number(it.totalPrice) > 0) {
+            const c = it.currency || 'TWD';
+            curMap[c] = (curMap[c] || 0) + Number(it.totalPrice);
+          }
+          const ck = it.circle || it.illustrator || '';
+          if (ck) circleCount[ck] = (circleCount[ck] || 0) + (Number(it.qty) || 1);
+        });
+        const spendStr = Object.entries(curMap).map(([c, v]) => `${c} ${U.formatNum(v)}`).join(' · ') || '未填金額';
+        const topCreators = Object.entries(circleCount).sort((a, b) => b[1] - a[1]).slice(0, 6);
+        const safeEvAttr = U.esc(ev).replace(/'/g, "\\'");
+
+        document.getElementById('modal-root').innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
+            <div class="modal-panel w-full max-w-4xl">
+              <div class="px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2 shrink-0" style="border-color: var(--border);">
+                <div>
+                  <div class="text-[11px] text-muted">🎪 場次戰利品回顧牆（R6 #3）</div>
+                  <h2 class="font-bold text-base">🎪 ${U.esc(ev)} 戰利品總覽</h2>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="btn-export-event-collage" onclick="App.exportEventShowcasePng('${safeEvAttr}')" class="ui-btn ui-btn-accent text-xs py-1 px-2.5">🧩 匯出場次戰利品合圖 PNG</button>
+                  <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
+                </div>
+              </div>
+              <div class="p-4 flex-1 overflow-y-auto space-y-3 text-xs">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <div class="p-2.5 rounded-xl border" style="border-color: var(--border); background: var(--card);">
+                    <div class="text-[11px] text-muted">戰利品總數</div>
+                    <div class="text-lg font-extrabold" style="color:var(--accent);">${items.length} 筆 <span class="text-xs font-normal text-muted">/ ${totalQty} 件</span></div>
+                  </div>
+                  <div class="p-2.5 rounded-xl border" style="border-color: var(--border); background: var(--card);">
+                    <div class="text-[11px] text-muted">本場花費總計</div>
+                    <div class="text-sm font-extrabold mt-0.5"><span class="money-val">${U.esc(spendStr)}</span><span class="money-mask text-muted">🙈 已隱藏</span></div>
+                  </div>
+                  <div class="p-2.5 rounded-xl border col-span-2 sm:col-span-1" style="border-color: var(--border); background: var(--card);">
+                    <div class="text-[11px] text-muted">買最多的社團／繪師</div>
+                    <div class="flex flex-wrap gap-1 mt-1">
+                      ${topCreators.length ? topCreators.map(([n, q]) => `<span class="ui-chip text-[10px]">${U.esc(n)} ×${q}</span>`).join('') : '<span class="text-muted">未填寫</span>'}
+                    </div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+                  ${items.length === 0 ? '<div class="col-span-full text-center text-muted py-6">此場次尚無收藏紀錄</div>' : items.map(it => {
+                    const src = this.getItemCoverSrc(it, true);
+                    return `
+                      <div onclick="App.openDetailModal('${U.esc(it.id)}')" class="ui-card rounded-xl p-1.5 cursor-pointer hover:-translate-y-0.5 transition">
+                        <div class="aspect-square rounded-lg overflow-hidden bg-black/5 flex items-center justify-center relative">
+                          ${src ? `<img src="${U.esc(src)}" loading="lazy" class="w-full h-full object-cover" />` : `<span class="text-3xl">${this.getTypeIcon(it.type)}</span>`}
+                          ${it.boothNo ? `<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-white text-[9px] font-mono">📍${U.esc(it.boothNo)}</span>` : ''}
+                        </div>
+                        <div class="p-1">
+                          <div class="font-bold truncate text-[11px]">${U.esc(it.name || '(未命名)')}</div>
+                          <div class="text-[10px] text-muted truncate">${U.esc(it.circle || it.illustrator || this.formatMemberNames(it.memberIds))}</div>
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      },
+      async exportEventShowcasePng(eventName) {
+        const items = this.db.items.filter(it => it.source === eventName);
+        const srcs = items.map(it => this.getItemCoverSrc(it, false)).filter(Boolean).slice(0, 16);
+        if (srcs.length === 0) {
+          this.toast('此場次尚無可供拼接的圖片！', 'warn');
+          return;
+        }
+        const btn = document.getElementById('btn-export-event-collage');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ 拼圖製作中...'; }
+        try {
+          const title = `🎪 ${eventName} 戰利品回顧（共 ${items.length} 筆）`;
+          const blob = await CanvasTools.buildCollage(srcs, 'grid', title);
+          U.downloadBlob(blob, `event_${eventName}_${U.todayCompact()}.png`);
+          this.toast(`🧩 已匯出「${eventName}」戰利品合圖 PNG！`);
+        } catch (err) {
+          this.toast('合圖匯出失敗（可能部分外部圖片不允許跨域繪製）：' + err.message, 'error');
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '🧩 匯出場次戰利品合圖 PNG'; }
+        }
+      },
+
+      // =====================================================================
+      // R6 #4 展前「攤位掃攤清單」模式（依攤位號碼排序，逛展一鍵點 ✓ 已買到）
+      // =====================================================================
+      openBoothShoppingListModal(filterEvent = '') {
+        const allWishDoujin = this.db.items.filter(it =>
+          (it.status === '考慮中' || it.status === '還沒買') && (it.origin === '同人' || it.boothNo)
+        );
+        const events = [...new Set(allWishDoujin.map(it => it.source).filter(Boolean))];
+        const list = allWishDoujin
+          .filter(it => !filterEvent || it.source === filterEvent)
+          .sort((a, b) => {
+            const ba = String(a.boothNo || 'ZZZ').toUpperCase();
+            const bb = String(b.boothNo || 'ZZZ').toUpperCase();
+            return ba.localeCompare(bb, 'zh-Hant', { numeric: true });
+          });
+
+        const curEst = {};
+        list.forEach(it => {
+          if (Number(it.totalPrice) > 0) {
+            const c = it.currency || 'TWD';
+            curEst[c] = (curEst[c] || 0) + Number(it.totalPrice);
+          }
+        });
+        const budgetStr = Object.entries(curEst).map(([c, v]) => `${c} ${U.formatNum(v)}`).join(' · ') || '尚未填預算';
+
+        document.getElementById('modal-root').innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
+            <div class="modal-panel w-full max-w-3xl">
+              <div class="px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2 shrink-0" style="border-color: var(--border);">
+                <div>
+                  <h2 class="font-bold text-sm md:text-base">📍 展前掃攤購物清單（依攤位號碼排序）</h2>
+                  <div class="text-[11px] text-muted">自動列出「考慮中／還沒買」的同人周邊 · 待買 ${list.length} 筆 · 預估預算：<span class="money-val font-bold" style="color:var(--accent);">${U.esc(budgetStr)}</span><span class="money-mask">***</span></div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${!this.readonlyMode ? `<button type="button" onclick="App.openItemModal(null, { origin:'同人', status:'還沒買', source:'${U.esc(filterEvent || 'ホロクル')}' })" class="ui-btn ui-btn-accent text-xs py-1 px-2.5">＋ 加一攤</button>` : ''}
+                  <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
+                </div>
+              </div>
+              <div class="p-4 flex-1 overflow-y-auto space-y-3 text-xs">
+                ${events.length > 0 ? `
+                  <div class="flex flex-wrap gap-1.5 items-center">
+                    <span class="text-[11px] font-bold text-muted">篩選場次：</span>
+                    <button type="button" onclick="App.openBoothShoppingListModal('')" class="ui-chip text-[11px] ${!filterEvent ? 'ui-chip-active' : ''}">全部 (${allWishDoujin.length})</button>
+                    ${events.map(ev => `<button type="button" onclick="App.openBoothShoppingListModal('${U.esc(ev).replace(/'/g, "\\'")}')" class="ui-chip text-[11px] ${filterEvent === ev ? 'ui-chip-active' : ''}">🎪 ${U.esc(ev)}</button>`).join('')}
+                  </div>` : ''}
+
+                ${list.length === 0 ? `
+                  <div class="p-8 text-center rounded-xl border text-muted space-y-2" style="border-color: var(--border); background: var(--card);">
+                    <div class="text-3xl">🛍️</div>
+                    <div class="font-bold">目前沒有待買的同人攤位清單</div>
+                    <div class="text-[11px]">新增同人周邊時把狀態選「還沒買」或「考慮中」並填上 📍 攤位號碼，逛 ホロクル / FF 時就能一鍵對照掃攤！</div>
+                  </div>` : `
+                  <div class="space-y-2">
+                    ${list.map(it => {
+                      const src = this.getItemCoverSrc(it, true);
+                      return `
+                        <div class="p-2.5 rounded-xl border flex items-center gap-3" style="border-color: var(--border); background: var(--card);">
+                          <div class="w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-black/5 flex items-center justify-center cursor-pointer" onclick="App.openDetailModal('${U.esc(it.id)}')">
+                            ${src ? `<img src="${U.esc(src)}" class="w-full h-full object-cover" />` : `<span class="text-2xl">${this.getTypeIcon(it.type)}</span>`}
+                          </div>
+                          <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                              <span class="px-2 py-0.5 rounded-md font-mono font-extrabold text-[11px] ${it.boothNo ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300' : 'bg-black/10 text-muted'}">📍 ${U.esc(it.boothNo || '未填攤位')}</span>
+                              ${it.source ? `<span class="ui-chip text-[10px]">🎪 ${U.esc(it.source)}</span>` : ''}
+                              <span class="ui-chip text-[10px]">${U.esc(it.status)}</span>
+                            </div>
+                            <div class="font-bold text-sm truncate mt-0.5 cursor-pointer hover:underline" onclick="App.openDetailModal('${U.esc(it.id)}')">${U.esc(it.name || '(未命名)')}</div>
+                            <div class="text-[11px] text-muted truncate">
+                              ${it.circle ? `🏠 ${U.esc(it.circle)}` : ''}${it.illustrator ? ` · 🎨 ${U.esc(it.illustrator)}` : ''} · ${U.esc(this.formatMemberNames(it.memberIds))}
+                              ${Number(it.totalPrice) > 0 ? ` · <span class="money-val font-bold" style="color:var(--accent);">${U.esc(it.currency || 'TWD')} ${U.formatNum(it.totalPrice)}</span>` : ''}
+                            </div>
+                          </div>
+                          ${!this.readonlyMode ? `
+                            <button type="button" onclick="App.quickMarkOwned('${U.esc(it.id)}'); App.openBoothShoppingListModal('${U.esc(filterEvent).replace(/'/g, "\\'")}');" class="ui-btn ui-btn-accent text-xs py-1.5 px-3 shrink-0">✓ 已買到</button>` : ''}
+                        </div>`;
+                    }).join('')}
+                  </div>`}
               </div>
             </div>
           </div>`;
@@ -7129,27 +8130,70 @@
       // =====================================================================
       openBatchEditSelectedModal() {
         if (this.selectedIds.size === 0) return;
+        const allSources = this.getAllSources();
+        const allStyles = this.getAllStyleTags();
+        const illustrators = [...new Set(this.db.items.map(i => i.illustrator).filter(Boolean).concat(this.db.meta.illustrators || []))];
+        const circles = [...new Set(this.db.items.map(i => i.circle).filter(Boolean).concat(this.db.meta.circles || []))];
         document.getElementById('modal-root').innerHTML = `
           <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
-            <div class="modal-panel w-full max-w-md p-4 space-y-3 text-xs">
-              <h3 class="font-bold text-sm">✏️ 批次修改已選取的 ${this.selectedIds.size} 筆周邊</h3>
-              <div>
-                <label class="block font-bold mb-1">修改持有狀態（留空不改）</label>
-                <select id="be-status" class="ui-input w-full"><option value="">— 不修改 —</option>${STATUS_LIST.map(s => `<option value="${U.esc(s)}">${U.esc(s)}</option>`).join('')}</select>
+            <div class="modal-panel w-full max-w-lg p-4 space-y-3 text-xs">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-sm">✏️ 批次修改已選取的 ${this.selectedIds.size} 筆周邊（R6 #15）</h3>
+                <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-0.5 px-2">✕</button>
               </div>
-              <div>
-                <label class="block font-bold mb-1">修改保存狀態（留空不改）</label>
-                <select id="be-cond" class="ui-input w-full"><option value="">— 不修改 —</option>${CONDITION_LIST.map(c => `<option value="${U.esc(c)}">${U.esc(c)}</option>`).join('')}</select>
+              <div class="max-h-[65vh] overflow-y-auto space-y-2.5 pr-0.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-bold mb-1">修改持有狀態（留空不改）</label>
+                    <select id="be-status" class="ui-input w-full"><option value="">— 不修改 —</option>${STATUS_LIST.map(s => `<option value="${U.esc(s)}">${U.esc(s)}</option>`).join('')}</select>
+                  </div>
+                  <div>
+                    <label class="block font-bold mb-1">修改保存狀態（留空不改）</label>
+                    <select id="be-cond" class="ui-input w-full"><option value="">— 不修改 —</option>${CONDITION_LIST.map(c => `<option value="${U.esc(c)}">${U.esc(c)}</option>`).join('')}</select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-bold mb-1">修改性質（官方／同人）</label>
+                    <select id="be-origin" class="ui-input w-full"><option value="">— 不修改 —</option><option value="官方">官方</option><option value="同人">同人</option></select>
+                  </div>
+                  <div>
+                    <label class="block font-bold mb-1">批次套用來源／場次（例：ホロクル）</label>
+                    <input id="be-source" list="dl-be-sources" placeholder="留空不改（如：ホロクル、FF）" class="ui-input w-full" />
+                    <datalist id="dl-be-sources">${allSources.map(s => `<option value="${U.esc(s)}">`).join('')}</datalist>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-bold mb-1">🎨 批次填寫繪師（留空不改）</label>
+                    <input id="be-illustrator" list="dl-be-illus" placeholder="留空不改" class="ui-input w-full" />
+                    <datalist id="dl-be-illus">${illustrators.map(x => `<option value="${U.esc(x)}">`).join('')}</datalist>
+                  </div>
+                  <div>
+                    <label class="block font-bold mb-1">🏠 批次填寫社團名稱（留空不改）</label>
+                    <input id="be-circle" list="dl-be-circles" placeholder="留空不改" class="ui-input w-full" />
+                    <datalist id="dl-be-circles">${circles.map(x => `<option value="${U.esc(x)}">`).join('')}</datalist>
+                  </div>
+                </div>
+                <div>
+                  <label class="block font-bold mb-1">🎀 批次追加造型標籤（例：雙馬尾／馬尾，不覆蓋既有造型）</label>
+                  <select id="be-add-style" class="ui-input w-full">
+                    <option value="">— 不追加 —</option>
+                    ${allStyles.map(s => `<option value="${U.esc(s.name)}">${s.icon} ${U.esc(s.name)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-bold mb-1">修改收納方式（留空不改）</label>
+                    <input id="be-storage" list="dl-storages" placeholder="留空不改" class="ui-input w-full" />
+                  </div>
+                  <div>
+                    <label class="block font-bold mb-1">修改具體收納位置（留空不改）</label>
+                    <input id="be-loc" placeholder="留空不改" class="ui-input w-full" />
+                  </div>
+                </div>
               </div>
-              <div>
-                <label class="block font-bold mb-1">修改收納方式（留空不改）</label>
-                <input id="be-storage" list="dl-storages" placeholder="留空不改" class="ui-input w-full" />
-              </div>
-              <div>
-                <label class="block font-bold mb-1">修改具體收納位置（留空不改）</label>
-                <input id="be-loc" placeholder="留空不改" class="ui-input w-full" />
-              </div>
-              <div class="flex justify-end gap-2 pt-2">
+              <div class="flex justify-end gap-2 pt-2 border-t" style="border-color: var(--border);">
                 <button type="button" onclick="App.closeModal()" class="ui-btn text-xs">取消</button>
                 <button type="button" onclick="App.executeBatchEditSelected()" class="ui-btn ui-btn-accent text-xs px-4">確認套用</button>
               </div>
@@ -7159,21 +8203,43 @@
       executeBatchEditSelected() {
         const st = document.getElementById('be-status').value;
         const cd = document.getElementById('be-cond').value;
+        const org = document.getElementById('be-origin').value;
+        const src = document.getElementById('be-source').value.trim();
+        const il = document.getElementById('be-illustrator').value.trim();
+        const ci = document.getElementById('be-circle').value.trim();
+        const addStyle = document.getElementById('be-add-style').value;
         const sg = document.getElementById('be-storage').value.trim();
         const loc = document.getElementById('be-loc').value.trim();
+        if (src) this.addSourceByOrigin(src, org || '同人');
+        if (il && !(this.db.meta.illustrators || []).includes(il)) this.db.meta.illustrators.push(il);
+        this.db.meta.circles = this.db.meta.circles || [];
+        if (ci && !this.db.meta.circles.includes(ci)) this.db.meta.circles.push(ci);
+        if (il || ci) this.saveCreatorLinkRecord(il, ci, '');
+
         this.pushUndo(`已批次修改 ${this.selectedIds.size} 筆周邊`);
         this.db.items.forEach(it => {
           if (!this.selectedIds.has(it.id)) return;
           if (st) { it.status = st; if (st === '已入手' && !it.purchaseDate) it.purchaseDate = U.todayYmd(); }
           if (cd) it.condition = cd;
+          if (org) it.origin = org;
+          if (src) it.source = src;
+          if (il) it.illustrator = il;
+          if (ci) it.circle = ci;
+          if (addStyle) {
+            const curStyles = this.getItemStyleTags(it);
+            if (!curStyles.includes(addStyle)) curStyles.push(addStyle);
+            it.styleTags = curStyles;
+            it.isPonytail = curStyles.includes('馬尾') || curStyles.includes('雙馬尾');
+          }
           if (sg) it.storage = sg;
           if (loc) it.storageLocation = loc;
           it.updatedAt = new Date().toISOString();
         });
-        this.persistDb('批次修改狀態與收納');
+        this.persistDb(`批次修改 ${this.selectedIds.size} 筆周邊屬性`);
         this.closeModal();
         this.exitBatchMode();
         this.renderAll();
+        this.toast(`✅ 已批次套用修改！`);
       },
       batchBindAsSet() {
         if (this.selectedIds.size < 2) { this.toast('請至少勾選 2 筆周邊以綁定成套', 'warn'); return; }
@@ -7451,6 +8517,7 @@
                   <button type="button" onclick="App.testCloudPing()" class="ui-btn text-xs">📡 測試連線 (Ping)</button>
                   <button type="button" onclick="App.queryCloudStorage()" class="ui-btn text-xs">📊 查詢 Drive 空間</button>
                   <button type="button" onclick="App.cleanupOrphanImages()" class="ui-btn text-xs">🧹 清理孤兒圖片</button>
+                  <button type="button" onclick="App.repairLocalCacheAndPull()" class="ui-btn text-xs border-amber-500/50">🔧 修復本機快取並重拉雲端</button>
                 </div>
                 <div id="cloud-diag-out" class="text-[11px] text-muted"></div>
               </div>
@@ -7528,31 +8595,111 @@
             </div>`;
         } else if (activeTab === 'taxonomy') {
           const pinned = new Set(this.db.meta.pinnedMembers || []);
+          const offSources = this.db.meta.customSourcesOfficial || [];
+          const djSources = this.db.meta.customSourcesDoujin || [];
+          const legacySources = (this.db.meta.customSources || []).filter(s => !offSources.includes(s) && !djSources.includes(s));
           bodyHtml = `
             <div class="space-y-4">
+              <!-- 雲端同步個人暱稱與偏好（R6 #16） -->
               <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
-                <div class="font-bold">📌 推角釘選與台灣社群暱稱自訂</div>
-                <input type="text" placeholder="搜尋成員以修改暱稱或釘選..." oninput="document.querySelectorAll('.tax-m-row').forEach(r=>r.classList.toggle('hidden', !r.dataset.s.includes(this.value.toLowerCase())))" class="ui-input w-full text-xs" />
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="font-bold">☁️ 雲端同步暱稱與個人偏好（跨手機／電腦免重填）</div>
+                    <div class="text-[11px] text-muted">您修改的所有「成員暱稱」、「個人暱稱」與「主題／字型／預設分組」都會自動存在 Google Drive 雲端 JSON。</div>
+                  </div>
+                  <button type="button" onclick="App.syncNicknamesAndPrefsNow()" class="ui-btn ui-btn-accent text-xs py-1 px-3 shrink-0">💾 立即同步暱稱與偏好至雲端</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <label class="text-[11px] font-bold shrink-0">👤 個人顯示暱稱／浮水印預設：</label>
+                  <input id="cfg-owner-nick" type="text" value="${U.esc(this.db.meta.ownerNickname || '')}" onchange="App.updateOwnerNickname(this.value)" placeholder="例：我的收藏庫 / @你的ID" class="ui-input flex-1 text-xs" />
+                </div>
+              </div>
+
+              <!-- 推角釘選與台灣社群暱稱自訂 -->
+              <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
+                <div class="font-bold">📌 推角釘選與成員暱稱自訂（修改後自動存雲端，含最新アソビ☆まわり隊！）</div>
+                <input type="text" placeholder="搜尋成員（如：京子、玫拉、拉普、星街）以修改暱稱或釘選..." oninput="document.querySelectorAll('.tax-m-row').forEach(r=>r.classList.toggle('hidden', !r.dataset.s.includes(this.value.toLowerCase())))" class="ui-input w-full text-xs" />
                 <div class="max-h-48 overflow-y-auto space-y-1">
                   ${this.getAllMembers().map(m => `
                     <div class="tax-m-row flex items-center justify-between gap-2 py-1 border-b" style="border-color: var(--border);" data-s="${U.esc((m.nick + m.name + m.en + m.gen).toLowerCase())}">
                       <button type="button" onclick="App.togglePinMember('${U.esc(m.id)}')" class="ui-btn py-0.5 px-1.5 text-[11px] ${pinned.has(m.id) ? 'ui-btn-accent' : ''}">${pinned.has(m.id) ? '📌 已釘選' : '釘選'}</button>
                       <span class="flex-1 truncate"><strong>${U.esc(m.nick)}</strong> <span class="text-muted">(${U.esc(m.name)} / ${U.esc(m.gen)})</span></span>
-                      <input type="text" value="${U.esc(m.nick)}" onchange="App.updateMemberNick('${U.esc(m.id)}', this.value)" class="ui-input w-24 text-[11px] py-0.5" title="自訂暱稱" />
+                      <input type="text" value="${U.esc(m.nick)}" onchange="App.updateMemberNick('${U.esc(m.id)}', this.value)" class="ui-input w-24 text-[11px] py-0.5" title="修改成員顯示暱稱（自動同步雲端）" />
                     </div>`).join('')}
                 </div>
               </div>
+
+              <!-- 官方 vs 同人自訂來源管理（可個別刪除或搬移，徹底解決誤出現在官方的問題！） -->
+              <div class="p-3 rounded-xl border space-y-2.5" style="border-color: var(--border); background: var(--card);">
+                <div class="font-bold">🗂️ 管理自訂「官方來源」與「同人場次」（已徹底分流，可搬移／刪除）</div>
+                <div class="text-[11px] text-muted">內建同人場次已含 <strong>ホロクル</strong>、FF、PF、C109、HoloOnly 等，絕不會出現在「官方」清單。若您先前有新增到舊版（如 HOLOKLE），可在下方一鍵刪除或移到同人。</div>
+
+                ${legacySources.length > 0 ? `
+                  <div class="p-2 rounded-lg border border-amber-500/50 bg-amber-500/10 space-y-1.5">
+                    <div class="font-bold text-[11px] text-amber-700 dark:text-amber-400">⚠️ 舊版未分流來源（目前僅顯示於同人，建議按「移同人」整理或按「✕」刪除）：</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${legacySources.map(s => {
+                        const safe = U.esc(s).replace(/'/g, "\\'");
+                        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px]" style="border-color:var(--border); background:var(--surface);">
+                          <span>${U.esc(s)}</span>
+                          <button type="button" onclick="App.moveCustomSource('${safe}','同人')" class="text-[10px] underline font-bold" style="color:var(--accent);" title="正式移至同人場次">→同人</button>
+                          <button type="button" onclick="App.moveCustomSource('${safe}','官方')" class="text-[10px] underline text-muted" title="移至官方來源">→官方</button>
+                          <button type="button" onclick="App.deleteCustomSource('${safe}','legacy')" class="text-red-600 font-bold ml-0.5" title="刪除此分類">✕</button>
+                        </span>`;
+                      }).join('')}
+                    </div>
+                  </div>` : ''}
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div class="p-2 rounded-lg border space-y-1.5" style="border-color: var(--border); background: var(--surface);">
+                    <div class="font-bold text-[11px]">🏢 自訂官方來源（${offSources.length}）</div>
+                    <div class="flex flex-wrap gap-1">
+                      ${offSources.length === 0 ? '<span class="text-[11px] text-muted">尚無自訂官方來源</span>' : offSources.map(s => {
+                        const safe = U.esc(s).replace(/'/g, "\\'");
+                        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px]" style="border-color:var(--border); background:var(--card);">
+                          <span>${U.esc(s)}</span>
+                          <button type="button" onclick="App.moveCustomSource('${safe}','同人')" class="text-[10px] underline" style="color:var(--accent);" title="改放到同人清單">⇄同人</button>
+                          <button type="button" onclick="App.deleteCustomSource('${safe}','official')" class="text-red-600 font-bold" title="從官方刪除">✕</button>
+                        </span>`;
+                      }).join('')}
+                    </div>
+                    <div class="flex gap-1 pt-1">
+                      <input id="add-cso-val" placeholder="新增官方來源（例：聯名咖啡）" class="ui-input flex-1 text-xs py-1" />
+                      <button type="button" onclick="App.addTaxonomyVal('customSourcesOfficial','add-cso-val')" class="ui-btn text-xs py-1">＋官方</button>
+                    </div>
+                  </div>
+
+                  <div class="p-2 rounded-lg border space-y-1.5" style="border-color: var(--border); background: var(--surface);">
+                    <div class="font-bold text-[11px]">🎪 自訂同人場次（${djSources.length}）</div>
+                    <div class="flex flex-wrap gap-1">
+                      ${djSources.length === 0 ? '<span class="text-[11px] text-muted">尚無自訂同人場次（已內建 ホロクル / FF / C109）</span>' : djSources.map(s => {
+                        const safe = U.esc(s).replace(/'/g, "\\'");
+                        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px]" style="border-color:var(--border); background:var(--card);">
+                          <span>${U.esc(s)}</span>
+                          <button type="button" onclick="App.moveCustomSource('${safe}','官方')" class="text-[10px] underline text-muted" title="改放到官方清單">⇄官方</button>
+                          <button type="button" onclick="App.deleteCustomSource('${safe}','doujin')" class="text-red-600 font-bold" title="從同人刪除">✕</button>
+                        </span>`;
+                      }).join('')}
+                    </div>
+                    <div class="flex gap-1 pt-1">
+                      <input id="add-csd-val" placeholder="新增同人場次（例：FF46、C110）" class="ui-input flex-1 text-xs py-1" />
+                      <button type="button" onclick="App.addTaxonomyVal('customSourcesDoujin','add-csd-val')" class="ui-btn text-xs py-1">＋同人</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 其他自訂項目 -->
               <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
-                <div class="font-bold">➕ 新增自訂成員／周邊類型／來源／收納／幣別</div>
+                <div class="font-bold">➕ 新增自訂成員／周邊類型／收納／幣別</div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                   <input id="add-cm-nick" placeholder="成員暱稱" class="ui-input text-xs" />
                   <input id="add-cm-name" placeholder="日/英文原名" class="ui-input text-xs" />
                   <select id="add-cm-gen" class="ui-input text-xs">${Object.keys(GEN_BRANCH_MAP).map(g => `<option value="${U.esc(g)}">${U.esc(g)}</option>`).join('')}</select>
                   <button type="button" onclick="App.addCustomMember()" class="ui-btn ui-btn-accent text-xs">＋新增成員</button>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
                   <div class="flex gap-1"><input id="add-ct-val" placeholder="新增周邊類型（如：壓克力磚）" class="ui-input flex-1 text-xs" /><button type="button" onclick="App.addTaxonomyVal('customTypes','add-ct-val')" class="ui-btn text-xs">＋類型</button></div>
-                  <div class="flex gap-1"><input id="add-cs-val" placeholder="新增來源場次（如：C110）" class="ui-input flex-1 text-xs" /><button type="button" onclick="App.addTaxonomyVal('customSources','add-cs-val')" class="ui-btn text-xs">＋來源</button></div>
                   <div class="flex gap-1"><input id="add-cst-val" placeholder="新增收納方式" class="ui-input flex-1 text-xs" /><button type="button" onclick="App.addTaxonomyVal('customStorages','add-cst-val')" class="ui-btn text-xs">＋收納</button></div>
                   <div class="flex gap-1"><input id="add-cc-val" placeholder="新增幣別代碼（如：HKD）" class="ui-input flex-1 text-xs" /><button type="button" onclick="App.addTaxonomyVal('customCurrencies','add-cc-val')" class="ui-btn text-xs">＋幣別</button></div>
                 </div>
@@ -7813,12 +8960,58 @@
         this.openSettings('taxonomy');
         this.renderSidebarFilters();
       },
+      updateOwnerNickname(newNick) {
+        const clean = String(newNick || '').trim();
+        this.db.meta.ownerNickname = clean;
+        if (clean && !this.prefs.watermarkText) {
+          this.prefs.watermarkText = clean;
+          this.savePrefs(false);
+        }
+        this.persistDb('更新個人顯示暱稱');
+        this.toast(clean ? `👤 已儲存個人暱稱「${clean}」（自動同步雲端）` : '已清除個人暱稱');
+      },
+      async syncNicknamesAndPrefsNow() {
+        const nickInp = document.getElementById('cfg-owner-nick');
+        if (nickInp) this.db.meta.ownerNickname = nickInp.value.trim();
+        this.savePrefs(true);
+        await this.persistDb('同步暱稱與個人偏好至雲端', { awaitSync: true });
+        this.toast('☁️ 所有成員暱稱、個人暱稱與介面偏好已同步至雲端！');
+      },
       updateMemberNick(id, newNick) {
-        if (!newNick.trim()) return;
+        const clean = String(newNick || '').trim();
+        if (!clean) return;
         this.db.meta.memberNickOverrides = this.db.meta.memberNickOverrides || {};
-        this.db.meta.memberNickOverrides[id] = newNick.trim();
-        this.persistDb('自訂成員暱稱');
+        this.db.meta.memberNickOverrides[id] = clean;
+        this.persistDb(`自訂成員暱稱：${clean}`);
         this.renderAll();
+        this.toast(`✅ 已將成員暱稱更新為「${clean}」（將自動同步雲端）`);
+      },
+      moveCustomSource(sourceName, targetOrigin) {
+        const s = String(sourceName || '').trim();
+        if (!s) return;
+        this.db.meta.customSources = (this.db.meta.customSources || []).filter(x => x !== s);
+        this.db.meta.customSourcesOfficial = (this.db.meta.customSourcesOfficial || []).filter(x => x !== s);
+        this.db.meta.customSourcesDoujin = (this.db.meta.customSourcesDoujin || []).filter(x => x !== s);
+        this.addSourceByOrigin(s, targetOrigin);
+        this.persistDb(`搬移自訂來源「${s}」至${targetOrigin}`);
+        this.openSettings('taxonomy');
+        this.renderAll();
+        this.toast(`⇄ 已將「${s}」移至「${targetOrigin}」清單！`);
+      },
+      deleteCustomSource(sourceName, bucket) {
+        const s = String(sourceName || '').trim();
+        if (!s) return;
+        if (bucket === 'official') {
+          this.db.meta.customSourcesOfficial = (this.db.meta.customSourcesOfficial || []).filter(x => x !== s);
+        } else if (bucket === 'doujin') {
+          this.db.meta.customSourcesDoujin = (this.db.meta.customSourcesDoujin || []).filter(x => x !== s);
+        } else {
+          this.db.meta.customSources = (this.db.meta.customSources || []).filter(x => x !== s);
+        }
+        this.persistDb(`刪除自訂來源：${s}`);
+        this.openSettings('taxonomy');
+        this.renderAll();
+        this.toast(`🗑️ 已移除自訂分類「${s}」（不影響已儲存的歷史商品紀錄）`);
       },
       addCustomMember() {
         const nick = document.getElementById('add-cm-nick').value.trim();
@@ -7831,11 +9024,22 @@
         this.renderAll();
       },
       addTaxonomyVal(metaKey, inputId) {
-        const v = document.getElementById(inputId).value.trim();
+        const inp = document.getElementById(inputId);
+        const v = inp ? inp.value.trim() : '';
         if (!v) return;
-        this.db.meta[metaKey] = this.db.meta[metaKey] || [];
-        if (metaKey === 'customTypes') this.db.meta[metaKey].push({ name: v, icon: '📦' });
-        else this.db.meta[metaKey].push(metaKey === 'customCurrencies' ? v.toUpperCase() : v);
+        if (metaKey === 'customSourcesOfficial') {
+          this.addSourceByOrigin(v, '官方');
+        } else if (metaKey === 'customSourcesDoujin') {
+          this.addSourceByOrigin(v, '同人');
+        } else {
+          this.db.meta[metaKey] = this.db.meta[metaKey] || [];
+          if (metaKey === 'customTypes') {
+            if (!this.getAllTypes().some(t => t.name === v)) this.db.meta[metaKey].push({ name: v, icon: '📦' });
+          } else {
+            const norm = metaKey === 'customCurrencies' ? v.toUpperCase() : v;
+            if (!this.db.meta[metaKey].includes(norm)) this.db.meta[metaKey].push(norm);
+          }
+        }
         this.persistDb('新增自訂分類：' + v);
         this.openSettings('taxonomy');
         this.renderAll();
@@ -7866,13 +9070,14 @@
         this.toast('🎁 已匯出「空架構分類模板」（不含個人收藏與金額）！');
       },
       exportExcelCsv() {
-        const headers = ['品名', '成員', '分部', '性質', '活動年份', '來源企劃', '造型／髮型標籤', '周邊類型', '繪師', '狀態', '保存狀態', '數量', '幣別', '商品總價', '運費／手續費', '收納方式', '具體位置', '尺寸', '購入日期', '預計到貨', '購買管道', 'JAN', '特殊屬性', '標籤', '備註'];
+        const headers = ['品名', '成員', '分部', '性質', '活動年份', '來源企劃／場次', '造型／髮型標籤', '周邊類型', '繪師', '社團名稱', '攤位號碼', '同人套組配件', '狀態', '保存狀態', '數量', '幣別', '商品總價', '運費／手續費', '收納方式', '具體位置', '尺寸', '購入日期', '預計到貨', '購買管道', 'JAN', '特殊屬性', '標籤', '備註'];
         const escCsv = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
         const rows = [headers.map(escCsv).join(',')];
         this.db.items.forEach(it => {
           rows.push([
             it.name, this.formatMemberNames(it.memberIds), (it.branches || []).join('/'), it.origin, it.eventYear || '', it.source,
-            this.getItemStyleTags(it).join('|'), it.type, it.illustrator, it.status, it.condition, it.qty || 1, it.currency || 'TWD', it.totalPrice ?? '', it.shippingFee ?? '',
+            this.getItemStyleTags(it).join('|'), it.type, it.illustrator || '', it.circle || '', it.boothNo || '', (it.doujinKitParts || []).join('|'),
+            it.status, it.condition, it.qty || 1, it.currency || 'TWD', it.totalPrice ?? '', it.shippingFee ?? '',
             it.storage, it.storageLocation, it.size, it.purchaseDate, it.expectedDate, it.seller, it.jan,
             (it.specials || []).join('|'), (it.tags || []).join('|'), it.note
           ].map(escCsv).join(','));
@@ -8127,10 +9332,17 @@
         this.db.meta = {
           ...cMeta,
           ...lMeta,
+          ownerNickname: lMeta.ownerNickname || cMeta.ownerNickname || '',
+          memberNickOverrides: { ...(cMeta.memberNickOverrides || {}), ...(lMeta.memberNickOverrides || {}) },
+          cloudPrefs: { ...(cMeta.cloudPrefs || {}), ...(lMeta.cloudPrefs || {}) },
           customSources: [...new Set([...(cMeta.customSources || []), ...(lMeta.customSources || [])])],
+          customSourcesOfficial: [...new Set([...(cMeta.customSourcesOfficial || []), ...(lMeta.customSourcesOfficial || [])])],
+          customSourcesDoujin: [...new Set([...(cMeta.customSourcesDoujin || []), ...(lMeta.customSourcesDoujin || [])])],
           customStorages: [...new Set([...(cMeta.customStorages || []), ...(lMeta.customStorages || [])])],
           customCurrencies: [...new Set([...(cMeta.customCurrencies || []), ...(lMeta.customCurrencies || [])])],
           illustrators: [...new Set([...(cMeta.illustrators || []), ...(lMeta.illustrators || [])])],
+          circles: [...new Set([...(cMeta.circles || []), ...(lMeta.circles || [])])],
+          creatorLinks: { ...(cMeta.creatorLinks || {}), ...(lMeta.creatorLinks || {}) },
           sellers: [...new Set([...(cMeta.sellers || []), ...(lMeta.sellers || [])])],
           setMeta: { ...(cMeta.setMeta || {}), ...(lMeta.setMeta || {}) }
         };
