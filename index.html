@@ -690,6 +690,9 @@
 
       <!-- 右側主內容區（以展示收藏清單為主，統計儀表板預設收合不佔版面） -->
       <main id="main-content-col" class="flex-1 min-w-0 space-y-2.5 md:space-y-3">
+        <!-- R8 #5 表單未儲存草稿自動恢復提示條 -->
+        <div id="unsaved-draft-banner" class="hidden ui-card rounded-xl p-2.5 border border-amber-500/60 bg-amber-500/10"></div>
+
         <!-- 批次操作選取條（進入多選模式時出現） -->
         <div id="batch-bar" class="hidden ui-card rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 border-2" style="border-color: var(--accent);">
           <div class="flex items-center gap-2 text-xs font-bold">
@@ -698,6 +701,8 @@
             <button type="button" onclick="App.exitBatchMode()" class="underline text-[11px] text-muted">取消多選</button>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" onclick="App.openBatchPatchModal()" class="ui-btn ui-btn-accent text-xs py-1">🏷️ 批次補填來源/造型/繪師</button>
+            <button type="button" onclick="App.openSelectedWallModal()" class="ui-btn text-xs py-1">🖼️ 合成展示牆 PNG</button>
             <button type="button" onclick="App.openBatchEditSelectedModal()" class="ui-btn text-xs py-1">✏️ 批次改狀態/收納</button>
             <button type="button" onclick="App.batchBindAsSet()" class="ui-btn text-xs py-1">🔗 綁定成套</button>
             <button type="button" onclick="App.batchDeleteSelected()" class="ui-btn text-xs py-1 text-red-600">🗑️ 移至回收桶</button>
@@ -737,7 +742,8 @@
                 <button type="button" id="view-btn-card" onclick="App.setViewMode('card')" class="px-1.5 md:px-2 py-1 rounded-md font-semibold" title="詳情卡片">▤<span class="hidden sm:inline"> 卡片</span></button>
                 <button type="button" id="view-btn-table" onclick="App.setViewMode('table')" class="px-1.5 md:px-2 py-1 rounded-md font-semibold" title="精簡表格">▦<span class="hidden sm:inline"> 表格</span></button>
               </div>
-              <button type="button" onclick="App.openStorageMapModal()" class="ui-btn text-xs py-1 px-2" title="依實體收納櫃／位置檢視周邊">🗺️<span class="hidden md:inline"> 收納地圖</span></button>
+              <button type="button" onclick="App.openChecklistModal()" class="ui-btn text-xs py-1 px-2" title="R8 #11 集郵缺誰雷達（一鍵看缺誰的馬尾立牌！）">🎯<span class="hidden md:inline"> 缺誰雷達</span></button>
+              <button type="button" onclick="App.openStorageShowcaseModal()" class="ui-btn text-xs py-1 px-2" title="R8 #9 收納位置透視牆（查看各盒／櫃／冊內裝了什麼）">🗄️<span class="hidden md:inline"> 收納透視</span></button>
               <button type="button" id="btn-display-drawer" onclick="App.toggleDisplayOptionsDrawer()" class="md:hidden ui-btn text-xs py-1 px-2" title="展開更多顯示選項與工具">🎛️</button>
             </div>
           </div>
@@ -757,11 +763,13 @@
                 <span>顯示空分類</span>
               </label>
               <button type="button" onclick="App.toggleCollapseSets()" id="btn-collapse-sets" class="ui-btn text-[11px] py-1 px-2" title="將同套組周邊折疊成一張堆疊卡片">📚 套組折疊</button>
+              <button type="button" onclick="App.openEventFastModeModal()" class="ui-btn text-[11px] py-1 px-2" title="R8 #15 逛展現場 4 秒極速記帳模式（鎖定場次＋拍圖＋攤位＋金額）">🎪 逛展快記</button>
+              <button type="button" onclick="App.openChecklistModal()" class="ui-btn text-[11px] py-1 px-2" title="R8 #11 一鍵看缺誰的馬尾／雙馬尾立牌並匯出進度卡">🎯 缺誰馬尾立牌</button>
               <button type="button" onclick="App.startOldItemPatchMode()" class="ui-btn text-[11px] py-1 px-2" title="R7 #7 針對缺圖／缺場次／缺收納的老周邊連續補檔">🛠️ 連續補檔</button>
               <button type="button" onclick="App.openBoothShoppingListModal()" class="ui-btn text-[11px] py-1 px-2" title="R6 #4 逛展掃攤必買清單（依攤位編號排序）">📍 掃攤清單</button>
               <button type="button" onclick="App.openMissingImageWorkbench()" class="ui-btn text-[11px] py-1 px-2" title="#9 一頁式快速為缺圖周邊貼圖">🖼️ 缺圖快補</button>
               <button type="button" onclick="App.openDisplayPlannerModal()" class="ui-btn text-[11px] py-1 px-2" title="#10 虛擬展示櫃與痛包排版畫布">🧩 展示排版</button>
-              <button type="button" onclick="App.openSyncHealthModal()" class="ui-btn text-[11px] py-1 px-2" title="#20 檢查是否有未上傳雲端的漏網圖片並清理本機快取">🩺 圖片健檢</button>
+              <button type="button" onclick="App.openSyncHealthModal()" class="ui-btn text-[11px] py-1 px-2" title="#20/#17 檢查漏圖、補算以圖查重指紋並清理本機快取">🩺 圖片健檢</button>
             </div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <select id="grid-text-mode-select" onchange="App.setGridTextMode(this.value)" class="ui-input text-[11px] py-0.5 px-1.5" title="R7 #11 切換縮圖牆文字密度">
@@ -827,6 +835,14 @@
 
   <!-- 側邊快速跳轉索引（預設收合，點🧭顯示） -->
   <div id="quick-jump-rail" class="hidden ui-card rounded-xl p-1.5 flex flex-col gap-1 text-[11px] max-w-[110px]"></div>
+
+  <!-- R8 #7 手機單手底部快捷列（安全保留右側 76px 留白，絕不與右下角衝突，可至設定開關） -->
+  <nav id="mobile-bottom-bar" class="md:hidden fixed bottom-2.5 left-3 right-[76px] z-40 ui-surface border rounded-2xl shadow-lg px-1.5 py-1 flex items-center justify-around gap-1 gallery-hide" style="border-color: var(--border);">
+    <button type="button" onclick="App.openItemModal()" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-white shadow-sm" style="background: var(--accent);">＋新增</button>
+    <button type="button" onclick="App.openChecklistModal()" class="flex-1 py-1.5 rounded-xl text-[11px] font-semibold hover:bg-black/5">🎯缺誰</button>
+    <button type="button" onclick="App.openEventFastModeModal()" class="flex-1 py-1.5 rounded-xl text-[11px] font-semibold hover:bg-black/5">🎪逛展</button>
+    <button type="button" onclick="App.toggleMobileDrawer(true)" class="flex-1 py-1.5 rounded-xl text-[11px] font-semibold hover:bg-black/5">🔍篩選</button>
+  </nav>
 
   <!-- 回到頂部按鈕（嚴格置於左下角，絕不放在右下角） -->
   <button type="button" id="back-to-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="hidden ui-btn ui-btn-accent rounded-full w-10 h-10 p-0 shadow-lg" title="回到頂部">↑</button>
@@ -1032,6 +1048,7 @@
     const SIZE_PRESETS = ['B2', 'B1', 'A4', 'A5', '等身', '15cm', '20cm', '1/7', 'L號', 'Free'];
     const DEFAULT_FORM_FIELDS = {
       jan: false,
+      originalPrice: true,
       depositBalance: true,
       qtySplit: true,
       size: true,
@@ -1043,6 +1060,7 @@
     };
     const FORM_FIELD_TOGGLES = [
       { key: 'jan', label: 'JAN 條碼（預設隱藏）' },
+      { key: 'originalPrice', label: '🏷️ 原定價與溢價對比 (#19)' },
       { key: 'shippingFee', label: '🚚 運費／手續費' },
       { key: 'size', label: '📐 規格／尺寸' },
       { key: 'seller', label: '🛒 購買管道／代購名稱' },
@@ -1052,6 +1070,13 @@
       { key: 'links', label: '🔗 外部來源連結' },
       { key: 'privateNote', label: '🔒 私密備註' }
     ];
+    // R8 #1 各母活動預設第二格模式：year（年份）| number（純數字）| ordinal（英文序數 st/nd/rd/th）
+    const DEFAULT_SOURCE_EDITION_MODES = {
+      'COMIKET': 'number', 'FF': 'number', 'PF': 'number', 'CWT': 'number', 'ComicNova': 'number',
+      'ホロクル': 'ordinal', '周年紀念': 'ordinal', 'HoloFes': 'ordinal',
+      '生日紀念': 'year', 'HoloExpo': 'year', '新衣裝紀念': 'year', '聖誕節': 'year', '正月': 'year', '一番賞': 'year'
+    };
+    const UNSAVED_DRAFT_KEY = 'holo_unsaved_form_draft_v1';
     const DEFAULT_MEMBER_COMBOS = [
       { id: 'combo_micomet', name: 'miComet (星街＆35)', memberIds: ['suisei', 'miko'] },
       { id: 'combo_asobi', name: 'アソビ☆まわり隊！全員', memberIds: ['kyoko', 'mela', 'tsuzuri', 'sopia'] },
@@ -2050,6 +2075,7 @@
       savedQuickFilters: null, // R5 #12 記住上次篩選狀態
       gridTextMode: 'member', // R7 #11 縮圖牆文字密度：none | name | member | full
       doujinGroupMode: 'mother', // R7 #6 同人場次統計模式：mother（母活動合併）| edition（依屆數分開）
+      mobileBottomBar: true, // R8 #7 手機單手底部快捷列開關
       formFields: { ...DEFAULT_FORM_FIELDS }, // R7 #2 表單欄位顯示／隱藏（JAN 預設隱藏）
       gridDensityMobile: 3,
       gridDensityDesktop: 5,
@@ -2085,10 +2111,13 @@
           ownerNickname: '',
           cloudPrefs: null,
           pinnedMembers: ['laplus'],
+          customMemberOrder: [], // R8 #8 我的推角自訂拖拉順序
           pinnedStyles: ['雙馬尾', '馬尾'],
           hiddenBranches: [...DEFAULT_HIDDEN_BRANCHES],
           hiddenGens: [],
           vocabOverrides: { officialSources: null, doujinSources: null, types: null, styles: null, specials: null, storages: null },
+          sourceEditionModes: {}, // R8 #1 每個母活動自動記憶上次使用的第二格模式（year/number/ordinal）
+          defaultCondition: '展示中', // R8 預設保存狀態（可於設定調整）
           defaultStorage: '',
           memberCombos: JSON.parse(JSON.stringify(DEFAULT_MEMBER_COMBOS)),
           customTypes: [],
@@ -2535,10 +2564,13 @@
           ownerNickname: '',
           cloudPrefs: null,
           pinnedMembers: ['laplus'],
+          customMemberOrder: [],
           pinnedStyles: ['雙馬尾', '馬尾'],
           hiddenBranches: [...DEFAULT_HIDDEN_BRANCHES],
           hiddenGens: [],
           vocabOverrides: { officialSources: null, doujinSources: null, types: null, styles: null, specials: null, storages: null },
+          sourceEditionModes: {},
+          defaultCondition: '展示中',
           defaultStorage: '',
           memberCombos: JSON.parse(JSON.stringify(DEFAULT_MEMBER_COMBOS)),
           customTypes: [],
@@ -2578,6 +2610,9 @@
         if (!Array.isArray(this.db.meta.hiddenBranches)) this.db.meta.hiddenBranches = [...DEFAULT_HIDDEN_BRANCHES];
         if (!Array.isArray(this.db.meta.hiddenGens)) this.db.meta.hiddenGens = [];
         if (!Array.isArray(this.db.meta.pinnedStyles)) this.db.meta.pinnedStyles = ['雙馬尾', '馬尾'];
+        if (!Array.isArray(this.db.meta.customMemberOrder)) this.db.meta.customMemberOrder = [];
+        if (!this.db.meta.sourceEditionModes || typeof this.db.meta.sourceEditionModes !== 'object') this.db.meta.sourceEditionModes = {};
+        if (!this.db.meta.defaultCondition) this.db.meta.defaultCondition = '展示中';
         if (!Array.isArray(this.db.meta.memberCombos)) this.db.meta.memberCombos = JSON.parse(JSON.stringify(DEFAULT_MEMBER_COMBOS));
         if (!this.db.meta.vocabOverrides || typeof this.db.meta.vocabOverrides !== 'object') {
           this.db.meta.vocabOverrides = { officialSources: null, doujinSources: null, types: null, styles: null, specials: null, storages: null };
@@ -2599,10 +2634,10 @@
             }
           });
         }
-        // R6 #16 + R7 #2/#11 套用雲端個人偏好（外觀／匯率／浮水印／常用分組／表單欄位開關／縮圖文字密度）
+        // R6 #16 + R7 #2/#11 + R8 套用雲端個人偏好（外觀／匯率／浮水印／常用分組／表單欄位開關／縮圖文字密度／底部快捷列）
         if (this.db.meta.cloudPrefs && typeof this.db.meta.cloudPrefs === 'object') {
           const cp = this.db.meta.cloudPrefs;
-          const syncKeys = ['theme', 'font', 'accent', 'groupBy', 'sortBy', 'viewMode', 'collapseSets', 'uploadQuality', 'quickEntryMode', 'watermarkText', 'fxRates', 'cardFields', 'gridTextMode', 'doujinGroupMode', 'formFields'];
+          const syncKeys = ['theme', 'font', 'accent', 'groupBy', 'sortBy', 'viewMode', 'collapseSets', 'uploadQuality', 'quickEntryMode', 'watermarkText', 'fxRates', 'cardFields', 'gridTextMode', 'doujinGroupMode', 'mobileBottomBar', 'formFields'];
           syncKeys.forEach(k => {
             if (cp[k] !== undefined && cp[k] !== null) {
               this.prefs[k] = k === 'formFields' ? { ...DEFAULT_FORM_FIELDS, ...cp[k] } : cp[k];
@@ -2616,9 +2651,9 @@
         }
       },
 
-      // R6 #16 + R7 擷取可跨裝置同步的個人偏好寫入 db.meta.cloudPrefs
+      // R6 #16 + R7 + R8 擷取可跨裝置同步的個人偏好寫入 db.meta.cloudPrefs
       captureCloudPrefsIntoMeta() {
-        const syncKeys = ['theme', 'font', 'accent', 'groupBy', 'sortBy', 'viewMode', 'collapseSets', 'uploadQuality', 'quickEntryMode', 'watermarkText', 'fxRates', 'cardFields', 'gridTextMode', 'doujinGroupMode', 'formFields'];
+        const syncKeys = ['theme', 'font', 'accent', 'groupBy', 'sortBy', 'viewMode', 'collapseSets', 'uploadQuality', 'quickEntryMode', 'watermarkText', 'fxRates', 'cardFields', 'gridTextMode', 'doujinGroupMode', 'mobileBottomBar', 'formFields'];
         const cp = {};
         syncKeys.forEach(k => { cp[k] = this.prefs[k]; });
         this.db.meta.cloudPrefs = cp;
@@ -3022,6 +3057,203 @@
         if (s && ed) return `${s} ${ed}`;
         return s || ed || '';
       },
+      // R8 核心 C：英文序數自動轉換（1→1st, 2→2nd, 3→3rd, 11/12/13→11th/12th/13th, 21→21st...）
+      formatOrdinal(raw) {
+        const clean = String(raw || '').trim();
+        if (!clean) return '';
+        const m = clean.match(/^(\d+)(?:st|nd|rd|th)?$/i);
+        if (!m) return clean;
+        const n = parseInt(m[1], 10);
+        if (!Number.isFinite(n) || n <= 0) return clean;
+        const mod100 = n % 100;
+        if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+        const mod10 = n % 10;
+        if (mod10 === 1) return `${n}st`;
+        if (mod10 === 2) return `${n}nd`;
+        if (mod10 === 3) return `${n}rd`;
+        return `${n}th`;
+      },
+      formatEditionByMode(raw, mode) {
+        const clean = String(raw || '').trim();
+        if (!clean) return '';
+        if (mode === 'ordinal') return this.formatOrdinal(clean);
+        if (mode === 'year' || mode === 'number') {
+          const digits = clean.replace(/(?:st|nd|rd|th)$/i, '').replace(/[^\d]/g, '');
+          return digits || clean;
+        }
+        return clean;
+      },
+      // R8 #1 每個母活動自動記憶上次使用的第二格模式（year / number / ordinal）
+      getEditionModeForSource(source, existingVal = '') {
+        const val = String(existingVal || '').trim();
+        if (val) {
+          if (/^\d+(st|nd|rd|th)$/i.test(val)) return 'ordinal';
+          if (/^(19|20)\d{2}$/.test(val)) return 'year';
+          if (/^\d+$/.test(val)) return 'number';
+        }
+        const src = String(source || '').trim();
+        const saved = (this.db.meta && this.db.meta.sourceEditionModes) || {};
+        if (src && saved[src]) return saved[src];
+        if (src && DEFAULT_SOURCE_EDITION_MODES[src]) return DEFAULT_SOURCE_EDITION_MODES[src];
+        return 'number';
+      },
+      rememberSourceEditionMode(source, mode) {
+        const src = String(source || '').trim();
+        if (!src || !['year', 'number', 'ordinal'].includes(mode)) return;
+        this.db.meta.sourceEditionModes = this.db.meta.sourceEditionModes || {};
+        this.db.meta.sourceEditionModes[src] = mode;
+      },
+      // R8 預設保存狀態（預設為「展示中」，可於設定自由調整）
+      getDefaultCondition() {
+        return (this.db.meta && this.db.meta.defaultCondition) || '展示中';
+      },
+      setDefaultCondition(cond) {
+        if (!CONDITION_LIST.includes(cond)) return;
+        this.db.meta.defaultCondition = cond;
+        this.persistDb(`設定預設保存狀態：${cond}`);
+        this.preserveModalScroll(() => {
+          if (document.getElementById('modal-root').innerHTML) this.openSettings(this._settingsTab || 'appearance');
+        });
+        this.toast(`✅ 已將新增預設保存狀態設為「${cond}」`);
+      },
+      // R8 #6 全域零跳頂捲動位置保留輔助（支援彈窗主滾動區與多個子滾動清單）
+      preserveModalScroll(renderFn) {
+        const modalRoot = document.getElementById('modal-root');
+        const mainScrollEl = modalRoot ? modalRoot.querySelector('.modal-panel .overflow-y-auto') : null;
+        const mainTop = mainScrollEl ? mainScrollEl.scrollTop : 0;
+        const subScrolls = {};
+        if (modalRoot) {
+          modalRoot.querySelectorAll('[data-scroll-key]').forEach(el => {
+            subScrolls[el.getAttribute('data-scroll-key')] = el.scrollTop;
+          });
+        }
+        const winY = window.scrollY;
+        renderFn();
+        const restore = () => {
+          const mr = document.getElementById('modal-root');
+          if (mr) {
+            const mEl = mr.querySelector('.modal-panel .overflow-y-auto');
+            if (mEl && mainTop > 0) mEl.scrollTop = mainTop;
+            Object.entries(subScrolls).forEach(([k, top]) => {
+              const el = mr.querySelector(`[data-scroll-key="${k}"]`);
+              if (el && top > 0) el.scrollTop = top;
+            });
+          }
+          if (Math.abs(window.scrollY - winY) > 4) window.scrollTo(0, winY);
+        };
+        restore();
+        requestAnimationFrame(restore);
+      },
+      // R8 #2 計算六大詞條在目前資料庫中的使用次數
+      getVocabUsageCounts(cat) {
+        const map = {};
+        const inc = (k) => { if (k) map[k] = (map[k] || 0) + 1; };
+        this.db.items.forEach(it => {
+          if (cat === 'officialSources' && it.origin === '官方') inc(it.source);
+          else if (cat === 'doujinSources' && it.origin === '同人') inc(it.source);
+          else if (cat === 'types') inc(it.type);
+          else if (cat === 'styles') this.getItemStyleTags(it).forEach(inc);
+          else if (cat === 'specials') (it.specials || []).forEach(inc);
+          else if (cat === 'storages') inc(it.storage);
+        });
+        return map;
+      },
+      // R8 核心 A 拖拉重新排序詞條（電腦滑鼠＋手機觸控通用）
+      reorderVocabTerm(cat, fromIdx, toIdx) {
+        const list = this.ensureVocabOverride(cat);
+        if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= list.length || toIdx >= list.length) return;
+        const [moved] = list.splice(fromIdx, 1);
+        list.splice(toIdx, 0, moved);
+        this.persistDb('拖拉調整詞條排序');
+        this.renderAll();
+      },
+      // R8 #8 我的推角自訂順序（拖拉排順序、加入／移除）
+      addToCustomMemberOrder(memberId) {
+        if (!memberId) return;
+        this.db.meta.customMemberOrder = this.db.meta.customMemberOrder || [];
+        if (!this.db.meta.customMemberOrder.includes(memberId)) {
+          this.db.meta.customMemberOrder.push(memberId);
+          this.persistDb('加入自訂推角順序');
+          this.renderAll();
+        }
+      },
+      removeFromCustomMemberOrder(memberId) {
+        this.db.meta.customMemberOrder = (this.db.meta.customMemberOrder || []).filter(id => id !== memberId);
+        this.persistDb('移出自訂推角順序');
+        this.renderAll();
+      },
+      reorderCustomMember(fromIdx, toIdx) {
+        const arr = this.db.meta.customMemberOrder || [];
+        if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= arr.length || toIdx >= arr.length) return;
+        const [moved] = arr.splice(fromIdx, 1);
+        arr.splice(toIdx, 0, moved);
+        this.persistDb('調整我的推角順序');
+        this.renderAll();
+      },
+      // R8 #5 表單未儲存草稿自動暫存與恢復（防手機切 App 重載資料白打）
+      saveUnsavedFormDraft() {
+        if (!this._editingForm || this.readonlyMode) return;
+        clearTimeout(this._draftSaveTimer);
+        this._draftSaveTimer = setTimeout(() => {
+          if (!this._editingForm) return;
+          try {
+            const copy = JSON.parse(JSON.stringify(this._editingForm));
+            // 避免把超大 Base64 塞爆 localStorage，只保留必要資訊與 localBlobId／Drive URL
+            if (Array.isArray(copy.images)) {
+              copy.images = copy.images.map(im => {
+                const c = { ...im };
+                if (c.dataUrl && c.dataUrl.length > 180000) delete c.dataUrl;
+                return c;
+              });
+            }
+            copy._savedAt = Date.now();
+            localStorage.setItem(UNSAVED_DRAFT_KEY, JSON.stringify(copy));
+          } catch (e) {}
+        }, 350);
+      },
+      getUnsavedFormDraft() {
+        try {
+          const raw = localStorage.getItem(UNSAVED_DRAFT_KEY);
+          if (!raw) return null;
+          const obj = JSON.parse(raw);
+          if (!obj || typeof obj !== 'object') return null;
+          // 超過 7 天自動過期
+          if (obj._savedAt && Date.now() - obj._savedAt > 7 * 86400 * 1000) {
+            localStorage.removeItem(UNSAVED_DRAFT_KEY);
+            return null;
+          }
+          return obj;
+        } catch (e) { return null; }
+      },
+      clearUnsavedFormDraft() {
+        clearTimeout(this._draftSaveTimer);
+        try { localStorage.removeItem(UNSAVED_DRAFT_KEY); } catch (e) {}
+        const b = document.getElementById('unsaved-draft-banner');
+        if (b) b.classList.add('hidden');
+      },
+      restoreUnsavedFormDraft() {
+        const draft = this.getUnsavedFormDraft();
+        if (!draft) { this.toast('沒有可恢復的暫存表單'); return; }
+        this._editingForm = draft;
+        this.renderItemFormModal();
+        this.toast('📝 已恢復上次填到一半的表單內容！');
+      },
+      renderUnsavedDraftBanner() {
+        const b = document.getElementById('unsaved-draft-banner');
+        if (!b || this.readonlyMode) return;
+        const d = this.getUnsavedFormDraft();
+        if (!d) { b.classList.add('hidden'); return; }
+        const label = d.name || (d.memberIds && d.memberIds.length ? this.formatMemberNames(d.memberIds) : '未命名表單');
+        b.classList.remove('hidden');
+        b.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span>📝 偵測到上次填到一半未儲存的表單：<strong>${U.esc(label)}</strong></span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="App.restoreUnsavedFormDraft()" class="ui-btn ui-btn-accent text-[11px] py-0.5 px-2.5">↺ 恢復編輯</button>
+              <button type="button" onclick="App.clearUnsavedFormDraft()" class="ui-btn text-[11px] py-0.5 px-2">捨棄</button>
+            </div>
+          </div>`;
+      },
       getAllMembers(includeHidden = false) {
         const overrides = (this.db.meta && this.db.meta.memberNickOverrides) || {};
         const base = DEFAULT_MEMBERS.map(m => ({
@@ -3266,10 +3498,26 @@
         });
         return { memberFreq, typeFreq, styleFreq, illuFreq, curFreq };
       },
+      getMemberOrderRankMap() {
+        const custom = Array.isArray(this.db.meta && this.db.meta.customMemberOrder) ? this.db.meta.customMemberOrder : [];
+        const allM = this.getAllMembers(true);
+        const rank = new Map();
+        custom.forEach((id, idx) => rank.set(id, idx));
+        const offset = custom.length + 10;
+        allM.forEach((m, idx) => {
+          if (!rank.has(m.id)) rank.set(m.id, offset + idx);
+        });
+        return rank;
+      },
       getSortedMembersForPicker() {
         const { memberFreq } = this.getHotnessMaps();
+        const custom = Array.isArray(this.db.meta && this.db.meta.customMemberOrder) ? this.db.meta.customMemberOrder : [];
+        const customIdx = new Map(custom.map((id, idx) => [id, idx]));
         const pinned = new Set(this.db.meta.pinnedMembers || []);
         return this.getAllMembers(false).slice().sort((a, b) => {
+          const ca = customIdx.has(a.id) ? customIdx.get(a.id) : 99999;
+          const cb = customIdx.has(b.id) ? customIdx.get(b.id) : 99999;
+          if (ca !== cb) return ca - cb;
           const pa = pinned.has(a.id) ? 1 : 0, pb = pinned.has(b.id) ? 1 : 0;
           if (pa !== pb) return pb - pa;
           const fa = memberFreq[a.id] || 0, fb = memberFreq[b.id] || 0;
@@ -3702,11 +3950,16 @@
           bgLayer.style.backgroundImage = 'none';
         }
 
-        // 同步工具列按鈕狀態
+        // 同步工具列按鈕狀態與 R8 #7 手機單手底部快捷列顯示開關
         const btnHM = document.getElementById('btn-hide-money');
         if (btnHM) btnHM.classList.toggle('ui-btn-accent', !!this.prefs.hideMoney);
         const btnNI = document.getElementById('btn-no-image');
         if (btnNI) btnNI.classList.toggle('ui-btn-accent', !!this.prefs.noImageMode);
+        const mBar = document.getElementById('mobile-bottom-bar');
+        if (mBar) {
+          const showMBar = this.prefs.mobileBottomBar !== false && !this.readonlyMode;
+          mBar.style.display = showMBar ? '' : 'none';
+        }
       },
 
       checkBackupReminder() {
@@ -3721,6 +3974,7 @@
         await this.hydrateLocalBlobs();
         this.applyAppearance();
         this.checkBackupReminder();
+        this.renderUnsavedDraftBanner();
         this.renderPreorderBanner();
         this.renderSmartTabs();
         this.renderOshiQuickBar();
@@ -4518,9 +4772,8 @@
             const ia = GEN_ORDER.indexOf(a.key), ib = GEN_ORDER.indexOf(b.key);
             return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
           });
-          // 同期生內部自動依角色順序聚在一起，陳列更整齊！
-          const allM = this.getAllMembers(true);
-          const mRank = new Map(allM.map((m, idx) => [m.id, idx]));
+          // 同期生內部自動依「自訂推角順序 → 角色順序」聚在一起，陳列更整齊！
+          const mRank = this.getMemberOrderRankMap();
           arr.forEach(g => {
             if (gBy === 'gen') {
               g.items.sort((a, b) => {
@@ -4530,6 +4783,10 @@
               });
             }
           });
+        }
+        if (gBy === 'member') {
+          const mRank = this.getMemberOrderRankMap();
+          arr.sort((a, b) => (mRank.get(a.key) ?? 9999) - (mRank.get(b.key) ?? 9999));
         }
         if (gBy === 'branch') {
           const bOrder = ['JP', 'DEV_IS', 'EN', 'ID', 'HOLOSTARS', 'holoAN', 'ALL', '未分部'];
@@ -5063,6 +5320,14 @@
 
                 <div class="p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border); background: var(--card);">
                   <div>
+                    <div class="font-bold">🧬 補算舊圖片「以圖查重」指紋（R8 #17）</div>
+                    <div class="text-[11px] text-muted">目前尚有 <strong>${this.countMissingDHashImages()}</strong> 張早期圖片尚未計算視覺指紋；一鍵補算後，老周邊也全享有重複圖片偵測防護！</div>
+                  </div>
+                  <button type="button" id="btn-backfill-dhash" onclick="App.backfillImageDHashes()" ${this.countMissingDHashImages() === 0 ? 'disabled' : ''} class="ui-btn ui-btn-accent text-xs py-1.5 px-3">🧬 補算 ${this.countMissingDHashImages()} 張指紋</button>
+                </div>
+
+                <div class="p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border); background: var(--card);">
+                  <div>
                     <div class="font-bold">🧹 清理本機冗餘圖片快取</div>
                     <div class="text-[11px] text-muted">僅清除已成功上傳至 Drive 或已刪除品項的本機暫存 Blob，絕不影響未上傳圖片與雲端檔案。</div>
                   </div>
@@ -5079,6 +5344,48 @@
               </div>
             </div>
           </div>`;
+      },
+      countMissingDHashImages() {
+        let n = 0;
+        (this.db.items || []).forEach(it => {
+          (it.images || []).forEach(im => { if (!im.dhash) n++; });
+        });
+        return n;
+      },
+      async backfillImageDHashes() {
+        const btn = document.getElementById('btn-backfill-dhash');
+        const jobs = [];
+        (this.db.items || []).forEach(it => {
+          (it.images || []).forEach(im => { if (!im.dhash) jobs.push({ item: it, img: im }); });
+        });
+        if (jobs.length === 0) { this.toast('✅ 所有圖片都已經有以圖查重指紋！'); return; }
+        if (btn) { btn.disabled = true; btn.textContent = `⏳ 補算中 (0/${jobs.length})...`; }
+        let ok = 0, skip = 0;
+        for (let i = 0; i < jobs.length; i++) {
+          const { img } = jobs[i];
+          if (btn) btn.textContent = `⏳ 補算中 (${i + 1}/${jobs.length})...`;
+          let src = '';
+          if (img.localBlobId) {
+            src = this.blobUrlCache.get(img.localBlobId) || '';
+            if (!src) {
+              try { const rec = await IDB.get('blobs', img.localBlobId); src = (rec && rec.dataUrl) || ''; } catch (e) {}
+            }
+          }
+          if (!src && img.microThumb) src = img.microThumb;
+          if (!src) src = img.thumbUrl || img.fullUrl || img.url || '';
+          if (!src) { skip++; continue; }
+          try {
+            const imEl = await CanvasTools.loadImage(src);
+            const h = CanvasTools.computeDHash(imEl);
+            if (h) { img.dhash = h; ok++; }
+            else skip++;
+          } catch (e) {
+            skip++;
+          }
+        }
+        if (ok > 0) await this.persistDb(`補算 ${ok} 張舊圖片查重指紋`);
+        this.toast(ok > 0 ? `🧬 已成功補算 ${ok} 張圖片指紋！${skip > 0 ? `（另有 ${skip} 張外部圖受跨域限制略過）` : ''}` : `無法計算指紋（${skip} 張受跨域限制）`, ok > 0 ? 'info' : 'warn');
+        this.openSyncHealthModal();
       },
       async uploadAllLocalOnlyImagesToCloud() {
         const prof = this.getActiveProfile();
@@ -5190,8 +5497,7 @@
           }
           return this.renderExcelTable(itemsArr, q);
         };
-        const allM = this.getAllMembers(true);
-        const mRank = new Map(allM.map((m, idx) => [m.id, idx]));
+        const mRank = this.getMemberOrderRankMap();
 
         root.innerHTML = groups.map((g, gIdx) => {
           const isCollapsed = this.collapsedGroups.has(g.key);
@@ -5803,7 +6109,9 @@
           form.doujinKitParts = Array.isArray(existing.doujinKitParts) ? [...existing.doujinKitParts] : [];
           form.creatorUrl = this.getCreatorSavedUrl(existing.illustrator, existing.circle);
           form.shippingFee = existing.shippingFee ?? '';
+          form.originalPrice = existing.originalPrice ?? '';
           form.eventEdition = this.getItemEdition(existing);
+          form.editionMode = this.getEditionModeForSource(existing.source, form.eventEdition);
           form.eventYear = existing.eventYear || '';
           form._origExpectedDate = existing.expectedDate || '';
           form._removedDriveFileIds = [];
@@ -5813,6 +6121,8 @@
           const initMembers = lock.enabled && lock.memberIds.length ? [...lock.memberIds] : (tabCrit.memberIds ? [...tabCrit.memberIds] : []);
           const initType = (tabCrit.types && tabCrit.types[0]) || (this.getAllTypes()[0]?.name || '立牌');
           const initStyles = tabCrit.styleTags ? [tabCrit.styleTags[0]] : (tabCrit.isPonytail ? ['馬尾'] : []);
+          const initSrc = lock.enabled ? lock.source : '';
+          const initEd = lock.enabled ? (lock.eventEdition || '') : '';
           form = {
             id: U.uid('item'),
             isNew: true,
@@ -5824,8 +6134,9 @@
             isPonytail: initStyles.includes('馬尾') || initStyles.includes('雙馬尾'),
             styleTags: initStyles,
             origin: lock.enabled ? lock.origin : ((tabCrit.origins && tabCrit.origins[0]) || '官方'),
-            source: lock.enabled ? lock.source : '',
-            eventEdition: lock.enabled ? (lock.eventEdition || '') : '',
+            source: initSrc,
+            eventEdition: initEd,
+            editionMode: this.getEditionModeForSource(initSrc, initEd),
             eventYear: '',
             type: initType,
             illustrator: '',
@@ -5836,7 +6147,7 @@
             qty: 1,
             qtySplit: { sealed: 0, display: 0, stored: 0 },
             status: lock.enabled ? lock.status : ((tabCrit.statuses && tabCrit.statuses[0]) || '已入手'),
-            condition: '全新未拆',
+            condition: this.getDefaultCondition(), // R8 預設「展示中」（可於設定自由調整）
             storage: this.db.meta.defaultStorage || '', // R7 #4 自動套用預設收納方式
             storageLocation: '',
             size: '',
@@ -5846,6 +6157,7 @@
             priceMode: 'total', // 'unit' | 'total'
             unitPrice: '',
             totalPrice: '',
+            originalPrice: '', // R8 #19 原定價與溢價對比
             shippingFee: '',
             depositPaid: '',
             balanceDue: '',
@@ -5865,6 +6177,7 @@
             _removedDriveFileIds: [],
             ...(prefillOverride || {})
           };
+          form.editionMode = this.getEditionModeForSource(form.source, form.eventEdition);
           this.syncAutoFieldsOnForm(form);
         }
 
@@ -5980,6 +6293,9 @@
         const showQtySplit = this.isFormFieldEnabled('qtySplit');
         const showLinks = this.isFormFieldEnabled('links');
         const showPrivNote = this.isFormFieldEnabled('privateNote');
+        const showOrigPrice = this.isFormFieldEnabled('originalPrice');
+        const edMode = f.editionMode || this.getEditionModeForSource(f.source, f.eventEdition);
+        f.editionMode = edMode;
 
         // #19 + R7 #18 智慧防重買提示（含以圖查重縮圖預覽）
         const dupMatches = this.findPotentialDuplicates(f);
@@ -6012,8 +6328,8 @@
                 </div>
               </div>
 
-              <!-- 電腦左右雙欄（左圖右表單），具獨立捲動位置記憶 -->
-              <div id="item-form-scroll-body" class="flex-1 overflow-y-auto p-3.5 md:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <!-- 電腦左右雙欄（左圖右表單），具獨立捲動位置記憶與未儲存草稿自動暫存 (#5) -->
+              <div id="item-form-scroll-body" oninput="App.saveUnsavedFormDraft()" onchange="App.saveUnsavedFormDraft()" class="flex-1 overflow-y-auto p-3.5 md:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
                 <!-- 左欄：多圖管理、貼圖、URL 轉存、Canvas 編輯與焦點選擇 -->
                 <div class="lg:col-span-5 space-y-3">
                   <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
@@ -6131,11 +6447,15 @@
                       </div>` : ''}
                   </div>
 
-                  <!-- #17 + R7 #15 髮型／造型標籤（釘選造型自動置頂，馬尾・雙馬尾分開獨立） -->
+                  <!-- #17 + R7 #15 + R8 #4 髮型／造型標籤（釘選造型自動置頂，原地快速新增免跳頁） -->
                   <div class="space-y-1">
                     <div class="flex items-center justify-between">
                       <label class="text-xs font-bold">🎀 髮型／服裝造型標籤（釘選置頂，可複選）</label>
-                      <button type="button" onclick="App.promptCustomStyleTag()" class="text-[11px] font-bold hover:underline" style="color: var(--accent);">＋自訂造型</button>
+                      <button type="button" onclick="App.toggleInlineVocabBox('styles')" class="text-[11px] font-bold hover:underline" style="color: var(--accent);">＋原地新增造型</button>
+                    </div>
+                    <div id="inline-add-styles" class="hidden flex gap-1.5">
+                      <input id="inline-inp-styles" type="text" placeholder="輸入新造型（例：眼鏡、兔女郎）" class="ui-input flex-1 text-xs py-1" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.commitInlineVocab('styles');}" />
+                      <button type="button" onclick="App.commitInlineVocab('styles')" class="ui-btn ui-btn-accent text-xs py-1 px-2.5">加入</button>
                     </div>
                     <div class="flex flex-wrap gap-1 p-2 rounded-xl border" style="border-color: var(--border); background: var(--card);">
                       ${allStyles.map(s => {
@@ -6146,43 +6466,96 @@
                     </div>
                   </div>
 
-                  <!-- R7 C2 核心分類列：周邊類型 + 性質（官方/同人）+ 活動主名稱 + 屆數／期數／年份（自由輸入） -->
-                  <div class="grid grid-cols-1 ${quickMode ? 'sm:grid-cols-2' : 'sm:grid-cols-4'} gap-2">
-                    <div>
-                      <label class="text-[11px] font-bold block mb-1">周邊類型</label>
-                      <select onchange="App.onFormTypeSelect(this.value)" class="ui-input w-full text-xs">
-                        ${types.map(t => `<option value="${U.esc(t.name)}" ${f.type === t.name ? 'selected' : ''}>${t.icon} ${U.esc(t.name)}</option>`).join('')}
-                        ${isCustomType ? `<option value="${U.esc(f.type)}" selected>📦 ${U.esc(f.type)}</option>` : ''}
-                        <option value="__custom__">＋ 新增其他類型...</option>
-                      </select>
-                    </div>
-                    ${quickMode ? `
+                  <!-- R7 C2 + R8 核心 C / #1 / #4：周邊類型 + 性質 + 第1格活動母名（原地+新增）+ 第2格「年份｜數字｜序數」三模式切換（序數自動補 st/nd/rd/th） -->
+                  <div class="space-y-2">
+                    <div class="grid grid-cols-1 ${quickMode ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-2">
                       <div>
-                        <label class="text-[11px] font-bold block mb-1">到貨／持有狀態</label>
-                        <select onchange="App._editingForm.status=this.value; App.renderItemFormModal();" class="ui-input w-full text-xs">
-                          ${STATUS_LIST.map(s => `<option value="${U.esc(s)}" ${f.status === s ? 'selected' : ''}>${U.esc(s)}</option>`).join('')}
+                        <div class="flex items-center justify-between mb-1">
+                          <label class="text-[11px] font-bold">周邊類型</label>
+                          <button type="button" onclick="App.toggleInlineVocabBox('types')" class="text-[10px] font-bold hover:underline" style="color:var(--accent);">＋新增</button>
+                        </div>
+                        <select onchange="App.onFormTypeSelect(this.value)" class="ui-input w-full text-xs">
+                          ${types.map(t => `<option value="${U.esc(t.name)}" ${f.type === t.name ? 'selected' : ''}>${t.icon} ${U.esc(t.name)}</option>`).join('')}
+                          ${isCustomType ? `<option value="${U.esc(f.type)}" selected>📦 ${U.esc(f.type)}</option>` : ''}
+                          <option value="__custom__">＋ 新增其他類型...</option>
                         </select>
-                      </div>` : `
-                      <div>
-                        <label class="text-[11px] font-bold block mb-1">性質（官方／同人）</label>
-                        <div class="grid grid-cols-2 gap-1">
-                          ${['官方', '同人'].map(o => `<button type="button" onclick="App._editingForm.origin='${o}'; App.renderItemFormModal();" class="ui-btn text-xs py-1.5 ${f.origin === o ? 'ui-btn-accent' : ''}">${o}</button>`).join('')}
+                        <div id="inline-add-types" class="hidden flex gap-1 mt-1">
+                          <input id="inline-inp-types" type="text" placeholder="新類型（例：壓克力磚）" class="ui-input flex-1 text-xs py-0.5" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.commitInlineVocab('types');}" />
+                          <button type="button" onclick="App.commitInlineVocab('types')" class="ui-btn ui-btn-accent text-[10px] py-0.5 px-2">加</button>
                         </div>
                       </div>
-                      <div>
-                        <label class="text-[11px] font-bold block mb-1">${f.origin === '同人' ? '🎪 場次／活動（第1格）' : '🏢 官方企劃（第1格）'}</label>
-                        <select id="fm-source-select" onchange="App.onFormSourceSelect(this.value)" class="ui-input w-full text-xs">
-                          <option value="">— 未指定 —</option>
-                          ${sources.map(s => `<option value="${U.esc(s)}" ${f.source === s ? 'selected' : ''}>${U.esc(s)}</option>`).join('')}
-                          ${isCustomSource ? `<option value="${U.esc(f.source)}" selected>${U.esc(f.source)}</option>` : ''}
-                          <option value="__custom__">＋ 新增${f.origin === '同人' ? '同人場次' : '官方來源'}...</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label class="text-[11px] font-bold block mb-1">🔢 屆數／序數／年份（第2格）</label>
-                        <input id="fm-edition-input" type="text" list="dl-editions" value="${U.esc(f.eventEdition || '')}" oninput="App._editingForm.eventEdition=this.value" placeholder="例：107 / 44 / 8th / 2026" class="ui-input w-full text-xs" />
-                        <datalist id="dl-editions">${EDITION_SUGGESTIONS.map(e => `<option value="${U.esc(e)}">`).join('')}</datalist>
-                      </div>`}
+                      ${quickMode ? `
+                        <div>
+                          <label class="text-[11px] font-bold block mb-1">到貨／持有狀態</label>
+                          <select onchange="App._editingForm.status=this.value; App.renderItemFormModal();" class="ui-input w-full text-xs">
+                            ${STATUS_LIST.map(s => `<option value="${U.esc(s)}" ${f.status === s ? 'selected' : ''}>${U.esc(s)}</option>`).join('')}
+                          </select>
+                        </div>` : `
+                        <div>
+                          <label class="text-[11px] font-bold block mb-1">性質（官方／同人）</label>
+                          <div class="grid grid-cols-2 gap-1">
+                            ${['官方', '同人'].map(o => `<button type="button" onclick="App._editingForm.origin='${o}'; App.renderItemFormModal();" class="ui-btn text-xs py-1.5 ${f.origin === o ? 'ui-btn-accent' : ''}">${o}</button>`).join('')}
+                          </div>
+                        </div>
+                        <div>
+                          <div class="flex items-center justify-between mb-1">
+                            <label class="text-[11px] font-bold">${f.origin === '同人' ? '🎪 場次／活動（第1格）' : '🏢 官方企劃（第1格）'}</label>
+                            <button type="button" onclick="App.toggleInlineVocabBox('source')" class="text-[10px] font-bold hover:underline" style="color:var(--accent);">＋新增</button>
+                          </div>
+                          <select id="fm-source-select" onchange="App.onFormSourceSelect(this.value)" class="ui-input w-full text-xs">
+                            <option value="">— 未指定 —</option>
+                            ${sources.map(s => `<option value="${U.esc(s)}" ${f.source === s ? 'selected' : ''}>${U.esc(s)}</option>`).join('')}
+                            ${isCustomSource ? `<option value="${U.esc(f.source)}" selected>${U.esc(f.source)}</option>` : ''}
+                            <option value="__custom__">＋ 新增${f.origin === '同人' ? '同人場次' : '官方來源'}...</option>
+                          </select>
+                          <div id="inline-add-source" class="hidden flex gap-1 mt-1">
+                            <input id="inline-inp-source" type="text" placeholder="新${f.origin === '同人' ? '同人場次' : '官方企劃'}名稱" class="ui-input flex-1 text-xs py-0.5" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.commitInlineVocab('source');}" />
+                            <button type="button" onclick="App.commitInlineVocab('source')" class="ui-btn ui-btn-accent text-[10px] py-0.5 px-2">加</button>
+                          </div>
+                        </div>`}
+                    </div>
+
+                    ${!quickMode ? (() => {
+                      const rawDisp = edMode === 'ordinal'
+                        ? String(f.eventEdition || '').replace(/(?:st|nd|rd|th)$/i, '')
+                        : String(f.eventEdition || '');
+                      const ordFormatted = edMode === 'ordinal' && rawDisp ? this.formatOrdinal(rawDisp) : '';
+                      const ordSuffix = ordFormatted && /^\d+(st|nd|rd|th)$/i.test(ordFormatted) ? ordFormatted.slice(-2) : '';
+                      const previewCombined = [f.source, f.eventEdition].filter(Boolean).join(' ');
+                      const curYr = new Date().getFullYear();
+                      return `
+                      <div class="p-2 rounded-xl border space-y-1.5" style="border-color: var(--border); background: var(--card);">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-[11px] font-bold">第 2 格：</span>
+                            <div class="inline-flex rounded-lg border overflow-hidden text-[11px]" style="border-color: var(--border);">
+                              <button type="button" id="fm-edmode-year" onclick="App.setFormEditionMode('year')" class="px-2 py-0.5 ${edMode === 'year' ? 'bg-[var(--accent)] text-white font-bold' : ''}">📅 年份</button>
+                              <button type="button" id="fm-edmode-number" onclick="App.setFormEditionMode('number')" class="px-2 py-0.5 ${edMode === 'number' ? 'bg-[var(--accent)] text-white font-bold' : ''}">🔢 數字</button>
+                              <button type="button" id="fm-edmode-ordinal" onclick="App.setFormEditionMode('ordinal')" class="px-2 py-0.5 ${edMode === 'ordinal' ? 'bg-[var(--accent)] text-white font-bold' : ''}">🏆 序數</button>
+                            </div>
+                          </div>
+                          <span id="fm-edition-preview" class="text-[11px] font-bold font-mono" style="color: var(--accent);">${previewCombined ? `✨ ${U.esc(previewCombined)}` : ''}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <div class="relative flex-1 min-w-[140px]">
+                            <input id="fm-edition-input" type="text" inputmode="numeric" value="${U.esc(rawDisp)}"
+                                   oninput="App.onFormEditionInput(this.value)"
+                                   placeholder="${edMode === 'year' ? '例：2026（年份）' : (edMode === 'ordinal' ? '打數字自動補 st/nd/rd/th（例：8 → 8th）' : '例：107 / 44 / 41（純數字）')}"
+                                   class="ui-input w-full text-xs font-mono ${edMode === 'ordinal' ? 'pr-12' : ''}" />
+                            ${edMode === 'ordinal' ? `<span id="fm-ordinal-suffix" class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded font-mono font-extrabold text-[11px] ${ordSuffix ? 'bg-[var(--accent)] text-white' : 'text-muted opacity-50'}">${ordSuffix || 'th'}</span>` : ''}
+                          </div>
+                          ${edMode === 'year' ? `
+                            <div class="flex gap-1">
+                              ${[curYr, curYr - 1, curYr - 2].map(y => `<button type="button" onclick="App.applyFormEditionQuick('${y}')" class="ui-chip text-[10px] cursor-pointer ${String(f.eventEdition) === String(y) ? 'ui-chip-active' : ''}">${y}</button>`).join('')}
+                            </div>` : ''}
+                          ${edMode === 'ordinal' ? `
+                            <div class="flex gap-1">
+                              ${['1st', '2nd', '3rd', '5th', '6th', '8th'].map(o => `<button type="button" onclick="App.applyFormEditionQuick('${o}')" class="ui-chip text-[10px] cursor-pointer ${String(f.eventEdition) === o ? 'ui-chip-active' : ''}">${o}</button>`).join('')}
+                            </div>` : ''}
+                          ${f.eventEdition ? `<button type="button" onclick="App.applyFormEditionQuick('')" class="ui-btn text-[10px] py-1 px-2 text-muted" title="清空第二格">✕</button>` : ''}
+                        </div>
+                      </div>`;
+                    })() : ''}
                   </div>
 
                   <!-- 🎨 繪師 ＆ 🏠 社團名稱獨立專區（R6 #1 雙向自動帶入；同人模式加開 📍 攤位號碼與 📦 套組配件） -->
@@ -6218,7 +6591,7 @@
                   </div>` : ''}
 
                   ${!quickMode ? `
-                  <!-- 核心庫存列：狀態、保存狀態、數量快捷鈕 -->
+                  <!-- 核心庫存列：狀態、保存狀態（預設「展示中」可自調）、數量快捷鈕 -->
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <div>
                       <label class="text-[11px] font-bold block mb-1">到貨／持有狀態</label>
@@ -6227,8 +6600,8 @@
                       </select>
                     </div>
                     <div>
-                      <label class="text-[11px] font-bold block mb-1">保存狀態</label>
-                      <select onchange="App._editingForm.condition=this.value" class="ui-input w-full text-xs">
+                      <label class="text-[11px] font-bold block mb-1">保存狀態（預設：${U.esc(this.getDefaultCondition())}）</label>
+                      <select id="fm-condition-select" onchange="App._editingForm.condition=this.value" class="ui-input w-full text-xs">
                         ${CONDITION_LIST.map(c => `<option value="${U.esc(c)}" ${f.condition === c ? 'selected' : ''}>${U.esc(c)}</option>`).join('')}
                       </select>
                     </div>
@@ -6244,7 +6617,7 @@
                     </div>
                   </div>` : ''}
 
-                  <!-- 多幣別記帳列 + R7 C4/#3 彈性購入日期（預設留空＋一鍵填今天，支援 YYYY / YYYY-MM / YYYY-MM-DD） -->
+                  <!-- 多幣別記帳列 + R7 C4/#3 彈性購入日期 + R8 #19 原定價與溢價對比 -->
                   <div class="p-2.5 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <span class="text-xs font-bold">💰 多幣別記帳與日期</span>
@@ -6265,15 +6638,15 @@
                       ${f.priceMode === 'unit' && !quickMode ? `
                         <div>
                           <label class="text-[10px] text-muted block mb-0.5">單價</label>
-                          <input type="number" step="any" inputmode="decimal" value="${U.esc(f.unitPrice)}" oninput="App._editingForm.unitPrice=this.value; App.recalcFormPrice();" class="ui-input w-full text-xs" />
+                          <input type="number" step="any" inputmode="decimal" value="${U.esc(f.unitPrice)}" oninput="App._editingForm.unitPrice=this.value; App.recalcFormPrice(); App.updatePriceDiffPreview();" class="ui-input w-full text-xs" />
                         </div>
                         <div>
                           <label class="text-[10px] text-muted block mb-0.5">商品總價</label>
                           <input id="fm-total-price" type="number" step="any" value="${U.esc(f.totalPrice)}" readonly class="ui-input w-full text-xs opacity-80 font-bold" />
                         </div>` : `
                         <div>
-                          <label class="text-[10px] text-muted block mb-0.5">商品總價（選填）</label>
-                          <input id="fm-total-price" type="number" step="any" inputmode="decimal" value="${U.esc(f.totalPrice)}" oninput="App._editingForm.totalPrice=this.value" class="ui-input w-full text-xs font-bold" />
+                          <label class="text-[10px] text-muted block mb-0.5">實際入手價（選填）</label>
+                          <input id="fm-total-price" type="number" step="any" inputmode="decimal" value="${U.esc(f.totalPrice)}" oninput="App._editingForm.totalPrice=this.value; App.updatePriceDiffPreview();" class="ui-input w-full text-xs font-bold" />
                         </div>
                         ${showShip ? `
                         <div>
@@ -6290,6 +6663,12 @@
                           : `<input id="fm-purchase-date" type="text" value="${U.esc(f.purchaseDate || '')}" oninput="App._editingForm.purchaseDate=this.value" placeholder="留空 或 2024 / 2024-08" class="ui-input w-full text-xs font-mono" />`}
                       </div>
                     </div>
+                    ${showOrigPrice && !quickMode ? `
+                      <div class="flex flex-wrap items-center gap-2 pt-1.5 border-t" style="border-color: var(--border);">
+                        <label class="text-[10px] font-bold text-muted shrink-0">🏷️ 原定價（選填・同幣別）：</label>
+                        <input id="fm-orig-price" type="number" step="any" inputmode="decimal" value="${U.esc(f.originalPrice || '')}" oninput="App._editingForm.originalPrice=this.value; App.updatePriceDiffPreview();" placeholder="原官價／日幣定價" class="ui-input w-32 text-xs py-0.5" />
+                        <span id="fm-price-diff-badge" class="text-[11px] font-bold">${this.renderPriceDiffBadgeHtml(f.originalPrice, f.totalPrice)}</span>
+                      </div>` : ''}
                   </div>
 
                   <!-- 收折區：▸ 更多細節（依 R7 #2 表單欄位開關動態呈現，JAN 預設隱藏！） -->
@@ -6309,9 +6688,16 @@
 
                       <div class="grid grid-cols-1 sm:grid-cols-${showSize ? 3 : 2} gap-2">
                         <div>
-                          <label class="text-[11px] font-bold block mb-1">收納方式</label>
-                          <input list="dl-storages" value="${U.esc(f.storage || '')}" oninput="App._editingForm.storage=this.value" placeholder="展示框 / 資料冊..." class="ui-input w-full text-xs" />
+                          <div class="flex items-center justify-between mb-1">
+                            <label class="text-[11px] font-bold">收納方式</label>
+                            <button type="button" onclick="App.toggleInlineVocabBox('storages')" class="text-[10px] font-bold hover:underline" style="color:var(--accent);">＋新增</button>
+                          </div>
+                          <input id="fm-storage-input" list="dl-storages" value="${U.esc(f.storage || '')}" oninput="App._editingForm.storage=this.value" placeholder="展示框 / 資料冊..." class="ui-input w-full text-xs" />
                           <datalist id="dl-storages">${storages.map(s => `<option value="${U.esc(s)}">`).join('')}</datalist>
+                          <div id="inline-add-storages" class="hidden flex gap-1 mt-1">
+                            <input id="inline-inp-storages" type="text" placeholder="新收納方式（例：防潮箱）" class="ui-input flex-1 text-xs py-0.5" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.commitInlineVocab('storages');}" />
+                            <button type="button" onclick="App.commitInlineVocab('storages')" class="ui-btn ui-btn-accent text-[10px] py-0.5 px-2">加</button>
+                          </div>
                         </div>
                         <div>
                           <label class="text-[11px] font-bold block mb-1">具體收納位置</label>
@@ -6366,11 +6752,15 @@
                         </div>` : ''}
                       </div>` : ''}
 
-                      <!-- R7 C6 特殊屬性標籤（全部由詞條管理中心驅動，可自由增刪改！） -->
-                      <div>
-                        <div class="flex items-center justify-between mb-1">
+                      <!-- R7 C6 + R8 #4 特殊屬性標籤（原地新增免跳出表單） -->
+                      <div class="space-y-1">
+                        <div class="flex items-center justify-between">
                           <label class="text-[11px] font-bold">特殊屬性標籤（可至設定自由增刪）</label>
-                          <button type="button" onclick="App.promptCustomSpecialAttr()" class="text-[10px] font-bold hover:underline" style="color:var(--accent);">＋新增標籤</button>
+                          <button type="button" onclick="App.toggleInlineVocabBox('specials')" class="text-[10px] font-bold hover:underline" style="color:var(--accent);">＋原地新增標籤</button>
+                        </div>
+                        <div id="inline-add-specials" class="hidden flex gap-1.5">
+                          <input id="inline-inp-specials" type="text" placeholder="新特殊屬性（例：🎁 會場限定）" class="ui-input flex-1 text-xs py-0.5" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.commitInlineVocab('specials');}" />
+                          <button type="button" onclick="App.commitInlineVocab('specials')" class="ui-btn ui-btn-accent text-[10px] py-0.5 px-2">加入</button>
                         </div>
                         <div class="flex flex-wrap gap-1">
                           ${allSpecials.map(sp => `
@@ -6428,7 +6818,7 @@
               <div class="px-3.5 py-2.5 border-t flex flex-wrap items-center justify-between gap-2 shrink-0" style="border-color: var(--border); background: var(--card);">
                 <button type="button" onclick="App.saveFormAsTemplate()" class="ui-btn text-xs py-1.5">💾 存範本</button>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1.5">取消</button>
+                  <button type="button" onclick="App.cancelItemForm()" class="ui-btn text-xs py-1.5">取消</button>
                   ${f.isNew ? `<button type="button" id="fm-save-next-btn" onclick="App.saveItemForm(true)" class="ui-btn text-xs font-bold py-1.5">✅ 存並新增</button>` : ''}
                   ${(!f.isNew && nextIncompleteId) ? `<button type="button" id="fm-save-patch-next-btn" onclick="App.saveItemForm('nextIncomplete')" class="ui-btn text-xs font-bold py-1.5" title="儲存這筆並立即打開下一筆待補資料的老周邊">⏭️ 存並補下一筆</button>` : ''}
                   <button type="button" id="fm-save-btn" onclick="App.saveItemForm(false)" class="ui-btn ui-btn-accent text-xs px-4 py-1.5">⚡ 儲存</button>
@@ -6555,17 +6945,119 @@
       },
       onFormSourceSelect(val) {
         if (val === '__custom__') {
-          const originLabel = this._editingForm.origin === '同人' ? '同人場次母活動（只出現在同人清單，例：COMIKET、ホロクル、FF）' : '官方來源企劃（只出現在官方清單，例：聯名咖啡、一番賞）';
-          const custom = prompt(`請輸入自訂${originLabel}：`);
-          if (custom && custom.trim()) {
-            const s = custom.trim();
-            this._editingForm.source = s;
-            this.addSourceByOrigin(s, this._editingForm.origin);
-          }
-          this.renderItemFormModal();
+          this.toggleInlineVocabBox('source');
+          const sel = document.getElementById('fm-source-select');
+          if (sel) sel.value = this._editingForm.source || '';
           return;
         }
         this._editingForm.source = val;
+        // R8 #1 選了母活動後自動切換成該活動記憶的「年份／數字／序數」模式！
+        const autoMode = this.getEditionModeForSource(val, '');
+        this._editingForm.editionMode = autoMode;
+        if (this._editingForm.eventEdition) {
+          this._editingForm.eventEdition = this.formatEditionByMode(this._editingForm.eventEdition, autoMode);
+        }
+        this.saveUnsavedFormDraft();
+        this.renderItemFormModal();
+      },
+      // R8 核心 C + #1：第 2 格「年份｜數字｜序數」模式切換與即時英文序數轉換
+      setFormEditionMode(mode) {
+        if (!this._editingForm || !['year', 'number', 'ordinal'].includes(mode)) return;
+        this._editingForm.editionMode = mode;
+        if (this._editingForm.source) this.rememberSourceEditionMode(this._editingForm.source, mode);
+        if (this._editingForm.eventEdition) {
+          this._editingForm.eventEdition = this.formatEditionByMode(this._editingForm.eventEdition, mode);
+        }
+        this.saveUnsavedFormDraft();
+        this.renderItemFormModal();
+        const inp = document.getElementById('fm-edition-input');
+        if (inp) inp.focus();
+      },
+      onFormEditionInput(val) {
+        if (!this._editingForm) return;
+        const mode = this._editingForm.editionMode || 'number';
+        const formatted = this.formatEditionByMode(val, mode);
+        this._editingForm.eventEdition = formatted;
+        this._editingForm.eventYear = /^\d{4}$/.test(formatted) ? formatted : '';
+        if (this._editingForm.source) this.rememberSourceEditionMode(this._editingForm.source, mode);
+        const sufEl = document.getElementById('fm-ordinal-suffix');
+        if (sufEl && mode === 'ordinal') {
+          const suf = /^\d+(st|nd|rd|th)$/i.test(formatted) ? formatted.slice(-2) : '';
+          sufEl.textContent = suf || 'th';
+          sufEl.className = `pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded font-mono font-extrabold text-[11px] ${suf ? 'bg-[var(--accent)] text-white' : 'text-muted opacity-50'}`;
+        }
+        const prevEl = document.getElementById('fm-edition-preview');
+        if (prevEl) {
+          const combined = [this._editingForm.source, formatted].filter(Boolean).join(' ');
+          prevEl.textContent = combined ? `✨ ${combined}` : '';
+        }
+        this.saveUnsavedFormDraft();
+      },
+      applyFormEditionQuick(val) {
+        if (!this._editingForm) return;
+        const mode = this._editingForm.editionMode || 'number';
+        this._editingForm.eventEdition = val ? this.formatEditionByMode(val, mode) : '';
+        this._editingForm.eventYear = /^\d{4}$/.test(this._editingForm.eventEdition) ? this._editingForm.eventEdition : '';
+        this.saveUnsavedFormDraft();
+        this.renderItemFormModal();
+      },
+      // R8 #4 表單內原地新增詞條（不跳出表單、不開瀏覽器 prompt，自動選中！）
+      toggleInlineVocabBox(key) {
+        const box = document.getElementById('inline-add-' + key);
+        if (!box) return;
+        const hidden = box.classList.toggle('hidden');
+        if (!hidden) {
+          const inp = document.getElementById('inline-inp-' + key);
+          if (inp) { inp.focus(); inp.select(); }
+        }
+      },
+      commitInlineVocab(key) {
+        if (!this._editingForm) return;
+        const inp = document.getElementById('inline-inp-' + key);
+        const val = inp ? inp.value.trim() : '';
+        if (!val) return;
+        if (key === 'source') {
+          const cat = this._editingForm.origin === '官方' ? 'officialSources' : 'doujinSources';
+          this.addVocabTerm(cat, val);
+          this._editingForm.source = val;
+        } else if (key === 'types') {
+          this.addVocabTerm('types', val, '📦');
+          this._editingForm.type = val;
+          this.syncAutoFieldsOnForm(this._editingForm);
+        } else if (key === 'styles') {
+          this.addVocabTerm('styles', val, '✨');
+          this._editingForm.styleTags = [...new Set([...(this._editingForm.styleTags || []), val])];
+          this.syncAutoFieldsOnForm(this._editingForm);
+        } else if (key === 'storages') {
+          this.addVocabTerm('storages', val);
+          this._editingForm.storage = val;
+        } else if (key === 'specials') {
+          this.addVocabTerm('specials', val);
+          this._editingForm.specials = [...new Set([...(this._editingForm.specials || []), val])];
+        }
+        this.saveUnsavedFormDraft();
+        this.renderItemFormModal();
+        this.toast(`✅ 已原地新增並套用「${val}」`);
+      },
+      // R8 #19 原定價 vs 入手價 溢價／省價即時對比標籤
+      renderPriceDiffBadgeHtml(origVal, paidVal) {
+        const orig = Number(origVal);
+        const paid = Number(paidVal);
+        if (!(orig > 0) || !(paid > 0)) return '<span class="text-muted font-normal">填入原定價與入手價自動算差額</span>';
+        const diff = paid - orig;
+        const pct = Math.round((diff / orig) * 100);
+        if (Math.abs(diff) < 0.01) return '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">✅ 原價入手</span>';
+        if (diff < 0) return `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">📉 省 ${U.formatNum(Math.abs(diff))} (${pct}%)</span>`;
+        return `<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300">📈 溢價 +${U.formatNum(diff)} (+${pct}%)</span>`;
+      },
+      updatePriceDiffPreview() {
+        const el = document.getElementById('fm-price-diff-badge');
+        if (!el || !this._editingForm) return;
+        el.innerHTML = this.renderPriceDiffBadgeHtml(this._editingForm.originalPrice, this._editingForm.totalPrice);
+      },
+      cancelItemForm() {
+        this.clearUnsavedFormDraft();
+        this.closeModal();
       },
       toggleUploadQuality() {
         this.prefs.uploadQuality = (this.prefs.uploadQuality || 1000) === 1000 ? 1600 : 1000;
@@ -7285,7 +7777,9 @@
         const nowIso = new Date().toISOString();
         const styleTagsClean = Array.isArray(f.styleTags) ? Array.from(new Set(f.styleTags.filter(Boolean))) : [];
         const kitPartsClean = Array.isArray(f.doujinKitParts) ? Array.from(new Set(f.doujinKitParts.filter(Boolean))) : [];
-        const edClean = String(f.eventEdition || '').trim();
+        const edMode = f.editionMode || this.getEditionModeForSource(f.source, f.eventEdition);
+        if (f.source) this.rememberSourceEditionMode(f.source, edMode);
+        const edClean = this.formatEditionByMode(f.eventEdition || '', edMode);
         const itemToSave = {
           ...f,
           styleTags: styleTagsClean,
@@ -7297,6 +7791,7 @@
           links: (f.links || []).filter(l => l && l.url && l.url.trim()),
           totalPrice: f.totalPrice === '' || f.totalPrice == null ? null : Number(f.totalPrice),
           unitPrice: f.unitPrice === '' || f.unitPrice == null ? null : Number(f.unitPrice),
+          originalPrice: f.originalPrice === '' || f.originalPrice == null ? null : Number(f.originalPrice),
           shippingFee: f.shippingFee === '' || f.shippingFee == null ? null : Number(f.shippingFee),
           depositPaid: f.depositPaid === '' || f.depositPaid == null ? null : Number(f.depositPaid),
           balanceDue: f.balanceDue === '' || f.balanceDue == null ? null : Number(f.balanceDue),
@@ -7306,8 +7801,12 @@
         };
         delete itemToSave.isNew;
         delete itemToSave.creatorUrl;
+        delete itemToSave.editionMode;
         delete itemToSave._origExpectedDate;
         delete itemToSave._removedDriveFileIds;
+        delete itemToSave._savedAt;
+
+        this.clearUnsavedFormDraft();
 
         // 記住連續輸入鎖定設定
         if (this.continuousLock.enabled) {
@@ -7465,7 +7964,7 @@
             name: `逛展草稿 #${i + 1} (${file.name.replace(/\.[^.]+$/, '').slice(0, 18)})`,
             memberIds: [], branches: [], styleTags: [], doujinKitParts: [], eventEdition: '', eventYear: '', origin: '同人', source: '', type: '立牌',
             illustrator: '', circle: '', boothNo: '', storage: this.db.meta.defaultStorage || '',
-            qty: 1, status: '已入手', condition: '全新未拆', currency: 'TWD', priceMode: 'total', shippingFee: null,
+            qty: 1, status: '已入手', condition: this.getDefaultCondition(), currency: 'TWD', priceMode: 'total', shippingFee: null, originalPrice: null,
             purchaseDate: '', images: [imgObj], links: [], specials: [], tags: ['待補齊'],
             isDraft: true, createdAt: nowIso, updatedAt: nowIso
           };
@@ -7576,7 +8075,9 @@
                     <div><span class="text-muted">屆數／年份：</span><strong class="font-mono">${U.esc(edVal || '-')}</strong></div>
                     <div><span class="text-muted">保存狀態：</span><strong>${U.esc(it.condition || '-')}</strong></div>
                     <div><span class="text-muted">數量：</span><strong class="qty-val">${Number(it.qty) || 1} 件</strong></div>
-                    <div><span class="text-muted">收納方式：</span><strong>${U.esc([it.storage, it.storageLocation].filter(Boolean).join(' · ') || '-')}</strong></div>
+                    <div><span class="text-muted">收納方式：</span>${(it.storage || it.storageLocation)
+                      ? `<button type="button" onclick="App.openStorageShowcaseModal('${U.esc(it.storage || '').replace(/'/g, "\\'")}','${U.esc(it.storageLocation || '').replace(/'/g, "\\'")}')" class="font-bold underline" style="color:var(--accent);" title="點擊開啟收納位置透視牆">🗄️ ${U.esc([it.storage, it.storageLocation].filter(Boolean).join(' · '))}</button>`
+                      : '<strong>-</strong>'}</div>
                     <div><span class="text-muted">尺寸／規格：</span><strong>${U.esc(it.size || '-')}</strong></div>
                     <div><span class="text-muted">🎨 繪師：</span>${it.illustrator
                       ? `<button type="button" onclick="App.openCreatorPortfolioModal('illustrator','${U.esc(it.illustrator)}')" class="font-bold underline" style="color:var(--accent);" title="查看此繪師所有收藏">${U.esc(it.illustrator)}</button>`
@@ -7613,20 +8114,21 @@
                       全新未拆 ${it.qtySplit.sealed || 0}、展示中 ${it.qtySplit.display || 0}、收納中 ${it.qtySplit.stored || 0}
                     </div>` : ''}
 
-                  <!-- 金額與運費／訂金尾款（受隱藏金額保護） -->
+                  <!-- 金額與運費／原定價對比／訂金尾款（受隱藏金額保護） -->
                   <div class="p-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border); background: var(--card);">
                     <div>
                       <span class="text-muted">商品金額：</span>
                       <span class="money-val font-bold text-sm" style="color: var(--accent);">${Number(it.totalPrice) > 0 ? `${U.esc(it.currency || 'TWD')} ${U.formatNum(it.totalPrice)}` : '未填寫'}</span>
                       <span class="money-mask font-bold text-muted">🙈 已隱藏金額</span>
+                      ${(this.isFormFieldEnabled('originalPrice') && Number(it.originalPrice) > 0) ? `<div class="money-val text-[11px] text-muted mt-0.5 flex flex-wrap items-center gap-1.5"><span>🏷️ 原定價：${U.esc(it.currency || 'TWD')} ${U.formatNum(it.originalPrice)}</span>${this.renderPriceDiffBadgeHtml(it.originalPrice, it.totalPrice)}</div>` : ''}
                       ${Number(it.shippingFee) > 0 ? `<div class="money-val text-[11px] text-muted mt-0.5">📦 運費／手續費：${U.esc(it.currency || 'TWD')} ${U.formatNum(it.shippingFee)} · <strong style="color:var(--ink);">含運總計 ${U.esc(it.currency || 'TWD')} ${U.formatNum((Number(it.totalPrice) || 0) + Number(it.shippingFee))}</strong></div>` : ''}
                       ${(Number(it.depositPaid) > 0 || Number(it.balanceDue) > 0) ? `<div class="money-val text-[11px] text-muted mt-0.5">（已付訂金 ${U.formatNum(it.depositPaid || 0)}／待補尾款 ${U.formatNum(it.balanceDue || 0)}）</div>` : ''}
                     </div>
                     ${!this.readonlyMode ? `
                       <div class="flex items-center gap-1">
-                        <button type="button" onclick="App.quickAdjustQty('${U.esc(it.id)}',-1); App.openDetailModal('${U.esc(it.id)}');" class="ui-btn text-xs py-1 px-2">數量 -1</button>
-                        <button type="button" onclick="App.quickAdjustQty('${U.esc(it.id)}',1); App.openDetailModal('${U.esc(it.id)}');" class="ui-btn text-xs py-1 px-2">數量 +1</button>
-                        ${it.status !== '已入手' ? `<button type="button" onclick="App.quickMarkOwned('${U.esc(it.id)}'); App.openDetailModal('${U.esc(it.id)}');" class="ui-btn ui-btn-accent text-xs py-1 px-2">✓ 一鍵轉已入手</button>` : ''}
+                        <button type="button" onclick="App.preserveModalScroll(()=>{App.quickAdjustQty('${U.esc(it.id)}',-1); App.openDetailModal('${U.esc(it.id)}');})" class="ui-btn text-xs py-1 px-2">數量 -1</button>
+                        <button type="button" onclick="App.preserveModalScroll(()=>{App.quickAdjustQty('${U.esc(it.id)}',1); App.openDetailModal('${U.esc(it.id)}');})" class="ui-btn text-xs py-1 px-2">數量 +1</button>
+                        ${it.status !== '已入手' ? `<button type="button" onclick="App.preserveModalScroll(()=>{App.quickMarkOwned('${U.esc(it.id)}'); App.openDetailModal('${U.esc(it.id)}');})" class="ui-btn ui-btn-accent text-xs py-1 px-2">✓ 一鍵轉已入手</button>` : ''}
                       </div>` : ''}
                   </div>
 
@@ -7815,6 +8317,682 @@
               </div>
             </div>
           </div>`;
+      },
+
+      // =====================================================================
+      // R8 #11 集郵缺誰雷達（一鍵查看「缺誰的馬尾／雙馬尾立牌」＋匯出進度卡 PNG）
+      // =====================================================================
+      openChecklistModal(opts = null) {
+        this._checklistState = {
+          styleMode: 'ponytail_both', // ponytail_both | 雙馬尾 | 馬尾 | any
+          typeFilter: '立牌', // 立牌 | 娃娃 | 掛軸 | any | custom
+          scope: 'all', // all | JP | DEV_IS | EN | ID | pinned
+          viewFilter: 'all', // all | missing | owned
+          includePreorder: true,
+          ...(this._checklistState || {}),
+          ...(opts || {})
+        };
+        const st = this._checklistState;
+        const pinned = new Set(this.db.meta.pinnedMembers || []);
+        const validStatuses = st.includePreorder ? ['已入手', '預購中'] : ['已入手'];
+
+        // 1. 取得目標成員清單（自動排除已隱藏的 HOLOSTARS / holoAN，且排除「箱推／全員」）
+        let members = this.getAllMembers(false).filter(m => m.branch !== 'ALL');
+        if (st.scope === 'pinned') members = members.filter(m => pinned.has(m.id));
+        else if (['JP', 'DEV_IS', 'EN', 'ID'].includes(st.scope)) members = members.filter(m => m.branch === st.scope);
+
+        // 2. 檢查每位成員是否已有符合條件的周邊
+        const matchItem = (it) => {
+          if (!validStatuses.includes(it.status)) return false;
+          if (st.typeFilter !== 'any' && it.type !== st.typeFilter) return false;
+          if (st.styleMode !== 'any') {
+            const tags = this.getItemStyleTags(it);
+            if (st.styleMode === 'ponytail_both') {
+              if (!tags.includes('馬尾') && !tags.includes('雙馬尾')) return false;
+            } else {
+              if (!tags.includes(st.styleMode)) return false;
+            }
+          }
+          return true;
+        };
+        const matchedItems = this.db.items.filter(matchItem);
+        const byMember = new Map();
+        matchedItems.forEach(it => {
+          (it.memberIds || []).forEach(mid => {
+            if (!byMember.has(mid)) byMember.set(mid, []);
+            byMember.get(mid).push(it);
+          });
+        });
+
+        const rows = members.map(m => {
+          const hits = byMember.get(m.id) || [];
+          return { member: m, owned: hits.length > 0, count: hits.length, cover: hits[0] ? this.getItemCoverSrc(hits[0], true) : '' };
+        });
+        const ownedCount = rows.filter(r => r.owned).length;
+        const missingCount = rows.length - ownedCount;
+        const pct = rows.length ? Math.round((ownedCount / rows.length) * 100) : 0;
+
+        // 依期生分組顯示
+        const filteredRows = rows.filter(r => st.viewFilter === 'all' ? true : (st.viewFilter === 'missing' ? !r.owned : r.owned));
+        const genMap = new Map();
+        filteredRows.forEach(r => {
+          const g = r.member.gen || '其他';
+          if (!genMap.has(g)) genMap.set(g, []);
+          genMap.get(g).push(r);
+        });
+        const genGroups = Array.from(genMap.entries()).sort((a, b) => {
+          const ia = GEN_ORDER.indexOf(a[0]), ib = GEN_ORDER.indexOf(b[0]);
+          return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+        });
+
+        const styleLabel = { ponytail_both: '馬尾／雙馬尾', '雙馬尾': '雙馬尾', '馬尾': '馬尾', any: '不限造型' }[st.styleMode] || st.styleMode;
+        const typeLabel = st.typeFilter === 'any' ? '任一周邊' : st.typeFilter;
+        const titleText = `${styleLabel === '不限造型' ? '' : styleLabel}${typeLabel}`;
+        const quickAddStyle = st.styleMode === '馬尾' ? '馬尾' : (st.styleMode === 'any' ? '' : '雙馬尾');
+        const quickAddType = st.typeFilter === 'any' ? '立牌' : st.typeFilter;
+
+        this.preserveModalScroll(() => {
+          document.getElementById('modal-root').innerHTML = `
+            <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
+              <div class="modal-panel w-full max-w-4xl">
+                <div class="px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2 shrink-0" style="border-color: var(--border);">
+                  <div>
+                    <div class="text-[11px] text-muted">🎯 集郵缺誰雷達（自動排除已隱藏分部）</div>
+                    <h2 class="font-extrabold text-base">🎀 ${U.esc(titleText)} 收集進度：${ownedCount} / ${rows.length} 位（${pct}%）</h2>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" id="btn-export-checklist-png" onclick="App.exportChecklistPng()" class="ui-btn ui-btn-accent text-xs py-1 px-2.5">🖼️ 匯出進度卡 PNG</button>
+                    <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
+                  </div>
+                </div>
+                <div class="p-4 flex-1 overflow-y-auto space-y-3 text-xs">
+                  <!-- 進度條與總覽 -->
+                  <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">✅ 已收 ${ownedCount} 位</span>
+                        <span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold">❌ 還缺 ${missingCount} 位</span>
+                      </div>
+                      <label class="inline-flex items-center gap-1 text-[11px] cursor-pointer">
+                        <input type="checkbox" ${st.includePreorder ? 'checked' : ''} onchange="App.openChecklistModal({includePreorder:this.checked})" class="accent-[var(--accent)]" />
+                        <span>含「預購中」算已收</span>
+                      </label>
+                    </div>
+                    <div class="h-2.5 rounded-full bg-black/10 overflow-hidden">
+                      <div class="h-full rounded-full transition-all" style="width:${pct}%; background: var(--accent);"></div>
+                    </div>
+                  </div>
+
+                  <!-- 條件快速切換列 -->
+                  <div class="p-2.5 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-[11px] font-bold text-muted">造型：</span>
+                      ${[{ k: 'ponytail_both', l: '🎀 馬尾＋雙馬尾' }, { k: '雙馬尾', l: '🎀 僅雙馬尾' }, { k: '馬尾', l: '🎀 僅馬尾' }, { k: 'any', l: '✨ 不限造型' }].map(x =>
+                        `<button type="button" onclick="App.openChecklistModal({styleMode:'${x.k}'})" class="ui-chip text-[11px] cursor-pointer ${st.styleMode === x.k ? 'ui-chip-active font-bold' : ''}">${x.l}</button>`
+                      ).join('')}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-[11px] font-bold text-muted">種類：</span>
+                      ${['立牌', '娃娃', '掛軸', '徽章', 'any'].map(t =>
+                        `<button type="button" onclick="App.openChecklistModal({typeFilter:'${t}'})" class="ui-chip text-[11px] cursor-pointer ${st.typeFilter === t ? 'ui-chip-active font-bold' : ''}">${t === 'any' ? '📦 任一種' : this.getTypeIcon(t) + ' ' + t}</button>`
+                      ).join('')}
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex flex-wrap items-center gap-1">
+                        <span class="text-[11px] font-bold text-muted">範圍：</span>
+                        ${[{ k: 'all', l: '全部顯示成員' }, { k: 'JP', l: 'JP' }, { k: 'DEV_IS', l: 'DEV_IS' }, { k: 'EN', l: 'EN' }, { k: 'ID', l: 'ID' }, { k: 'pinned', l: '📌僅釘選' }].map(x =>
+                          `<button type="button" onclick="App.openChecklistModal({scope:'${x.k}'})" class="ui-chip text-[10px] cursor-pointer ${st.scope === x.k ? 'ui-chip-active font-bold' : ''}">${x.l}</button>`
+                        ).join('')}
+                      </div>
+                      <div class="inline-flex rounded-lg border overflow-hidden text-[11px]" style="border-color: var(--border);">
+                        ${[{ k: 'all', l: `全部(${rows.length})` }, { k: 'missing', l: `❌只看缺誰(${missingCount})` }, { k: 'owned', l: `✅已收(${ownedCount})` }].map(x =>
+                          `<button type="button" onclick="App.openChecklistModal({viewFilter:'${x.k}'})" class="px-2 py-0.5 ${st.viewFilter === x.k ? 'bg-[var(--accent)] text-white font-bold' : ''}">${x.l}</button>`
+                        ).join('')}
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 依期生列出收集狀態 -->
+                  ${genGroups.length === 0 ? '<div class="text-center text-muted py-8 font-bold">🎉 這個分類已經全部收齊，沒有缺任何人！</div>' : genGroups.map(([gen, list]) => {
+                    const gOwned = list.filter(x => x.owned).length;
+                    return `
+                      <div class="space-y-1.5">
+                        <div class="flex items-center justify-between px-2 py-1 rounded-lg font-bold text-[11px]" style="background: var(--chip-bg);">
+                          <span>🏷️ ${U.esc(gen)}</span>
+                          <span class="text-muted">${gOwned}/${list.length}</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                          ${list.map(r => {
+                            const m = r.member;
+                            const col = m.color || 'var(--accent)';
+                            if (r.owned) {
+                              return `
+                                <div onclick="App.openMemberShowcaseModal('${U.esc(m.id)}')" class="p-2 rounded-xl border flex items-center gap-2 cursor-pointer hover:opacity-90" style="border-color: ${col}; background: var(--card); border-left-width: 4px;">
+                                  <div class="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-black/5 flex items-center justify-center">
+                                    ${r.cover ? `<img src="${U.esc(r.cover)}" class="w-full h-full object-cover" />` : `<span class="text-base">✅</span>`}
+                                  </div>
+                                  <div class="min-w-0 flex-1">
+                                    <div class="font-bold truncate flex items-center gap-1"><span class="text-emerald-600">✅</span>${U.esc(m.nick)}</div>
+                                    <div class="text-[10px] text-muted">已收 ${r.count} 筆</div>
+                                  </div>
+                                </div>`;
+                            }
+                            return `
+                              <div class="p-2 rounded-xl border flex items-center justify-between gap-1.5 opacity-85" style="border-color: var(--border); background: var(--surface); border-left: 4px solid ${col};">
+                                <div class="min-w-0">
+                                  <div class="font-bold truncate flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:${col};"></span>${U.esc(m.nick)}</div>
+                                  <div class="text-[10px] text-rose-600 font-semibold">❌ 尚未收集</div>
+                                </div>
+                                ${!this.readonlyMode ? `
+                                  <button type="button" onclick="App.openItemModal(null, { memberIds:['${U.esc(m.id)}'], styleTags:${quickAddStyle ? `['${quickAddStyle}']` : '[]'}, type:'${U.esc(quickAddType)}', status:'還沒買' })" class="ui-btn text-[10px] py-0.5 px-1.5 shrink-0" title="一鍵加入願望清單">＋願望</button>` : ''}
+                              </div>`;
+                          }).join('')}
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>
+            </div>`;
+        });
+      },
+      async exportChecklistPng() {
+        const st = this._checklistState || { styleMode: 'ponytail_both', typeFilter: '立牌', scope: 'all', includePreorder: true };
+        const pinned = new Set(this.db.meta.pinnedMembers || []);
+        const validStatuses = st.includePreorder ? ['已入手', '預購中'] : ['已入手'];
+        let members = this.getAllMembers(false).filter(m => m.branch !== 'ALL');
+        if (st.scope === 'pinned') members = members.filter(m => pinned.has(m.id));
+        else if (['JP', 'DEV_IS', 'EN', 'ID'].includes(st.scope)) members = members.filter(m => m.branch === st.scope);
+
+        const ownedIds = new Set();
+        this.db.items.forEach(it => {
+          if (!validStatuses.includes(it.status)) return;
+          if (st.typeFilter !== 'any' && it.type !== st.typeFilter) return;
+          if (st.styleMode !== 'any') {
+            const tags = this.getItemStyleTags(it);
+            if (st.styleMode === 'ponytail_both') { if (!tags.includes('馬尾') && !tags.includes('雙馬尾')) return; }
+            else if (!tags.includes(st.styleMode)) return;
+          }
+          (it.memberIds || []).forEach(id => ownedIds.add(id));
+        });
+
+        const styleLabel = { ponytail_both: '馬尾／雙馬尾', '雙馬尾': '雙馬尾', '馬尾': '馬尾', any: '' }[st.styleMode] || '';
+        const typeLabel = st.typeFilter === 'any' ? '周邊' : st.typeFilter;
+        const ownedCnt = members.filter(m => ownedIds.has(m.id)).length;
+        const cols = 4;
+        const cellW = 240, cellH = 54, pad = 36, gap = 12, headerH = 130;
+        const rowsN = Math.max(1, Math.ceil(members.length / cols));
+        const W = pad * 2 + cols * cellW + (cols - 1) * gap;
+        const H = headerH + rowsN * cellH + (rowsN - 1) * gap + 64;
+
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#faf8f2'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = this.prefs.accent || '#0f766e'; ctx.fillRect(0, 0, W, 12);
+        ctx.fillStyle = '#1f2937'; ctx.font = 'bold 30px sans-serif';
+        ctx.fillText(`🎯 ${styleLabel}${typeLabel} 集郵進度卡`, pad, 62);
+        ctx.fillStyle = '#475569'; ctx.font = '18px sans-serif';
+        const pct = members.length ? Math.round((ownedCnt / members.length) * 100) : 0;
+        ctx.fillText(`已收 ${ownedCnt} / ${members.length} 位（${pct}%） · 還缺 ${members.length - ownedCnt} 位 · ${U.todayYmd()}`, pad, 96);
+
+        members.forEach((m, i) => {
+          const r = Math.floor(i / cols), col = i % cols;
+          const x = pad + col * (cellW + gap), y = headerH + r * (cellH + gap);
+          const has = ownedIds.has(m.id);
+          ctx.fillStyle = has ? '#ecfdf5' : '#ffffff';
+          ctx.strokeStyle = has ? (m.color || '#10b981') : '#e2e8f0';
+          ctx.lineWidth = has ? 2.5 : 1.5;
+          ctx.beginPath(); ctx.roundRect(x, y, cellW, cellH, 12); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = m.color || '#0f766e';
+          ctx.beginPath(); ctx.arc(x + 20, y + cellH / 2, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = has ? '#065f46' : '#64748b';
+          ctx.font = has ? 'bold 17px sans-serif' : '16px sans-serif';
+          ctx.fillText(`${has ? '✓ ' : '□ '}${m.nick}`, x + 36, y + cellH / 2 + 6);
+        });
+
+        if (this.prefs.watermarkEnabled && (this.prefs.watermarkText || this.db.meta.ownerNickname)) {
+          CanvasTools.drawWatermark(ctx, W, H, this.prefs.watermarkText || this.db.meta.ownerNickname);
+        }
+        const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+        U.downloadBlob(blob, `hololive_checklist_${U.todayCompact()}.png`);
+        this.toast('🖼️ 已下載集郵進度卡 PNG！');
+      },
+
+      // =====================================================================
+      // R8 #9 收納位置透視牆（查看每個展示框／資料冊／櫃層裡面裝了什麼）
+      // =====================================================================
+      openStorageShowcaseModal(storageFilter = '', locFilter = '') {
+        const bucketMap = new Map();
+        this.db.items.forEach(it => {
+          const st = (it.storage || '').trim() || '未填收納方式';
+          const loc = (it.storageLocation || '').trim();
+          const key = `${st}|||${loc}`;
+          if (!bucketMap.has(key)) bucketMap.set(key, { storage: st, location: loc, label: loc ? `${st} · ${loc}` : st, items: [], qty: 0 });
+          const b = bucketMap.get(key);
+          b.items.push(it);
+          b.qty += (Number(it.qty) || 1);
+        });
+        const buckets = Array.from(bucketMap.values()).sort((a, b) => b.qty - a.qty);
+        const selKey = storageFilter || locFilter ? `${(storageFilter || '未填收納方式').trim()}|||${(locFilter || '').trim()}` : '';
+        const activeBucket = selKey ? bucketMap.get(selKey) : null;
+        const shownItems = activeBucket ? activeBucket.items : this.db.items;
+
+        document.getElementById('modal-root').innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
+            <div class="modal-panel w-full max-w-4xl">
+              <div class="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border);">
+                <div>
+                  <div class="text-[11px] text-muted">🗄️ 收納位置透視牆（R8 #9）</div>
+                  <h2 class="font-bold text-base">${activeBucket ? `📦 ${U.esc(activeBucket.label)}（${activeBucket.items.length} 筆／${activeBucket.qty} 件）` : `🗄️ 全部收納位置總覽（共 ${buckets.length} 個位置）`}</h2>
+                </div>
+                <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
+              </div>
+              <div class="p-4 flex-1 overflow-y-auto space-y-3 text-xs">
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="App.openStorageShowcaseModal('','')" class="ui-chip text-[11px] cursor-pointer ${!activeBucket ? 'ui-chip-active font-bold' : ''}">全部位置 (${this.db.items.length})</button>
+                  ${buckets.map(b => {
+                    const isAct = activeBucket && activeBucket.storage === b.storage && activeBucket.location === b.location;
+                    const s1 = U.esc(b.storage).replace(/'/g, "\\'");
+                    const s2 = U.esc(b.location).replace(/'/g, "\\'");
+                    return `<button type="button" onclick="App.openStorageShowcaseModal('${s1}','${s2}')" class="ui-chip text-[11px] cursor-pointer ${isAct ? 'ui-chip-active font-bold' : ''}">🗄️ ${U.esc(b.label)} <strong>(${b.qty})</strong></button>`;
+                  }).join('')}
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+                  ${shownItems.length === 0 ? '<div class="col-span-full text-center text-muted py-8">此收納位置目前沒有周邊</div>' : shownItems.map(it => {
+                    const src = this.getItemCoverSrc(it, true);
+                    return `
+                      <div onclick="App.openDetailModal('${U.esc(it.id)}')" class="ui-card rounded-xl p-1.5 cursor-pointer hover:-translate-y-0.5 transition">
+                        <div class="aspect-square rounded-lg overflow-hidden bg-black/5 flex items-center justify-center relative">
+                          ${src ? `<img src="${U.esc(src)}" loading="lazy" class="w-full h-full object-cover" />` : `<span class="text-3xl">${this.getTypeIcon(it.type)}</span>`}
+                          ${(Number(it.qty) || 1) > 1 ? `<span class="qty-val absolute top-1 right-1 px-1.5 py-0.5 rounded-full bg-black/70 text-white text-[9px] font-bold">×${Number(it.qty)}</span>` : ''}
+                        </div>
+                        <div class="p-1">
+                          <div class="font-bold truncate text-[11px]">${U.esc(it.name || '(未命名)')}</div>
+                          <div class="text-[10px] text-muted truncate">${U.esc([it.storage, it.storageLocation].filter(Boolean).join(' · ') || '未填位置')}</div>
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      },
+
+      // =====================================================================
+      // R8 #12 批次多選 → 合成自選推活展示牆／九宮格海報 PNG
+      // =====================================================================
+      openSelectedWallModal() {
+        const items = this.db.items.filter(it => this.selectedIds.has(it.id));
+        if (items.length === 0) { this.toast('請先勾選至少 1 件周邊！', 'warn'); return; }
+        const defTitle = this.db.meta.ownerNickname ? `✨ ${this.db.meta.ownerNickname} 的 Hololive 收藏牆` : '✨ 我的 Hololive 推活展示牆';
+        document.getElementById('modal-root').innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
+            <div class="modal-panel w-full max-w-md p-4 space-y-3 text-xs">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-sm">🖼️ 合成自選展示牆／九宮格海報 PNG（已選 ${items.length} 件）</h3>
+                <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2">✕</button>
+              </div>
+              <div class="space-y-2">
+                <label class="block font-semibold">海報標題
+                  <input id="sw-title" type="text" value="${U.esc(defTitle)}" class="ui-input w-full text-xs mt-1" />
+                </label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="block font-semibold">風格配色
+                    <select id="sw-theme" class="ui-input w-full text-xs mt-1">
+                      <option value="dark">🌌 暗夜質感黑</option>
+                      <option value="warm" selected>🌿 護眼米白</option>
+                      <option value="accent">✨ 推角漸層</option>
+                    </select>
+                  </label>
+                  <label class="block font-semibold">每列欄數
+                    <select id="sw-cols" class="ui-input w-full text-xs mt-1">
+                      <option value="0" selected>自動（最多 16 張）</option>
+                      <option value="2">2 欄（大圖四宮格）</option>
+                      <option value="3">3 欄（經典九宮格）</option>
+                      <option value="4">4 欄（高密度展示牆）</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="flex flex-wrap gap-3 pt-1">
+                  <label class="inline-flex items-center gap-1 cursor-pointer"><input id="sw-names" type="checkbox" checked class="accent-[var(--accent)]" /> 顯示品名標籤</label>
+                  <label class="inline-flex items-center gap-1 cursor-pointer"><input id="sw-wm" type="checkbox" ${this.prefs.watermarkEnabled ? 'checked' : ''} class="accent-[var(--accent)]" /> 加上浮水印</label>
+                </div>
+              </div>
+              <div class="flex justify-end gap-2 pt-2 border-t" style="border-color: var(--border);">
+                <button type="button" onclick="App.closeModal()" class="ui-btn text-xs">取消</button>
+                <button type="button" id="btn-gen-selected-wall" onclick="App.generateSelectedWallPng()" class="ui-btn ui-btn-accent text-xs px-4">🖼️ 立即合成下載 PNG</button>
+              </div>
+            </div>
+          </div>`;
+      },
+      async generateSelectedWallPng() {
+        const items = this.db.items.filter(it => this.selectedIds.has(it.id)).slice(0, 16);
+        const title = document.getElementById('sw-title')?.value.trim() || '我的 Hololive 收藏牆';
+        const theme = document.getElementById('sw-theme')?.value || 'warm';
+        const colsSel = Number(document.getElementById('sw-cols')?.value || 0);
+        const showNames = !!document.getElementById('sw-names')?.checked;
+        const useWm = !!document.getElementById('sw-wm')?.checked;
+        const btn = document.getElementById('btn-gen-selected-wall');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ 合成海報中...'; }
+        try {
+          const loaded = [];
+          for (const it of items) {
+            const src = this.getItemCoverSrc(it, false);
+            let imEl = null;
+            if (src) { try { imEl = await CanvasTools.loadImage(src); } catch (e) {} }
+            loaded.push({ item: it, imEl });
+          }
+          const cols = colsSel > 0 ? colsSel : (loaded.length <= 4 ? 2 : (loaded.length <= 9 ? 3 : 4));
+          const rows = Math.ceil(loaded.length / cols);
+          const cell = 340, capH = showNames ? 42 : 0, gap = 18, pad = 42, headerH = 112;
+          const W = pad * 2 + cols * cell + (cols - 1) * gap;
+          const H = headerH + rows * (cell + capH) + (rows - 1) * gap + 56;
+          const c = document.createElement('canvas'); c.width = W; c.height = H;
+          const ctx = c.getContext('2d');
+          if (theme === 'dark') {
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
+          } else if (theme === 'accent') {
+            const g = ctx.createLinearGradient(0, 0, W, H);
+            g.addColorStop(0, this.prefs.accent || '#0f766e');
+            g.addColorStop(1, '#1e1b4b');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+          } else {
+            ctx.fillStyle = '#faf8f2'; ctx.fillRect(0, 0, W, H);
+          }
+          const isDarkBg = theme !== 'warm';
+          ctx.fillStyle = isDarkBg ? '#f8fafc' : '#1f2937';
+          ctx.font = 'bold 34px sans-serif';
+          ctx.fillText(title, pad, 60);
+          ctx.fillStyle = isDarkBg ? '#cbd5e1' : '#64748b';
+          ctx.font = '18px sans-serif';
+          ctx.fillText(`精選 ${loaded.length} 件收藏 · ${U.todayYmd()}`, pad, 92);
+
+          loaded.forEach((entry, idx) => {
+            const r = Math.floor(idx / cols), col = idx % cols;
+            const x = pad + col * (cell + gap), y = headerH + r * (cell + capH + gap);
+            ctx.fillStyle = isDarkBg ? 'rgba(255,255,255,0.08)' : '#ffffff';
+            ctx.beginPath(); ctx.roundRect(x, y, cell, cell + capH, 16); ctx.fill();
+            if (entry.imEl) {
+              ctx.save();
+              ctx.beginPath(); ctx.roundRect(x + 6, y + 6, cell - 12, cell - 12, 12); ctx.clip();
+              const iw = entry.imEl.naturalWidth || entry.imEl.width, ih = entry.imEl.naturalHeight || entry.imEl.height;
+              const sc = Math.max((cell - 12) / iw, (cell - 12) / ih);
+              ctx.drawImage(entry.imEl, x + 6 + ((cell - 12) - iw * sc) / 2, y + 6 + ((cell - 12) - ih * sc) / 2, iw * sc, ih * sc);
+              ctx.restore();
+            } else {
+              ctx.fillStyle = '#94a3b8'; ctx.font = '48px sans-serif'; ctx.textAlign = 'center';
+              ctx.fillText(this.getTypeIcon(entry.item.type), x + cell / 2, y + cell / 2 + 16);
+              ctx.textAlign = 'left';
+            }
+            if (showNames) {
+              ctx.fillStyle = isDarkBg ? '#f1f5f9' : '#1e293b';
+              ctx.font = 'bold 16px sans-serif';
+              const nm = String(entry.item.name || '(未命名)').slice(0, 18);
+              ctx.fillText(nm, x + 12, y + cell + 26);
+            }
+          });
+          if (useWm) CanvasTools.drawWatermark(ctx, W, H, this.prefs.watermarkText || this.db.meta.ownerNickname || 'Hololive Merch');
+          const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+          U.downloadBlob(blob, `hololive_wall_${U.todayCompact()}.png`);
+          this.closeModal();
+          this.toast(`🖼️ 已匯出 ${loaded.length} 件精選展示牆海報 PNG！`);
+        } catch (err) {
+          this.toast('海報合成失敗：' + err.message, 'error');
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '🖼️ 立即合成下載 PNG'; }
+        }
+      },
+
+      // =====================================================================
+      // R8 #15 逛展現場極速記帳模式（鎖定場次＋屆數＋幣別，4 秒記一攤！）
+      // =====================================================================
+      openEventFastModeModal() {
+        if (this.readonlyMode) return;
+        const djSources = this.getAllSources('同人');
+        if (!this._fastEvent) {
+          const defSrc = djSources.includes('ホロクル') ? 'ホロクル' : (djSources[0] || 'COMIKET');
+          this._fastEvent = {
+            source: defSrc,
+            editionMode: this.getEditionModeForSource(defSrc, ''),
+            eventEdition: '',
+            currency: 'JPY',
+            count: 0,
+            totalSpend: 0,
+            imgDataUrl: '',
+            imgObj: null
+          };
+        }
+        const fe = this._fastEvent;
+        const rawEd = fe.editionMode === 'ordinal' ? String(fe.eventEdition || '').replace(/(?:st|nd|rd|th)$/i, '') : String(fe.eventEdition || '');
+        const ordSuf = fe.editionMode === 'ordinal' && rawEd ? this.formatOrdinal(rawEd).slice(-2) : '';
+        document.getElementById('modal-root').innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
+            <div class="modal-panel w-full max-w-md">
+              <div class="px-4 py-3 border-b flex items-center justify-between gap-2" style="border-color: var(--border); background: var(--card);">
+                <div>
+                  <h2 class="font-extrabold text-sm">🎪 逛展現場極速記帳（R8 #15）</h2>
+                  <div class="text-[11px] text-muted">本次已秒記 <strong style="color:var(--accent);">${fe.count}</strong> 攤 · 合計 <strong>${U.esc(fe.currency)} ${U.formatNum(fe.totalSpend)}</strong>（自動存草稿箱，回家用連續補檔補角色）</div>
+                </div>
+                <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2">✕</button>
+              </div>
+              <div class="p-4 flex-1 overflow-y-auto space-y-3 text-xs">
+                <!-- 鎖定本場次設定 -->
+                <div class="p-2.5 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
+                  <div class="font-bold text-[11px] text-muted">🔒 本場鎖定設定</div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <select id="fe-source" onchange="App.onFastEventSourceChange(this.value)" class="ui-input text-xs">
+                      ${djSources.map(s => `<option value="${U.esc(s)}" ${fe.source === s ? 'selected' : ''}>🎪 ${U.esc(s)}</option>`).join('')}
+                    </select>
+                    <select id="fe-currency" onchange="App._fastEvent.currency=this.value" class="ui-input text-xs font-bold">
+                      ${this.getAllCurrencies().map(c => `<option value="${U.esc(c)}" ${fe.currency === c ? 'selected' : ''}>${U.esc(CURRENCY_LABELS[c] || c)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <div class="inline-flex rounded-lg border overflow-hidden text-[10px] shrink-0" style="border-color: var(--border);">
+                      ${[{ k: 'year', l: '年' }, { k: 'number', l: '數' }, { k: 'ordinal', l: '序' }].map(m =>
+                        `<button type="button" onclick="App._fastEvent.editionMode='${m.k}'; App._fastEvent.eventEdition=App.formatEditionByMode(App._fastEvent.eventEdition,'${m.k}'); App.openEventFastModeModal();" class="px-2 py-1 ${fe.editionMode === m.k ? 'bg-[var(--accent)] text-white font-bold' : ''}">${m.l}</button>`
+                      ).join('')}
+                    </div>
+                    <div class="relative flex-1">
+                      <input id="fe-edition" type="text" inputmode="numeric" value="${U.esc(rawEd)}" oninput="App._fastEvent.eventEdition=App.formatEditionByMode(this.value, App._fastEvent.editionMode); const s=document.getElementById('fe-ord-suf'); if(s) s.textContent=(/^\\d+(st|nd|rd|th)$/i.test(App._fastEvent.eventEdition)?App._fastEvent.eventEdition.slice(-2):'th');" placeholder="${fe.editionMode === 'ordinal' ? '打數字自動補 st/nd/rd/th' : '屆數／年份'}" class="ui-input w-full text-xs font-mono ${fe.editionMode === 'ordinal' ? 'pr-10' : ''}" />
+                      ${fe.editionMode === 'ordinal' ? `<span id="fe-ord-suf" class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold text-muted">${ordSuf || 'th'}</span>` : ''}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 單攤 4 秒快記區 -->
+                <div class="space-y-2.5">
+                  <div class="flex items-center gap-3">
+                    <label class="w-24 h-24 rounded-xl border-2 border-dashed flex flex-col items-center justify-center cursor-pointer overflow-hidden shrink-0" style="border-color: var(--accent); background: var(--card);">
+                      ${fe.imgDataUrl ? `<img src="${U.esc(fe.imgDataUrl)}" class="w-full h-full object-cover" />` : `<span class="text-2xl">📷</span><span class="text-[10px] font-bold mt-0.5">拍戰利品</span>`}
+                      <input type="file" accept="image/*" capture="environment" class="hidden" onchange="App.onFastEventPickPhoto(this.files[0]); this.value='';" />
+                    </label>
+                    <div class="flex-1 space-y-2">
+                      <input id="fe-booth" type="text" placeholder="📍 攤位號碼（例：A-12 / 東4ア12a）" class="ui-input w-full text-xs font-mono" />
+                      <input id="fe-price" type="number" step="any" inputmode="decimal" placeholder="💰 金額（${U.esc(fe.currency)}）" class="ui-input w-full text-sm font-bold" />
+                    </div>
+                  </div>
+                  <input id="fe-note" type="text" placeholder="✏️ 快速備註／社團名／角色（可不填，回家再補）" class="ui-input w-full text-xs" />
+                </div>
+              </div>
+              <div class="px-4 py-3 border-t flex items-center justify-between gap-2" style="border-color: var(--border); background: var(--card);">
+                <button type="button" onclick="App.closeModal(); App.startOldItemPatchMode();" class="ui-btn text-xs">🛠️ 開始連續補檔</button>
+                <button type="button" id="btn-fe-save" onclick="App.saveEventFastItem()" class="ui-btn ui-btn-accent text-xs px-4 py-2 font-bold">⚡ 秒存並記下一攤</button>
+              </div>
+            </div>
+          </div>`;
+      },
+      onFastEventSourceChange(val) {
+        if (!this._fastEvent) return;
+        this._fastEvent.source = val;
+        this._fastEvent.editionMode = this.getEditionModeForSource(val, '');
+        this._fastEvent.eventEdition = this.formatEditionByMode(this._fastEvent.eventEdition, this._fastEvent.editionMode);
+        this.openEventFastModeModal();
+      },
+      async onFastEventPickPhoto(file) {
+        if (!file || !this._fastEvent) return;
+        const dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+        const maxDim = this.prefs.uploadQuality || 1000;
+        let processed = { dataUrl, microThumb: '', dhash: '', size: file.size, mimeType: file.type };
+        try {
+          const im = await CanvasTools.loadImage(dataUrl);
+          processed = await CanvasTools.processImage(im, { maxDim, mime: 'image/webp' });
+        } catch (e) {}
+        const blobId = U.uid('blob');
+        try { await IDB.put('blobs', { id: blobId, dataUrl: processed.dataUrl, size: processed.size || 0 }); } catch (e) {}
+        this.blobUrlCache.set(blobId, processed.dataUrl);
+        this._fastEvent.imgDataUrl = processed.dataUrl;
+        this._fastEvent.imgObj = { id: U.uid('img'), localBlobId: blobId, microThumb: processed.microThumb || '', dhash: processed.dhash || '', mimeType: processed.mimeType, size: processed.size, focalX: 50, focalY: 50, focalZoom: 1 };
+        this.openEventFastModeModal();
+      },
+      async saveEventFastItem() {
+        const fe = this._fastEvent;
+        if (!fe) return;
+        const booth = document.getElementById('fe-booth')?.value.trim() || '';
+        const priceRaw = document.getElementById('fe-price')?.value.trim() || '';
+        const note = document.getElementById('fe-note')?.value.trim() || '';
+        const price = priceRaw !== '' ? Number(priceRaw) : null;
+        const ed = this.formatEditionByMode(fe.eventEdition || '', fe.editionMode || 'number');
+        if (fe.source) this.rememberSourceEditionMode(fe.source, fe.editionMode || 'number');
+        const nowIso = new Date().toISOString();
+        const title = note || (booth ? `${fe.source} ${ed ? ed + ' ' : ''}攤位 ${booth}` : `${fe.source} ${ed ? ed + ' ' : ''}戰利品 #${fe.count + 1}`);
+        const item = {
+          id: U.uid('item'),
+          name: title,
+          memberIds: [], branches: [], styleTags: [], doujinKitParts: [],
+          origin: '同人', source: fe.source, eventEdition: ed, eventYear: /^\d{4}$/.test(ed) ? ed : '',
+          type: '立牌', illustrator: '', circle: '', boothNo: booth,
+          qty: 1, status: '已入手', condition: this.getDefaultCondition(),
+          storage: this.db.meta.defaultStorage || '', storageLocation: '',
+          currency: fe.currency || 'JPY', priceMode: 'total', totalPrice: price, originalPrice: null, shippingFee: null,
+          purchaseDate: U.todayYmd(), expectedDate: '',
+          images: fe.imgObj ? [fe.imgObj] : [], links: [], specials: [], tags: ['逛展快記'], note,
+          isDraft: true, createdAt: nowIso, updatedAt: nowIso
+        };
+        this.db.items.unshift(item);
+        fe.count += 1;
+        if (price > 0) fe.totalSpend += price;
+        fe.imgDataUrl = '';
+        fe.imgObj = null;
+        await this.persistDb(`逛展快記：${title}`);
+        this.renderAll();
+        this.toast(`⚡ 已秒記第 ${fe.count} 攤「${title}」！`);
+        this.openEventFastModeModal();
+      },
+
+      // =====================================================================
+      // R8 #16 智慧批次補填器（一次幫多筆周邊補上來源＋屆數＋造型＋繪師＋社團＋保存狀態）
+      // =====================================================================
+      openBatchPatchModal() {
+        if (this.selectedIds.size === 0) { this.toast('請先勾選欲批次補填的周邊！', 'warn'); return; }
+        this._bpMode = this._bpMode || 'number';
+        const allSources = this.getAllSources();
+        const styles = this.getAllStyleTags();
+        document.getElementById('modal-root').innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
+            <div class="modal-panel w-full max-w-lg p-4 space-y-3 text-xs">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-sm">🏷️ 智慧批次補填器（已選 ${this.selectedIds.size} 筆・留空欄位不覆蓋）</h3>
+                <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2">✕</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="block font-semibold">性質（選填）
+                  <select id="bp-origin" class="ui-input w-full text-xs mt-1">
+                    <option value="">— 不變更 —</option>
+                    <option value="官方">官方</option>
+                    <option value="同人">同人</option>
+                  </select>
+                </label>
+                <label class="block font-semibold">來源／母活動（第1格）
+                  <input id="bp-source" list="dl-bp-sources" placeholder="例：ホロクル / COMIKET" class="ui-input w-full text-xs mt-1" />
+                  <datalist id="dl-bp-sources">${allSources.map(s => `<option value="${U.esc(s)}">`).join('')}</datalist>
+                </label>
+              </div>
+              <div class="p-2 rounded-xl border space-y-1.5" style="border-color: var(--border); background: var(--card);">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-[11px]">第 2 格（年份／數字／序數）</span>
+                  <div class="inline-flex rounded-lg border overflow-hidden text-[10px]" style="border-color: var(--border);">
+                    ${[{ k: 'year', l: '📅年份' }, { k: 'number', l: '🔢數字' }, { k: 'ordinal', l: '🏆序數' }].map(m =>
+                      `<button type="button" onclick="App._bpMode='${m.k}'; document.querySelectorAll('.bp-m-btn').forEach(b=>b.classList.remove('bg-[var(--accent)]','text-white','font-bold')); this.classList.add('bg-[var(--accent)]','text-white','font-bold');" class="bp-m-btn px-2 py-0.5 ${this._bpMode === m.k ? 'bg-[var(--accent)] text-white font-bold' : ''}">${m.l}</button>`
+                    ).join('')}
+                  </div>
+                </div>
+                <input id="bp-edition" type="text" placeholder="留空不變更（選序數時打 8 自動變 8th）" class="ui-input w-full text-xs font-mono" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="block font-semibold">🎨 補填繪師
+                  <input id="bp-illustrator" list="dl-bp-illus" placeholder="留空不變更" class="ui-input w-full text-xs mt-1" />
+                  <datalist id="dl-bp-illus">${(this.db.meta.illustrators || []).map(x => `<option value="${U.esc(x)}">`).join('')}</datalist>
+                </label>
+                <label class="block font-semibold">🏠 補填社團
+                  <input id="bp-circle" list="dl-bp-circles" placeholder="留空不變更" class="ui-input w-full text-xs mt-1" />
+                  <datalist id="dl-bp-circles">${(this.db.meta.circles || []).map(x => `<option value="${U.esc(x)}">`).join('')}</datalist>
+                </label>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="block font-semibold">📦 保存狀態
+                  <select id="bp-condition" class="ui-input w-full text-xs mt-1">
+                    <option value="">— 不變更 —</option>
+                    ${CONDITION_LIST.map(c => `<option value="${U.esc(c)}">${U.esc(c)}</option>`).join('')}
+                  </select>
+                </label>
+                <label class="block font-semibold">🎀 追加造型標籤
+                  <select id="bp-style" class="ui-input w-full text-xs mt-1">
+                    <option value="">— 不追加 —</option>
+                    ${styles.map(s => `<option value="${U.esc(s.name)}">${s.icon} ${U.esc(s.name)}</option>`).join('')}
+                  </select>
+                </label>
+              </div>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="bp-clear-draft" type="checkbox" class="accent-[var(--accent)]" />
+                <span>✅ 同時解除「草稿」標記（完成整理）</span>
+              </label>
+              <div class="flex justify-end gap-2 pt-2 border-t" style="border-color: var(--border);">
+                <button type="button" onclick="App.closeModal()" class="ui-btn text-xs">取消</button>
+                <button type="button" onclick="App.applyBatchPatch()" class="ui-btn ui-btn-accent text-xs px-4">⚡ 套用至 ${this.selectedIds.size} 筆</button>
+              </div>
+            </div>
+          </div>`;
+      },
+      async applyBatchPatch() {
+        const origin = document.getElementById('bp-origin')?.value || '';
+        const source = document.getElementById('bp-source')?.value.trim() || '';
+        const edRaw = document.getElementById('bp-edition')?.value.trim() || '';
+        const ed = edRaw ? this.formatEditionByMode(edRaw, this._bpMode || 'number') : '';
+        const illu = document.getElementById('bp-illustrator')?.value.trim() || '';
+        const circle = document.getElementById('bp-circle')?.value.trim() || '';
+        const cond = document.getElementById('bp-condition')?.value || '';
+        const addStyle = document.getElementById('bp-style')?.value || '';
+        const clearDraft = !!document.getElementById('bp-clear-draft')?.checked;
+
+        if (!origin && !source && !ed && !illu && !circle && !cond && !addStyle && !clearDraft) {
+          this.toast('請至少填寫一項欲批次補填的欄位', 'warn');
+          return;
+        }
+        const nowIso = new Date().toISOString();
+        let count = 0;
+        this.db.items.forEach(it => {
+          if (!this.selectedIds.has(it.id)) return;
+          if (origin) it.origin = origin;
+          if (source) { it.source = source; this.addSourceByOrigin(source, it.origin || origin || '同人'); }
+          if (ed) { it.eventEdition = ed; if (/^\d{4}$/.test(ed)) it.eventYear = ed; }
+          if (illu) it.illustrator = illu;
+          if (circle) it.circle = circle;
+          if (cond) it.condition = cond;
+          if (addStyle) {
+            it.styleTags = [...new Set([...this.getItemStyleTags(it), addStyle])];
+            it.isPonytail = it.styleTags.includes('馬尾') || it.styleTags.includes('雙馬尾');
+          }
+          if (clearDraft) it.isDraft = false;
+          it.updatedAt = nowIso;
+          count++;
+        });
+        if (source && ed) this.rememberSourceEditionMode(source, this._bpMode || 'number');
+        await this.persistDb(`批次補填 ${count} 筆周邊`);
+        this.closeModal();
+        this.exitBatchMode();
+        this.renderAll();
+        this.toast(`🏷️ 已批次補填 ${count} 筆周邊！`);
       },
 
       // =====================================================================
@@ -9159,6 +10337,15 @@
       // 15. 設定中心（雲端＋新手精靈、外觀背景、分類暱稱、時光機日誌、移轉匯入匯出、唯讀分享）
       // =====================================================================
       async openSettings(activeTab = 'sync') {
+        const root = document.getElementById('modal-root');
+        const sameTab = this._settingsTab === activeTab && !!document.getElementById('settings-scroll-body');
+        const prevMainScroll = sameTab ? (document.getElementById('settings-scroll-body')?.scrollTop || 0) : 0;
+        const prevSubScrolls = {};
+        if (sameTab && root) {
+          root.querySelectorAll('[data-scroll-key]').forEach(el => {
+            prevSubScrolls[el.getAttribute('data-scroll-key')] = el.scrollTop;
+          });
+        }
         this._settingsTab = activeTab;
         const prof = this.getActiveProfile();
         const tabs = [
@@ -9169,7 +10356,6 @@
           { k: 'transfer', label: '📥 匯入匯出／移轉' },
           { k: 'share', label: '🔗 唯讀分享' }
         ];
-        const root = document.getElementById('modal-root');
         let bodyHtml = '';
 
         if (activeTab === 'sync') {
@@ -9260,6 +10446,16 @@
                   <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${this.prefs.hideMoney ? 'checked' : ''} onchange="App.setPref('hideMoney',this.checked)" /> 🙈 隱藏金額</label>
                   <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${this.prefs.hideQty ? 'checked' : ''} onchange="App.setPref('hideQty',this.checked)" /> 隱藏數量</label>
                   <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${this.prefs.noImageMode ? 'checked' : ''} onchange="App.setPref('noImageMode',this.checked)" /> ⚡ 無圖極速盤點</label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${this.prefs.mobileBottomBar !== false ? 'checked' : ''} onchange="App.toggleMobileBottomBar(this.checked)" /> 📱 手機單手底部快捷列 (#7)</label>
+                </div>
+                <!-- R8 新增周邊預設保存狀態（預設「展示中」，可隨時調整） -->
+                <div class="pt-2 border-t space-y-1.5" style="border-color: var(--border);">
+                  <div class="font-bold text-[11px]">📦 新增周邊預設保存狀態（自動同步雲端）</div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    ${CONDITION_LIST.map(c =>
+                      `<button type="button" onclick="App.setDefaultCondition('${c}')" class="ui-btn text-[11px] py-1 ${this.getDefaultCondition() === c ? 'ui-btn-accent' : ''}">${U.esc(c)}</button>`
+                    ).join('')}
+                  </div>
                 </div>
                 <!-- R7 #11 縮圖牆卡片文字密度 -->
                 <div class="pt-2 border-t space-y-1.5" style="border-color: var(--border);">
@@ -9325,10 +10521,21 @@
             { k: 'storages', label: '🗄️ 收納方式' }
           ];
           const vList = this.getVocabList(vCat);
+          const usageCounts = this.getVocabUsageCounts(vCat);
+          const vSearch = String(this._vocabSearch || '').trim().toLowerCase();
+          const vUnusedOnly = !!this._vocabUnusedOnly;
           const isObjCat = (vCat === 'types' || vCat === 'styles');
           const pinnedStyles = new Set(this.db.meta.pinnedStyles || ['雙馬尾', '馬尾']);
           const defStorage = this.db.meta.defaultStorage || '';
           const combos = this.db.meta.memberCombos || [];
+          const customOrderIds = Array.isArray(this.db.meta.customMemberOrder) ? this.db.meta.customMemberOrder : [];
+          const visibleMembers = this.getAllMembers(false);
+          const filteredVocabRows = vList.map((entry, idx) => {
+            const name = isObjCat ? entry.name : entry;
+            const icon = isObjCat ? (entry.icon || '') : '';
+            const cnt = usageCounts[name] || 0;
+            return { entry, idx, name, icon, cnt };
+          }).filter(r => (!vSearch || r.name.toLowerCase().includes(vSearch)) && (!vUnusedOnly || r.cnt === 0));
 
           bodyHtml = `
             <div class="space-y-4">
@@ -9337,7 +10544,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <div class="font-bold">☁️ 雲端同步暱稱、詞條與個人偏好</div>
-                    <div class="text-[11px] text-muted">所有成員暱稱、詞條刪改、隱藏分部、表單欄位開關皆自動存入 Google Drive 雲端 JSON。</div>
+                    <div class="text-[11px] text-muted">所有成員暱稱、詞條拖拉排序與刪改、隱藏分部、預設保存狀態皆自動存入 Google Drive 雲端 JSON。</div>
                   </div>
                   <button type="button" onclick="App.syncNicknamesAndPrefsNow()" class="ui-btn ui-btn-accent text-xs py-1 px-3 shrink-0">💾 立即同步至雲端</button>
                 </div>
@@ -9377,12 +10584,12 @@
                 </details>
               </div>
 
-              <!-- 🗂️ R7 #1/#4/#5/#15 統一詞條管理中心（連內建詞條也能自由編輯、改名批次更新、排序、刪除與還原！） -->
+              <!-- 🗂️ R7 #1 + R8 核心 A/B + #2 統一詞條管理中心（支援手機／電腦按住 ☰ 拖拉排序＋即時搜尋＋使用筆數＋零跳頂！） -->
               <div class="p-3 rounded-xl border space-y-2.5" style="border-color: var(--border); background: var(--card);">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div class="font-bold">🗂️ 全系統詞條管理中心（官方・同人・類型・造型・特殊屬性・收納全開放刪改！）</div>
-                    <div class="text-[11px] text-muted">用不到的內建詞條直接點 ✕ 刪除；點 ✏️ 改名可順便一鍵校正所有已建檔舊商品（#5）。</div>
+                    <div class="font-bold">🗂️ 全系統詞條管理中心（按住 ☰ 拖拉排序・全開放刪改！）</div>
+                    <div class="text-[11px] text-muted">手機與電腦皆可按住左側 <strong>☰</strong> 直接上下拖拉排序（操作不跳頂）；標註使用筆數方便刪除未使用詞條。</div>
                   </div>
                   <button type="button" onclick="App.restoreVocabDefaults('${vCat}'); App.openSettings('taxonomy');" class="ui-btn text-[10px] py-1 px-2">↺ 還原此類預設</button>
                 </div>
@@ -9394,36 +10601,79 @@
                   `).join('')}
                 </div>
 
-                <!-- 新增詞條輸入列 -->
-                <div class="flex gap-1.5">
-                  <input id="vocab-add-input" type="text" placeholder="輸入欲新增的詞條名稱..." class="ui-input flex-1 text-xs py-1" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.addVocabFromSettings('${vCat}');}" />
-                  <button type="button" onclick="App.addVocabFromSettings('${vCat}')" class="ui-btn ui-btn-accent text-xs py-1 px-3 shrink-0">＋ 新增</button>
+                <!-- 新增詞條列 ＋ 即時搜尋與未使用篩選 (#2) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  <div class="flex gap-1.5">
+                    <input id="vocab-add-input" type="text" placeholder="輸入欲新增的詞條名稱..." class="ui-input flex-1 text-xs py-1" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.addVocabFromSettings('${vCat}');}" />
+                    <button type="button" onclick="App.addVocabFromSettings('${vCat}')" class="ui-btn ui-btn-accent text-xs py-1 px-3 shrink-0">＋ 新增</button>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <input id="vocab-search-input" type="search" value="${U.esc(this._vocabSearch || '')}" placeholder="🔍 過濾此類詞條..." oninput="App.filterVocabListLive(this.value)" class="ui-input flex-1 text-xs py-1" />
+                    <label class="inline-flex items-center gap-1 text-[11px] shrink-0 cursor-pointer select-none px-2 py-1 rounded-lg border" style="border-color: var(--border); background: var(--surface);">
+                      <input type="checkbox" ${vUnusedOnly ? 'checked' : ''} onchange="App.toggleVocabUnusedOnly(this.checked)" class="accent-[var(--accent)]" />
+                      <span>僅未用</span>
+                    </label>
+                  </div>
                 </div>
 
-                <!-- 詞條清單（含排序、改名、釘選/設預設、刪除） -->
-                <div class="max-h-56 overflow-y-auto space-y-1 pr-0.5">
-                  ${vList.length === 0 ? '<div class="text-center text-muted py-4">此分類目前無詞條，請從上方新增或點「↺ 還原預設」</div>' : vList.map((entry, idx) => {
-                    const name = isObjCat ? entry.name : entry;
-                    const icon = isObjCat ? (entry.icon || '') : '';
+                <!-- 詞條清單（按住 ☰ 可拖拉排序＋保留捲動不跳頂） -->
+                <div id="vocab-dnd-list" data-scroll-key="vocab-list" data-dnd-kind="vocab" data-dnd-cat="${vCat}" class="max-h-64 overflow-y-auto space-y-1 pr-0.5">
+                  ${filteredVocabRows.length === 0 ? '<div class="text-center text-muted py-4">找不到符合條件的詞條</div>' : filteredVocabRows.map(r => {
+                    const { idx, name, icon, cnt } = r;
                     const safeN = U.esc(name).replace(/'/g, "\\'");
                     const isPinnedStyle = vCat === 'styles' && pinnedStyles.has(name);
                     const isDefStore = vCat === 'storages' && defStorage === name;
                     return `
-                      <div class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg border" style="border-color: var(--border); background: var(--surface);">
+                      <div class="dnd-row flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg border transition-colors" draggable="true" data-dnd-idx="${idx}" data-vname="${U.esc(name.toLowerCase())}" data-vcnt="${cnt}" style="border-color: var(--border); background: var(--surface);">
                         <div class="flex items-center gap-1.5 min-w-0">
-                          <span class="text-[10px] text-muted font-mono w-5">#${idx + 1}</span>
+                          <span class="drag-handle px-1.5 py-0.5 text-muted hover:text-ink select-none shrink-0 text-sm leading-none" style="touch-action:none; cursor:grab;" title="按住上下拖拉排序">☰</span>
+                          <span class="text-[10px] text-muted font-mono w-5 shrink-0">#${idx + 1}</span>
                           <span class="font-semibold truncate">${icon ? icon + ' ' : ''}${U.esc(name)}</span>
-                          ${isPinnedStyle ? '<span class="ui-chip ui-chip-active text-[9px]">📌置頂</span>' : ''}
-                          ${isDefStore ? '<span class="ui-chip ui-chip-active text-[9px]">⭐預設收納</span>' : ''}
+                          <span class="text-[10px] shrink-0 px-1.5 py-0.5 rounded-full ${cnt > 0 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}">${cnt > 0 ? `${cnt}筆` : '未使用'}</span>
+                          ${isPinnedStyle ? '<span class="ui-chip ui-chip-active text-[9px] shrink-0">📌置頂</span>' : ''}
+                          ${isDefStore ? '<span class="ui-chip ui-chip-active text-[9px] shrink-0">⭐預設</span>' : ''}
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
                           ${vCat === 'styles' ? `<button type="button" onclick="App.togglePinStyle('${safeN}'); App.openSettings('taxonomy');" class="ui-btn text-[10px] py-0.5 px-1.5 ${isPinnedStyle ? 'ui-btn-accent' : ''}" title="釘選置頂於表單最前面">📌</button>` : ''}
                           ${vCat === 'storages' ? `<button type="button" onclick="App.setDefaultStorage('${isDefStore ? '' : safeN}')" class="ui-btn text-[10px] py-0.5 px-1.5 ${isDefStore ? 'ui-btn-accent' : ''}" title="設為新增周邊時的預設收納方式">⭐預設</button>` : ''}
-                          ${idx > 0 ? `<button type="button" onclick="App.moveVocabTerm('${vCat}',${idx},-1); App.openSettings('taxonomy');" class="ui-btn text-[10px] py-0.5 px-1" title="上移">↑</button>` : ''}
-                          ${idx < vList.length - 1 ? `<button type="button" onclick="App.moveVocabTerm('${vCat}',${idx},1); App.openSettings('taxonomy');" class="ui-btn text-[10px] py-0.5 px-1" title="下移">↓</button>` : ''}
-                          <button type="button" onclick="App.promptRenameVocabTerm('${vCat}','${safeN}')" class="ui-btn text-[10px] py-0.5 px-1.5" title="改名並可批次校正舊商品">✏️改名</button>
+                          <button type="button" onclick="App.promptRenameVocabTerm('${vCat}','${safeN}')" class="ui-btn text-[10px] py-0.5 px-1.5" title="改名並可批次校正舊商品">✏️</button>
                           <button type="button" onclick="App.deleteVocabTerm('${vCat}','${safeN}'); App.openSettings('taxonomy');" class="ui-btn text-[10px] py-0.5 px-1.5 text-red-600" title="從選單刪除此詞條">✕</button>
                         </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- R8 #8 我的推角自訂順序（拖拉排順序，影響選單、篩選器與分組順序！） -->
+              <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="font-bold">👑 我的推角自訂順序（#8・按住 ☰ 拖拉排本命順位）</div>
+                    <div class="text-[11px] text-muted">排在這裡的角色會優先出現在建檔成員選單、篩選器與「成員分組」的最前面。</div>
+                  </div>
+                  <button type="button" onclick="App.importPinnedToCustomMemberOrder()" class="ui-btn text-[10px] py-1 px-2">📌 匯入已釘選推角</button>
+                </div>
+                <div class="flex gap-1.5">
+                  <select id="custom-order-member-sel" class="ui-input flex-1 text-xs py-1">
+                    <option value="">選擇成員加入我的推角順序...</option>
+                    ${visibleMembers.filter(m => !customOrderIds.includes(m.id)).map(m => `<option value="${U.esc(m.id)}">${U.esc(m.nick)} (${U.esc(m.gen)})</option>`).join('')}
+                  </select>
+                  <button type="button" onclick="App.addCustomMemberOrderFromSelect()" class="ui-btn ui-btn-accent text-xs py-1 px-3 shrink-0">＋ 加入</button>
+                </div>
+                <div id="member-order-dnd-list" data-scroll-key="member-order-list" data-dnd-kind="memberOrder" class="max-h-48 overflow-y-auto space-y-1">
+                  ${customOrderIds.length === 0 ? '<div class="text-[11px] text-muted py-2 text-center">尚未設定自訂順序（目前依釘選與熱度自動排序），可從上方加入本命角色後拖拉排位！</div>' : customOrderIds.map((mid, idx) => {
+                    const m = this.getMemberById(mid);
+                    if (!m) return '';
+                    return `
+                      <div class="dnd-row flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg border" draggable="true" data-dnd-idx="${idx}" style="border-color: var(--border); background: var(--surface); border-left: 4px solid ${m.color || 'var(--accent)'};">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                          <span class="drag-handle px-1.5 py-0.5 text-muted hover:text-ink select-none shrink-0 text-sm leading-none" style="touch-action:none; cursor:grab;" title="按住上下拖拉排序">☰</span>
+                          <span class="text-[10px] font-mono text-muted w-5">#${idx + 1}</span>
+                          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${m.color || 'var(--accent)'};"></span>
+                          <span class="font-bold truncate">${U.esc(m.nick)}</span>
+                          <span class="text-[10px] text-muted truncate">${U.esc(m.gen)}</span>
+                        </div>
+                        <button type="button" onclick="App.removeFromCustomMemberOrder('${U.esc(mid)}'); App.openSettings('taxonomy');" class="ui-btn text-[10px] py-0.5 px-1.5 text-red-600 shrink-0">✕</button>
                       </div>`;
                   }).join('')}
                 </div>
@@ -9433,7 +10683,7 @@
               <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
                 <div class="flex items-center justify-between gap-2">
                   <div>
-                    <div class="font-bold">👥 常用複選成員組合／CP 快捷鈕（#8）</div>
+                    <div class="font-bold">👥 常用複選成員組合／CP 快捷鈕</div>
                     <div class="text-[11px] text-muted">在新增表單點一下就能同時勾選整組雙人／團體成員。</div>
                   </div>
                   <button type="button" onclick="App.addMemberComboPrompt()" class="ui-btn text-xs py-1 px-2.5">＋ 新增組合</button>
@@ -9452,8 +10702,8 @@
               <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
                 <div class="font-bold">📌 推角釘選與成員暱稱自訂（修改後自動存雲端，含最新アソビ☆まわり隊！）</div>
                 <input type="text" placeholder="搜尋成員（如：京子、玫拉、拉普、星街）以修改暱稱或釘選..." oninput="document.querySelectorAll('.tax-m-row').forEach(r=>r.classList.toggle('hidden', !r.dataset.s.includes(this.value.toLowerCase())))" class="ui-input w-full text-xs" />
-                <div class="max-h-48 overflow-y-auto space-y-1">
-                  ${this.getAllMembers(false).map(m => `
+                <div data-scroll-key="member-nick-list" class="max-h-48 overflow-y-auto space-y-1">
+                  ${visibleMembers.map(m => `
                     <div class="tax-m-row flex items-center justify-between gap-2 py-1 border-b" style="border-color: var(--border);" data-s="${U.esc((m.nick + m.name + m.en + m.gen).toLowerCase())}">
                       <button type="button" onclick="App.togglePinMember('${U.esc(m.id)}')" class="ui-btn py-0.5 px-1.5 text-[11px] ${pinned.has(m.id) ? 'ui-btn-accent' : ''}">${pinned.has(m.id) ? '📌 已釘選' : '釘選'}</button>
                       <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${U.esc(m.color || '#0f766e')};"></span>
@@ -9589,9 +10839,171 @@
               <div class="px-3 pt-2 border-b flex gap-1 overflow-x-auto no-scrollbar" style="border-color: var(--border);">
                 ${tabs.map(t => `<button type="button" onclick="App.openSettings('${t.k}')" class="px-3 py-2 text-xs font-bold border-b-2 shrink-0 ${activeTab === t.k ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-muted'}">${t.label}</button>`).join('')}
               </div>
-              <div class="p-4 flex-1 overflow-y-auto text-xs">${bodyHtml}</div>
+              <div id="settings-scroll-body" class="p-4 flex-1 overflow-y-auto text-xs">${bodyHtml}</div>
             </div>
           </div>`;
+
+        // R8 #6 零跳頂：立即還原外層設定頁與所有內部列表捲動位置
+        if (sameTab) {
+          const restoreScroll = () => {
+            const body = document.getElementById('settings-scroll-body');
+            if (body && prevMainScroll > 0) body.scrollTop = prevMainScroll;
+            Object.entries(prevSubScrolls).forEach(([k, top]) => {
+              const el = root.querySelector(`[data-scroll-key="${k}"]`);
+              if (el && top > 0) el.scrollTop = top;
+            });
+          };
+          restoreScroll();
+          requestAnimationFrame(restoreScroll);
+        }
+        // R8 核心 A + #8 綁定電腦滑鼠與手機觸控 ☰ 拖拉排序
+        if (activeTab === 'taxonomy') this.bindDragReorderLists();
+      },
+
+      // R8 核心 A + #8 電腦滑鼠 + 手機單指觸控 ☰ 拖拉排序引擎
+      bindDragReorderLists() {
+        const lists = document.querySelectorAll('#vocab-dnd-list, #member-order-dnd-list');
+        lists.forEach(listEl => {
+          const kind = listEl.dataset.dndKind;
+          const cat = listEl.dataset.dndCat || '';
+          let dragFromIdx = -1;
+          let hoverToIdx = -1;
+          let touchActiveRow = null;
+
+          const clearHighlight = () => {
+            listEl.querySelectorAll('.dnd-row').forEach(r => {
+              r.style.opacity = '';
+              r.style.outline = '';
+              r.style.boxShadow = '';
+            });
+          };
+          const commitReorder = (from, to) => {
+            if (from < 0 || to < 0 || from === to) return;
+            if (kind === 'vocab') this.reorderVocabTerm(cat, from, to);
+            else if (kind === 'memberOrder') this.reorderCustomMember(from, to);
+            this.openSettings('taxonomy');
+          };
+
+          listEl.querySelectorAll('.dnd-row').forEach(row => {
+            // 1. 電腦滑鼠 HTML5 Drag & Drop
+            row.addEventListener('dragstart', (e) => {
+              dragFromIdx = Number(row.dataset.dndIdx);
+              hoverToIdx = dragFromIdx;
+              row.style.opacity = '0.45';
+              if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragFromIdx)); }
+            });
+            row.addEventListener('dragover', (e) => {
+              if (dragFromIdx < 0) return;
+              e.preventDefault();
+              const toIdx = Number(row.dataset.dndIdx);
+              hoverToIdx = toIdx;
+              listEl.querySelectorAll('.dnd-row').forEach(r => { r.style.boxShadow = ''; });
+              row.style.boxShadow = toIdx < dragFromIdx ? 'inset 0 3px 0 var(--accent)' : 'inset 0 -3px 0 var(--accent)';
+            });
+            row.addEventListener('drop', (e) => {
+              e.preventDefault();
+              const toIdx = Number(row.dataset.dndIdx);
+              const from = dragFromIdx;
+              dragFromIdx = -1;
+              clearHighlight();
+              commitReorder(from, toIdx);
+            });
+            row.addEventListener('dragend', () => {
+              dragFromIdx = -1;
+              clearHighlight();
+            });
+
+            // 2. 手機觸控拖拉（按住 ☰ 把手拖曳，不干擾列表捲動）
+            const handle = row.querySelector('.drag-handle');
+            if (handle) {
+              handle.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) return;
+                e.preventDefault();
+                dragFromIdx = Number(row.dataset.dndIdx);
+                hoverToIdx = dragFromIdx;
+                touchActiveRow = row;
+                row.style.opacity = '0.5';
+                row.style.outline = '2px solid var(--accent)';
+              }, { passive: false });
+
+              handle.addEventListener('touchmove', (e) => {
+                if (!touchActiveRow || e.touches.length !== 1) return;
+                e.preventDefault();
+                const t = e.touches[0];
+                // 靠近清單頂／底部自動微捲動
+                const rect = listEl.getBoundingClientRect();
+                if (t.clientY < rect.top + 28) listEl.scrollTop -= 8;
+                else if (t.clientY > rect.bottom - 28) listEl.scrollTop += 8;
+
+                const targetEl = document.elementFromPoint(t.clientX, t.clientY);
+                const overRow = targetEl ? targetEl.closest('.dnd-row') : null;
+                if (overRow && listEl.contains(overRow)) {
+                  const toIdx = Number(overRow.dataset.dndIdx);
+                  if (!Number.isNaN(toIdx)) {
+                    hoverToIdx = toIdx;
+                    listEl.querySelectorAll('.dnd-row').forEach(r => { r.style.boxShadow = ''; });
+                    if (toIdx !== dragFromIdx) {
+                      overRow.style.boxShadow = toIdx < dragFromIdx ? 'inset 0 3px 0 var(--accent)' : 'inset 0 -3px 0 var(--accent)';
+                    }
+                  }
+                }
+              }, { passive: false });
+
+              const finishTouch = () => {
+                if (!touchActiveRow) return;
+                const from = dragFromIdx;
+                const to = hoverToIdx;
+                touchActiveRow = null;
+                dragFromIdx = -1;
+                hoverToIdx = -1;
+                clearHighlight();
+                commitReorder(from, to);
+              };
+              handle.addEventListener('touchend', finishTouch);
+              handle.addEventListener('touchcancel', () => { touchActiveRow = null; dragFromIdx = -1; clearHighlight(); });
+            }
+          });
+        });
+      },
+
+      // R8 #2 詞條管理中心即時搜尋與未使用篩選（不重繪整頁、保留輸入焦點）
+      filterVocabListLive(val) {
+        this._vocabSearch = String(val || '');
+        const q = this._vocabSearch.trim().toLowerCase();
+        const unusedOnly = !!this._vocabUnusedOnly;
+        document.querySelectorAll('#vocab-dnd-list .dnd-row').forEach(row => {
+          const nm = row.dataset.vname || '';
+          const cnt = Number(row.dataset.vcnt || 0);
+          const show = (!q || nm.includes(q)) && (!unusedOnly || cnt === 0);
+          row.classList.toggle('hidden', !show);
+        });
+      },
+      toggleVocabUnusedOnly(checked) {
+        this._vocabUnusedOnly = !!checked;
+        this.openSettings('taxonomy');
+      },
+      // R8 #8 我的推角順序設定頁操作
+      addCustomMemberOrderFromSelect() {
+        const sel = document.getElementById('custom-order-member-sel');
+        const mid = sel ? sel.value : '';
+        if (!mid) return;
+        this.addToCustomMemberOrder(mid);
+        this.openSettings('taxonomy');
+      },
+      importPinnedToCustomMemberOrder() {
+        const pins = this.db.meta.pinnedMembers || [];
+        if (pins.length === 0) { this.toast('目前尚未釘選任何推角', 'warn'); return; }
+        this.db.meta.customMemberOrder = [...new Set([...(this.db.meta.customMemberOrder || []), ...pins])];
+        this.persistDb('匯入已釘選推角至自訂順序');
+        this.renderAll();
+        this.openSettings('taxonomy');
+        this.toast(`📌 已匯入 ${pins.length} 位釘選推角，現在可直接拖拉排順序！`);
+      },
+      toggleMobileBottomBar(enabled) {
+        this.prefs.mobileBottomBar = !!enabled;
+        this.savePrefs(true);
+        this.applyAppearance();
+        this.toast(enabled ? '📱 已開啟手機單手底部快捷列' : '已關閉手機底部快捷列');
       },
 
       // 設定頁各項動作
@@ -10180,6 +11592,9 @@
           hiddenBranches: lMeta.hiddenBranches || cMeta.hiddenBranches || [...DEFAULT_HIDDEN_BRANCHES],
           hiddenGens: lMeta.hiddenGens || cMeta.hiddenGens || [],
           pinnedStyles: lMeta.pinnedStyles || cMeta.pinnedStyles || ['雙馬尾', '馬尾'],
+          customMemberOrder: lMeta.customMemberOrder || cMeta.customMemberOrder || [],
+          sourceEditionModes: { ...(cMeta.sourceEditionModes || {}), ...(lMeta.sourceEditionModes || {}) },
+          defaultCondition: lMeta.defaultCondition || cMeta.defaultCondition || '展示中',
           defaultStorage: lMeta.defaultStorage ?? cMeta.defaultStorage ?? '',
           vocabOverrides: { ...(cMeta.vocabOverrides || {}), ...(lMeta.vocabOverrides || {}) },
           memberCombos: lMeta.memberCombos || cMeta.memberCombos || JSON.parse(JSON.stringify(DEFAULT_MEMBER_COMBOS)),
