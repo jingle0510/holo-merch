@@ -597,7 +597,7 @@
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 min-w-0">
                 <h1 class="text-sm md:text-base font-bold truncate leading-tight">Hololive 周邊盤點系統</h1>
-                <button type="button" id="header-version-badge" onclick="App.openChangelogModal()" class="shrink-0 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full border hover:opacity-80 transition" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="查看系統版本與更新日誌">v2.5.0</button>
+                <button type="button" id="header-version-badge" onclick="App.openChangelogModal()" class="shrink-0 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full border hover:opacity-80 transition" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="查看系統版本與更新日誌">v2.5.1</button>
               </div>
               <div class="flex items-center gap-1.5 text-[11px] text-muted truncate">
                 <button type="button" onclick="App.openSettings('sync')" id="sync-status-pill" class="inline-flex items-center gap-1 hover:underline" title="檢視同步狀態與切換資料庫">
@@ -748,6 +748,7 @@
 
         <!-- 底部常用工具入口 -->
         <div class="mt-4 pt-3 border-t space-y-1.5" style="border-color: var(--border);">
+          <button type="button" onclick="App.openBatchStorageWorkbench(); App.toggleMobileDrawer(false);" class="ui-btn w-full justify-start text-xs">📦 批量收納歸位</button>
           <button type="button" onclick="App.openStorageMapModal(); App.toggleMobileDrawer(false);" class="ui-btn w-full justify-start text-xs">🗺️ 收納位置地圖</button>
           <button type="button" onclick="App.openDisplayPlannerModal(); App.toggleMobileDrawer(false);" class="ui-btn w-full justify-start text-xs">🧩 展示櫃／痛包排版</button>
           <button type="button" onclick="App.openMissingImageWorkbench(); App.toggleMobileDrawer(false);" class="ui-btn w-full justify-start text-xs">🖼️ 缺圖一頁式快補</button>
@@ -1090,9 +1091,19 @@
     // =====================================================================
     // R9 版本號管理、更新日誌與 4 模式尺寸系統常數
     // =====================================================================
-    const APP_VERSION = 'v2.5.0';
+    const APP_VERSION = 'v2.5.1';
     const APP_UPDATED_AT = '2026-12-20';
     const CHANGELOG = [
+      {
+        version: 'v2.5.1',
+        date: '2026-12-20',
+        highlights: [
+          '🇯🇵→🇹🇼 代購匯率換算記帳模式：外幣原價 × 代購匯率（常用 0.22 / 0.23 / 0.24 / 0.25 / 0.3 一鍵點選）自動換算台幣入帳，同時保留日幣原價與當時匯率，並記憶各代購專屬匯率',
+          '🔗 外部來源連結常駐表單（免展開細節即可貼網址），貼入 X／BOOTH／Pixiv 網址自動跳出「✨ 順便記成繪師主頁」一鍵提取共用',
+          '📋 表單「▸ 更多細節」各區塊支援於設定中拖拉改順序（預設將收納方式與位置移至後方，自動同步雲端）',
+          '📦 新增「批量收納歸位工作台」與升級多選批次收納彈窗（附收納方式與既有位置快捷膠囊，一次歸位多筆周邊）'
+        ]
+      },
       {
         version: 'v2.5.0',
         date: '2026-12-20',
@@ -1255,6 +1266,7 @@
       size: true,
       shippingFee: true,
       seller: true,
+      creatorUrl: true,
       privateNote: true,
       links: true,
       soldPrice: true
@@ -1265,12 +1277,25 @@
       { key: 'shippingFee', label: '🚚 運費／手續費' },
       { key: 'size', label: '📐 規格／尺寸' },
       { key: 'seller', label: '🛒 購買管道／代購名稱' },
+      { key: 'creatorUrl', label: '🎨 繪師／社團常駐主頁' },
       { key: 'depositBalance', label: '💰 訂金／尾款拆分' },
       { key: 'soldPrice', label: '♻️ 出清回血金額' },
       { key: 'qtySplit', label: '🔢 複數個體狀態分拆' },
-      { key: 'links', label: '🔗 外部來源連結' },
+      { key: 'links', label: '🔗 外部來源連結（表單常駐）' },
       { key: 'privateNote', label: '🔒 私密備註' }
     ];
+    const PROXY_FX_PRESETS = [0.22, 0.23, 0.24, 0.25, 0.3];
+    const CURRENCY_SYMBOLS = { TWD: 'NT$', JPY: '¥', USD: '$', KRW: '₩', CNY: '¥', MYR: 'RM', HKD: 'HK$', SGD: 'S$', EUR: '€' };
+    const DEFAULT_DETAIL_SECTION_ORDER = ['size', 'specials', 'sellerFinance', 'storage', 'notes', 'relations', 'jan'];
+    const DETAIL_SECTION_META = {
+      size: { label: '📐 規格／尺寸（4 模式智慧尺寸）' },
+      specials: { label: '✨ 特殊屬性與自由萬用標籤' },
+      sellerFinance: { label: '🛒 購買管道／代購、訂金尾款與出清回血' },
+      storage: { label: '🗄️ 收納方式與具體收納位置' },
+      notes: { label: '📝 備註與私密備註' },
+      relations: { label: '🔗 關聯周邊與套組綁定' },
+      jan: { label: '🏷️ JAN 條碼（預設隱藏）' }
+    };
     // R8 #1 各母活動預設第二格模式：year（年份）| number（純數字）| ordinal（英文序數 st/nd/rd/th）
     const DEFAULT_SOURCE_EDITION_MODES = {
       'COMIKET': 'number', 'FF': 'number', 'PF': 'number', 'CWT': 'number', 'ComicNova': 'number',
@@ -2293,6 +2318,9 @@
       watermarkText: '',
       lastBackupAt: null,
       welcomeDismissed: false, // R9 #8 初次歡迎卡不再顯示開關
+      lastPriceMode: 'total', // v2.5.1 記住上次記帳模式：total | unit | proxy
+      lastProxyCurrency: 'JPY',
+      lastProxyRate: 0.24,
       uiCollectionFirstApplied: true
     };
 
@@ -2322,6 +2350,8 @@
           typeSizeModes: {}, // R9 每個周邊類型的預設尺寸模式（paper/card/dimension/scale）
           customPaperSizes: [], // R9 自訂紙類規格 [{ code, cm, w, h }]
           customCardSizes: [], // R9 自訂色紙／拍立得／親簽常用規格 [{ code, w, h }]
+          sellerRates: {}, // v2.5.1 各代購專屬記憶匯率 { [sellerName]: 0.24 }
+          detailSectionOrder: [...DEFAULT_DETAIL_SECTION_ORDER], // v2.5.1 表單「▸ 更多細節」區塊拖拉自訂順序
           defaultCondition: '展示中', // R8 預設保存狀態（可於設定調整）
           defaultStorage: '',
           memberCombos: JSON.parse(JSON.stringify(DEFAULT_MEMBER_COMBOS)),
@@ -2784,6 +2814,8 @@
           typeSizeModes: {},
           customPaperSizes: [],
           customCardSizes: [],
+          sellerRates: {},
+          detailSectionOrder: [...DEFAULT_DETAIL_SECTION_ORDER],
           defaultCondition: '展示中',
           defaultStorage: '',
           memberCombos: JSON.parse(JSON.stringify(DEFAULT_MEMBER_COMBOS)),
@@ -2829,6 +2861,10 @@
         if (!this.db.meta.typeSizeModes || typeof this.db.meta.typeSizeModes !== 'object') this.db.meta.typeSizeModes = {};
         if (!Array.isArray(this.db.meta.customPaperSizes)) this.db.meta.customPaperSizes = [];
         if (!Array.isArray(this.db.meta.customCardSizes)) this.db.meta.customCardSizes = [];
+        if (!this.db.meta.sellerRates || typeof this.db.meta.sellerRates !== 'object') this.db.meta.sellerRates = {};
+        if (!Array.isArray(this.db.meta.detailSectionOrder) || this.db.meta.detailSectionOrder.length === 0) {
+          this.db.meta.detailSectionOrder = [...DEFAULT_DETAIL_SECTION_ORDER];
+        }
         if (!this.db.meta.defaultCondition) this.db.meta.defaultCondition = '展示中';
         if (!Array.isArray(this.db.meta.memberCombos)) this.db.meta.memberCombos = JSON.parse(JSON.stringify(DEFAULT_MEMBER_COMBOS));
         if (!this.db.meta.vocabOverrides || typeof this.db.meta.vocabOverrides !== 'object') {
@@ -3745,6 +3781,97 @@
         const u = new URL(window.location.href);
         u.searchParams.set('_v', String(Date.now()));
         window.location.replace(u.toString());
+      },
+
+      // =====================================================================
+      // v2.5.1 代購匯率換算、網址自動提取繪師主頁、表單細節拖拉排序與收納位置整理引擎
+      // =====================================================================
+      getCurrencySymbol(cur) {
+        return CURRENCY_SYMBOLS[String(cur || 'TWD').toUpperCase()] || (String(cur || '') + ' ');
+      },
+      formatProxySummary(it) {
+        const pm = it && it.proxyMeta;
+        if (!pm || !(Number(pm.amount) > 0) || !(Number(pm.rate) > 0)) return '';
+        const sym = this.getCurrencySymbol(pm.currency || 'JPY');
+        const q = Number(pm.qty) || 1;
+        return q > 1
+          ? `${sym}${U.formatNum(pm.amount)}×${q} × ${pm.rate}`
+          : `${sym}${U.formatNum(pm.amount)} × ${pm.rate}`;
+      },
+      getSellerSavedRate(seller) {
+        const s = String(seller || '').trim();
+        if (!s) return null;
+        const r = Number((this.db.meta && this.db.meta.sellerRates && this.db.meta.sellerRates[s]) || 0);
+        return r > 0 ? r : null;
+      },
+      saveSellerRate(seller, rate) {
+        const s = String(seller || '').trim();
+        const r = Number(rate);
+        if (!s || !(r > 0)) return;
+        this.db.meta.sellerRates = this.db.meta.sellerRates || {};
+        this.db.meta.sellerRates[s] = r;
+      },
+      // 方案 1：從商品外部連結自動提取繪師／社團主頁（支援 X/Twitter、BOOTH、Pixiv、Fanbox、Skeb）
+      extractCreatorHomepageFromUrl(rawUrl) {
+        const s = String(rawUrl || '').trim();
+        if (!s) return null;
+        try {
+          const u = new URL(s.startsWith('http') ? s : 'https://' + s);
+          const host = u.hostname.toLowerCase();
+          const parts = u.pathname.split('/').filter(Boolean);
+          if (host === 'x.com' || host === 'www.x.com' || host === 'twitter.com' || host === 'www.twitter.com' || host === 'mobile.twitter.com') {
+            const handle = parts[0];
+            const skip = new Set(['i', 'home', 'explore', 'search', 'intent', 'share', 'hashtag', 'settings', 'messages', 'notifications']);
+            if (handle && !skip.has(handle.toLowerCase())) {
+              return { url: `https://x.com/${handle}`, label: `X (@${handle})` };
+            }
+          }
+          if (host.endsWith('.booth.pm') && host !== 'booth.pm' && host !== 'www.booth.pm') {
+            return { url: `https://${host}`, label: `BOOTH (${host.replace('.booth.pm', '')})` };
+          }
+          if (host.endsWith('pixiv.net')) {
+            const uIdx = parts.indexOf('users');
+            if (uIdx >= 0 && parts[uIdx + 1] && /^\d+$/.test(parts[uIdx + 1])) {
+              return { url: `https://www.pixiv.net/users/${parts[uIdx + 1]}`, label: `Pixiv (#${parts[uIdx + 1]})` };
+            }
+          }
+          if (host.endsWith('.fanbox.cc') && host !== 'fanbox.cc' && host !== 'www.fanbox.cc') {
+            return { url: `https://${host}`, label: `FANBOX (${host.replace('.fanbox.cc', '')})` };
+          }
+          if (host === 'skeb.jp' && parts[0] && parts[0].startsWith('@')) {
+            return { url: `https://skeb.jp/${parts[0]}`, label: `Skeb (${parts[0]})` };
+          }
+        } catch (e) {}
+        return null;
+      },
+      getDetailSectionOrder() {
+        const saved = Array.isArray(this.db.meta && this.db.meta.detailSectionOrder) ? this.db.meta.detailSectionOrder : [];
+        const valid = saved.filter(k => DEFAULT_DETAIL_SECTION_ORDER.includes(k));
+        DEFAULT_DETAIL_SECTION_ORDER.forEach(k => { if (!valid.includes(k)) valid.push(k); });
+        return valid;
+      },
+      reorderDetailSections(fromIdx, toIdx) {
+        const order = this.getDetailSectionOrder();
+        if (fromIdx < 0 || toIdx < 0 || fromIdx >= order.length || toIdx >= order.length || fromIdx === toIdx) return;
+        const [moved] = order.splice(fromIdx, 1);
+        order.splice(toIdx, 0, moved);
+        this.db.meta.detailSectionOrder = order;
+        this.persistDb('調整表單細節區塊順序');
+        this.toast('☰ 已更新表單細節順序（自動同步雲端）');
+      },
+      resetDetailSectionOrder() {
+        this.db.meta.detailSectionOrder = [...DEFAULT_DETAIL_SECTION_ORDER];
+        this.persistDb('還原表單細節預設順序');
+        this.openSettings('appearance');
+        this.toast('↺ 已還原表單細節預設順序');
+      },
+      getExistingStorageLocations() {
+        const freq = {};
+        (this.db.items || []).forEach(it => {
+          const loc = String(it.storageLocation || '').trim();
+          if (loc) freq[loc] = (freq[loc] || 0) + 1;
+        });
+        return Object.entries(freq).sort((a, b) => b[1] - a[1]).map(([loc, count]) => ({ loc, count }));
       },
       getAllMembers(includeHidden = false) {
         const overrides = (this.db.meta && this.db.meta.memberNickOverrides) || {};
@@ -6244,7 +6371,10 @@
               </div>
               <div class="flex items-center justify-between gap-2 pt-1 border-t" style="border-color: var(--border);">
                 <div class="text-xs font-mono font-bold">
-                  ${fields.has('price') && (Number(it.totalPrice) > 0 || Number(it.shippingFee) > 0) ? `<span class="money-val" style="color: var(--accent);">${U.esc(it.currency || 'TWD')} ${U.formatNum(it.totalPrice || 0)}${Number(it.shippingFee) > 0 ? `<span class="text-[10px] font-normal text-muted"> (+運${U.formatNum(it.shippingFee)})</span>` : ''}</span><span class="money-mask text-muted">***</span>` : '<span class="text-muted text-[11px]">未填金額</span>'}
+                  ${fields.has('price') && (Number(it.totalPrice) > 0 || Number(it.shippingFee) > 0) ? (() => {
+                    const pSum = this.formatProxySummary(it);
+                    return `<span class="money-val" style="color: var(--accent);">${U.esc(it.currency || 'TWD')} ${U.formatNum(it.totalPrice || 0)}${pSum ? `<span class="text-[10px] font-normal text-muted"> (${U.esc(pSum)})</span>` : ''}${Number(it.shippingFee) > 0 ? `<span class="text-[10px] font-normal text-muted"> (+運${U.formatNum(it.shippingFee)})</span>` : ''}</span><span class="money-mask text-muted">***</span>`;
+                  })() : '<span class="text-muted text-[11px]">未填金額</span>'}
                 </div>
                 ${!this.readonlyMode ? `
                   <div class="flex items-center gap-1" onclick="event.stopPropagation()">
@@ -6280,6 +6410,7 @@
                 ${items.map(it => {
                   const src = !this.prefs.noImageMode ? this.getItemCoverSrc(it, true) : '';
                   const srcLbl = this.formatSourceLabel(it);
+                  const pSum = this.formatProxySummary(it);
                   return `
                     <tr onclick="App.onItemCardClick('${U.esc(it.id)}')" class="border-b cursor-pointer hover:bg-black/5" style="border-color: var(--border);">
                       ${this.batchMode ? `<td class="p-2" onclick="event.stopPropagation()"><input type="checkbox" ${this.selectedIds.has(it.id) ? 'checked' : ''} onchange="App.toggleSelectId('${U.esc(it.id)}')" /></td>` : ''}
@@ -6290,7 +6421,7 @@
                       <td class="p-2">${U.esc(it.origin || '')}${srcLbl ? ' / ' + U.esc(srcLbl) : ''}</td>
                       <td class="p-2"><span class="ui-chip text-[10px]">${U.esc(it.status)}</span></td>
                       <td class="p-2 text-right font-mono qty-val">${Number(it.qty) || 1}</td>
-                      <td class="p-2 text-right font-mono">${Number(it.totalPrice) > 0 ? `<span class="money-val">${U.esc(it.currency || 'TWD')} ${U.formatNum(it.totalPrice)}</span><span class="money-mask">***</span>` : '-'}</td>
+                      <td class="p-2 text-right font-mono">${Number(it.totalPrice) > 0 ? `<span class="money-val">${U.esc(it.currency || 'TWD')} ${U.formatNum(it.totalPrice)}${pSum ? `<div class="text-[10px] text-muted">${U.esc(pSum)}</div>` : ''}</span><span class="money-mask">***</span>` : '-'}</td>
                       <td class="p-2 max-w-[140px] truncate">${U.esc([it.storage, it.storageLocation].filter(Boolean).join(' '))}</td>
                       <td class="p-2 font-mono text-[11px] text-muted">${U.esc(it.status === '預購中' ? (it.expectedDate || '') : (it.purchaseDate || ''))}</td>
                     </tr>`;
@@ -6665,6 +6796,11 @@
           form.creatorUrl = this.getCreatorSavedUrl(existing.illustrator, existing.circle);
           form.shippingFee = existing.shippingFee ?? '';
           form.originalPrice = existing.originalPrice ?? '';
+          const pm = existing.proxyMeta && typeof existing.proxyMeta === 'object' ? existing.proxyMeta : null;
+          form.proxyCurrency = pm ? (pm.currency || 'JPY') : (this.prefs.lastProxyCurrency || 'JPY');
+          form.proxyAmount = pm ? (pm.amount ?? '') : '';
+          form.proxyRate = pm ? (pm.rate ?? (this.prefs.lastProxyRate || 0.24)) : (this.prefs.lastProxyRate || 0.24);
+          if (pm && Number(pm.amount) > 0) form.priceMode = 'proxy';
           form.eventEdition = this.getItemEdition(existing);
           form.editionMode = this.getEditionModeForSource(existing.source, form.eventEdition);
           form.eventYear = existing.eventYear || '';
@@ -6682,6 +6818,7 @@
           const initStyles = tabCrit.styleTags ? [tabCrit.styleTags[0]] : (tabCrit.isPonytail ? ['馬尾'] : []);
           const initSrc = lock.enabled ? lock.source : '';
           const initEd = lock.enabled ? (lock.eventEdition || '') : '';
+          const initPriceMode = this.prefs.lastPriceMode || 'total';
           form = {
             id: U.uid('item'),
             isNew: true,
@@ -6713,10 +6850,13 @@
             sizeData: null,
             specials: tabCrit.specials ? [...tabCrit.specials] : [],
             tags: [],
-            currency: this.getAllCurrencies()[0] || 'TWD',
-            priceMode: 'total', // 'unit' | 'total'
+            currency: initPriceMode === 'proxy' ? 'TWD' : (this.getAllCurrencies()[0] || 'TWD'),
+            priceMode: initPriceMode, // 'total' | 'unit' | 'proxy'
             unitPrice: '',
             totalPrice: '',
+            proxyCurrency: this.prefs.lastProxyCurrency || 'JPY',
+            proxyAmount: '',
+            proxyRate: this.prefs.lastProxyRate || 0.24,
             originalPrice: '', // R8 #19 原定價與溢價對比
             shippingFee: '',
             depositPaid: '',
@@ -6852,12 +6992,14 @@
         const showShip = this.isFormFieldEnabled('shippingFee');
         const showSize = this.isFormFieldEnabled('size');
         const showSeller = this.isFormFieldEnabled('seller');
+        const showCreatorUrl = this.isFormFieldEnabled('creatorUrl');
         const showDeposit = this.isFormFieldEnabled('depositBalance');
         const showSold = this.isFormFieldEnabled('soldPrice');
         const showQtySplit = this.isFormFieldEnabled('qtySplit');
         const showLinks = this.isFormFieldEnabled('links');
         const showPrivNote = this.isFormFieldEnabled('privateNote');
         const showOrigPrice = this.isFormFieldEnabled('originalPrice');
+        const existingLocs = this.getExistingStorageLocations();
         const edMode = f.editionMode || this.getEditionModeForSource(f.source, f.eventEdition);
         f.editionMode = edMode;
 
@@ -7130,7 +7272,7 @@
                     })() : ''}
                   </div>
 
-                  <!-- 🎨 繪師 ＆ 🏠 社團名稱獨立專區（R6 #1 雙向自動帶入；同人模式加開 📍 攤位號碼與 📦 套組配件） -->
+                  <!-- 🎨 繪師 ＆ 🏠 社團名稱獨立專區（R6 #1 雙向自動帶入；方案1 繪師常駐主頁緊貼於此） -->
                   ${!quickMode ? `
                   <div class="p-2.5 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
                     <div class="grid grid-cols-1 sm:grid-cols-2 ${f.origin === '同人' ? 'md:grid-cols-3' : ''} gap-2">
@@ -7150,6 +7292,11 @@
                         <input id="fm-booth-input" type="text" value="${U.esc(f.boothNo || '')}" oninput="App._editingForm.boothNo=this.value" placeholder="例：A-12 / 東4ア12a" class="ui-input w-full text-xs font-mono" />
                       </div>` : ''}
                     </div>
+                    ${showCreatorUrl ? `
+                    <div>
+                      <label class="text-[10px] font-bold text-muted block mb-0.5">🎨 繪師／社團常駐主頁（記一次、同繪師跨商品共用，亦可從下方連結一鍵提取）</label>
+                      <input id="fm-creator-url-input" type="url" value="${U.esc(f.creatorUrl || '')}" oninput="App._editingForm.creatorUrl=this.value" placeholder="https://x.com/繪師ID 或 https://社團.booth.pm" class="ui-input w-full text-xs" />
+                    </div>` : ''}
                     ${f.origin === '同人' ? `
                     <div>
                       <div class="text-[11px] font-bold mb-1">📦 同人新刊套組配件快勾（可複選，會場點收不怕漏）</div>
@@ -7189,16 +7336,76 @@
                     </div>
                   </div>` : ''}
 
-                  <!-- 多幣別記帳列 + R7 C4/#3 彈性購入日期 + R8 #19 原定價與溢價對比 -->
+                  <!-- 多幣別記帳列（v2.5.1 新增 🇯🇵→🇹🇼 代購匯率換算模式：主記台幣＋保留日幣原價與匯率） -->
                   <div class="p-2.5 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <span class="text-xs font-bold">💰 多幣別記帳與日期</span>
                       ${!quickMode ? `
                         <div class="inline-flex text-[11px] rounded-lg border overflow-hidden" style="border-color: var(--border);">
-                          <button type="button" onclick="App._editingForm.priceMode='total'; App.renderItemFormModal();" class="px-2 py-0.5 ${f.priceMode === 'total' ? 'bg-[var(--accent)] text-white font-bold' : ''}">直接填總價</button>
-                          <button type="button" onclick="App._editingForm.priceMode='unit'; App.recalcFormPrice(); App.renderItemFormModal();" class="px-2 py-0.5 ${f.priceMode === 'unit' ? 'bg-[var(--accent)] text-white font-bold' : ''}">單價 × 數量</button>
+                          <button type="button" id="fm-pm-total" onclick="App.setFormPriceMode('total')" class="px-2 py-0.5 ${f.priceMode === 'total' ? 'bg-[var(--accent)] text-white font-bold' : ''}">直接填總價</button>
+                          <button type="button" id="fm-pm-unit" onclick="App.setFormPriceMode('unit')" class="px-2 py-0.5 ${f.priceMode === 'unit' ? 'bg-[var(--accent)] text-white font-bold' : ''}">單價 × 數量</button>
+                          <button type="button" id="fm-pm-proxy" onclick="App.setFormPriceMode('proxy')" class="px-2 py-0.5 ${f.priceMode === 'proxy' ? 'bg-[var(--accent)] text-white font-bold' : ''}">🇯🇵→🇹🇼 代購換算</button>
                         </div>` : ''}
                     </div>
+                    ${f.priceMode === 'proxy' && !quickMode ? (() => {
+                      const pCur = f.proxyCurrency || 'JPY';
+                      const pSym = this.getCurrencySymbol(pCur);
+                      const pAmt = Number(f.proxyAmount) || 0;
+                      const pRate = Number(f.proxyRate) || 0;
+                      const qty = Number(f.qty) || 1;
+                      const calcTwd = (pAmt > 0 && pRate > 0) ? Math.round(pAmt * qty * pRate) : 0;
+                      const foreignCors = ['JPY', 'KRW', 'CNY', 'USD', 'MYR', 'HKD', 'SGD', 'EUR'];
+                      return `
+                        <div class="space-y-2">
+                          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <div>
+                              <label class="text-[10px] text-muted block mb-0.5">外幣別（預設日幣）</label>
+                              <select id="fm-proxy-currency" onchange="App.onFormProxyInput('proxyCurrency', this.value)" class="ui-input w-full text-xs font-semibold">
+                                ${foreignCors.map(c => `<option value="${c}" ${pCur === c ? 'selected' : ''}>${U.esc(CURRENCY_LABELS[c] || c)}</option>`).join('')}
+                              </select>
+                            </div>
+                            <div>
+                              <label class="text-[10px] text-muted block mb-0.5">${U.esc(pCur)} 原價（單件）</label>
+                              <input id="fm-proxy-amount" type="number" step="any" inputmode="decimal" value="${U.esc(f.proxyAmount ?? '')}" oninput="App.onFormProxyInput('proxyAmount', this.value)" placeholder="例：3500" class="ui-input w-full text-xs font-mono font-bold" />
+                            </div>
+                            <div>
+                              <label class="text-[10px] text-muted block mb-0.5">代購匯率（× 換算台幣）</label>
+                              <input id="fm-proxy-rate" type="number" step="0.001" inputmode="decimal" value="${U.esc(f.proxyRate ?? '')}" oninput="App.onFormProxyInput('proxyRate', this.value)" placeholder="0.24" class="ui-input w-full text-xs font-mono font-bold" />
+                            </div>
+                            <div>
+                              <label class="text-[10px] text-muted block mb-0.5">實付台幣 NT$（可微調）</label>
+                              <input id="fm-total-price" type="number" step="any" inputmode="decimal" value="${U.esc(f.totalPrice ?? '')}" oninput="App._editingForm.totalPrice=this.value; App.updateProxyPreviewOnly(); App.updatePriceDiffPreview();" placeholder="自動算出" class="ui-input w-full text-xs font-mono font-bold" style="color: var(--accent);" />
+                            </div>
+                          </div>
+                          <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <div class="flex flex-wrap items-center gap-1">
+                              <span class="text-[10px] text-muted">常用匯率：</span>
+                              ${PROXY_FX_PRESETS.map(r => `
+                                <button type="button" onclick="App.applyFormProxyRatePreset(${r})" class="ui-chip text-[11px] font-mono cursor-pointer ${Number(f.proxyRate) === r ? 'ui-chip-active font-bold' : ''}">${r}</button>
+                              `).join('')}
+                            </div>
+                            <span id="fm-proxy-preview" class="text-[11px] font-mono font-bold" style="color: var(--accent);">
+                              ${calcTwd > 0 ? `✨ ${pSym}${U.formatNum(pAmt)}${qty > 1 ? '×' + qty : ''} × ${pRate} ＝ NT$${U.formatNum(Number(f.totalPrice) || calcTwd)}` : '輸入外幣金額即自動換算台幣'}
+                            </span>
+                          </div>
+                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t" style="border-color: var(--border);">
+                            ${showShip ? `
+                            <div>
+                              <label class="text-[10px] text-muted block mb-0.5">🚚 二補／運費（台幣選填）</label>
+                              <input type="number" step="any" inputmode="decimal" value="${U.esc(f.shippingFee || '')}" oninput="App._editingForm.shippingFee=this.value" placeholder="國際二補／賣貨便運費" class="ui-input w-full text-xs" />
+                            </div>` : ''}
+                            <div>
+                              <div class="flex items-center justify-between mb-0.5">
+                                <label class="text-[10px] text-muted">${f.status === '預購中' ? '預計出貨月／日' : '購入日期（預設空白）'}</label>
+                                ${f.status !== '預購中' ? `<button type="button" id="fm-today-btn" onclick="App.setFormPurchaseDateToday()" class="text-[10px] font-bold hover:underline" style="color:var(--accent);">📅 今天</button>` : ''}
+                              </div>
+                              ${f.status === '預購中'
+                                ? `<input type="text" value="${U.esc(f.expectedDate || '')}" oninput="App._editingForm.expectedDate=this.value" placeholder="YYYY-MM 或 YYYY-MM-DD" class="ui-input w-full text-xs" />`
+                                : `<input id="fm-purchase-date" type="text" value="${U.esc(f.purchaseDate || '')}" oninput="App._editingForm.purchaseDate=this.value" placeholder="留空 或 2024 / 2024-08" class="ui-input w-full text-xs font-mono" />`}
+                            </div>
+                          </div>
+                        </div>`;
+                    })() : `
                     <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
                       <div>
                         <label class="text-[10px] text-muted block mb-0.5">幣別（下拉選擇・🔥熱度）</label>
@@ -7234,152 +7441,162 @@
                           ? `<input type="text" value="${U.esc(f.expectedDate || '')}" oninput="App._editingForm.expectedDate=this.value" placeholder="YYYY-MM 或 YYYY-MM-DD" class="ui-input w-full text-xs" />`
                           : `<input id="fm-purchase-date" type="text" value="${U.esc(f.purchaseDate || '')}" oninput="App._editingForm.purchaseDate=this.value" placeholder="留空 或 2024 / 2024-08" class="ui-input w-full text-xs font-mono" />`}
                       </div>
-                    </div>
+                    </div>`}
                     ${showOrigPrice && !quickMode ? `
                       <div class="flex flex-wrap items-center gap-2 pt-1.5 border-t" style="border-color: var(--border);">
-                        <label class="text-[10px] font-bold text-muted shrink-0">🏷️ 原定價（選填・同幣別）：</label>
-                        <input id="fm-orig-price" type="number" step="any" inputmode="decimal" value="${U.esc(f.originalPrice || '')}" oninput="App._editingForm.originalPrice=this.value; App.updatePriceDiffPreview();" placeholder="原官價／日幣定價" class="ui-input w-32 text-xs py-0.5" />
-                        <span id="fm-price-diff-badge" class="text-[11px] font-bold">${this.renderPriceDiffBadgeHtml(f.originalPrice, f.totalPrice)}</span>
+                        <label class="text-[10px] font-bold text-muted shrink-0">${f.priceMode === 'proxy' ? `🏷️ ${U.esc(f.proxyCurrency || 'JPY')} 原定價（選填・對比實際${U.esc(f.proxyCurrency || 'JPY')}價）：` : '🏷️ 原定價（選填・同幣別）：'}</label>
+                        <input id="fm-orig-price" type="number" step="any" inputmode="decimal" value="${U.esc(f.originalPrice || '')}" oninput="App._editingForm.originalPrice=this.value; App.updatePriceDiffPreview();" placeholder="${f.priceMode === 'proxy' ? '日幣官價（如 1650）' : '原官價／日幣定價'}" class="ui-input w-32 text-xs py-0.5" />
+                        <span id="fm-price-diff-badge" class="text-[11px] font-bold">${this.renderPriceDiffBadgeHtml(f.originalPrice, f.priceMode === 'proxy' ? f.proxyAmount : f.totalPrice)}</span>
                       </div>` : ''}
                   </div>
 
-                  <!-- 收折區：▸ 更多細節（依 R7 #2 表單欄位開關動態呈現，JAN 預設隱藏！） -->
-                  <details id="item-form-more-details" class="${quickMode ? 'hidden' : ''} rounded-xl border p-3" style="border-color: var(--border); background: var(--card);" ${prevDetailsOpen ? 'open' : ''}>
-                    <summary class="font-bold text-xs cursor-pointer select-none">▸ 更多細節（收納、屬性標籤、創作者主頁、備註等 · 可至設定隱藏不常用欄位）</summary>
-                    <div class="mt-3 space-y-3 text-xs">
-                      <!-- 個體狀態分拆（複數數量用） -->
-                      ${showQtySplit && Number(f.qty) > 1 ? `
-                        <div class="p-2 rounded-lg border" style="border-color: var(--border); background: var(--surface);">
-                          <div class="font-bold text-[11px] mb-1">🔢 複數個體狀態分拆（總數 ${f.qty}）</div>
-                          <div class="grid grid-cols-3 gap-2">
-                            <label class="text-[11px]">全新未拆 <input type="number" min="0" value="${f.qtySplit?.sealed || 0}" oninput="App._editingForm.qtySplit.sealed=Number(this.value)||0" class="ui-input w-full text-xs py-0.5 mt-0.5" /></label>
-                            <label class="text-[11px]">展示中 <input type="number" min="0" value="${f.qtySplit?.display || 0}" oninput="App._editingForm.qtySplit.display=Number(this.value)||0" class="ui-input w-full text-xs py-0.5 mt-0.5" /></label>
-                            <label class="text-[11px]">收納中 <input type="number" min="0" value="${f.qtySplit?.stored || 0}" oninput="App._editingForm.qtySplit.stored=Number(this.value)||0" class="ui-input w-full text-xs py-0.5 mt-0.5" /></label>
-                          </div>
-                        </div>` : ''}
+                  <!-- 🔗 外部來源連結（v2.5.1 常駐於表單免展開！貼 X/BOOTH/Pixiv 自動跳「✨ 順便記成繪師主頁」） -->
+                  ${showLinks && !quickMode ? `
+                  <div id="fm-pinned-links-box" class="p-2.5 rounded-xl border space-y-1.5" style="border-color: var(--border); background: var(--card);">
+                    <div class="flex items-center justify-between gap-2">
+                      <label class="text-xs font-bold">🔗 外部來源連結（商品頁 / 官推 / 賣場・常駐免展開）</label>
+                      <button type="button" onclick="App.addFormLink()" class="ui-btn text-[11px] py-0.5 px-2 font-bold" style="color: var(--accent);">＋新增連結</button>
+                    </div>
+                    <div id="form-links-list" class="space-y-1.5">
+                      ${(f.links || []).length === 0
+                        ? `<div class="text-[11px] text-muted">尚未新增外部連結，點右上「＋新增連結」貼上 X / BOOTH / 官網／賣場網址（貼 X 或 BOOTH 還可一鍵提取繪師主頁）。</div>`
+                        : (f.links || []).map((lk, i) => {
+                            const ext = this.extractCreatorHomepageFromUrl(lk.url);
+                            const canExtract = ext && ext.url !== String(f.creatorUrl || '').trim();
+                            return `
+                              <div class="space-y-1">
+                                <div class="flex gap-1.5">
+                                  <input type="text" value="${U.esc(lk.label || '')}" oninput="App._editingForm.links[${i}].label=this.value" placeholder="名稱（例：官推/BOOTH）" class="ui-input w-1/3 text-xs" />
+                                  <input type="url" value="${U.esc(lk.url || '')}" oninput="App.onFormLinkUrlInput(${i}, this.value)" placeholder="https://..." class="ui-input flex-1 text-xs" />
+                                  <button type="button" onclick="App._editingForm.links.splice(${i},1); App.renderItemFormModal();" class="ui-btn text-xs text-red-600 px-2">✕</button>
+                                </div>
+                                <div id="fm-link-extract-${i}" class="${canExtract ? '' : 'hidden'}">
+                                  ${canExtract ? `<button type="button" onclick="App.applyExtractedCreatorUrl(${i})" class="text-[10px] font-bold px-2 py-0.5 rounded-full border hover:opacity-80" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);">✨ 順便記成繪師主頁（${U.esc(ext.label)}）</button>` : ''}
+                                </div>
+                              </div>`;
+                          }).join('')}
+                    </div>
+                  </div>` : ''}
 
-                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <div>
-                          <div class="flex items-center justify-between mb-1">
-                            <label class="text-[11px] font-bold">收納方式</label>
-                            <button type="button" onclick="App.toggleInlineVocabBox('storages')" class="text-[10px] font-bold hover:underline" style="color:var(--accent);">＋新增</button>
+                  <!-- 收折區：▸ 更多細節（v2.5.1 依設定內拖拉排序順序動態呈現！預設把收納方式與位置放後方） -->
+                  ${(() => {
+                    const detailSectionHtml = {
+                      size: showSize ? `<div data-detail-sec="size" id="fm-size-widget-box">${this.renderFormSizeWidget(f)}</div>` : '',
+                      specials: `
+                        <div data-detail-sec="specials" class="space-y-2">
+                          <div class="space-y-1">
+                            <div class="flex items-center justify-between">
+                              <label class="text-[11px] font-bold">特殊屬性標籤（可至設定自由增刪）</label>
+                              <button type="button" onclick="App.toggleInlineVocabBox('specials')" class="text-[10px] font-bold hover:underline" style="color:var(--accent);">＋原地新增標籤</button>
+                            </div>
+                            <div id="inline-add-specials" class="hidden flex gap-1.5">
+                              <input id="inline-inp-specials" type="text" placeholder="可用逗號一次新增多個（例：會場限定, 親筆塗鴉）" class="ui-input flex-1 text-xs py-0.5" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.commitInlineVocab('specials');}" />
+                              <button type="button" onclick="App.commitInlineVocab('specials')" class="ui-btn ui-btn-accent text-[10px] py-0.5 px-2">加入</button>
+                            </div>
+                            <div class="flex flex-wrap gap-1">
+                              ${allSpecials.map(sp => `
+                                <button type="button" onclick="App.toggleFormSpecial('${U.esc(sp)}')" class="ui-chip text-[11px] cursor-pointer ${(f.specials || []).includes(sp) ? 'ui-chip-active' : ''}">${U.esc(sp)}</button>
+                              `).join('')}
+                            </div>
                           </div>
-                          <input id="fm-storage-input" list="dl-storages" value="${U.esc(f.storage || '')}" oninput="App._editingForm.storage=this.value" placeholder="展示框 / 資料冊..." class="ui-input w-full text-xs" />
-                          <datalist id="dl-storages">${storages.map(s => `<option value="${U.esc(s)}">`).join('')}</datalist>
-                          <div id="inline-add-storages" class="hidden flex gap-1 mt-1">
-                            <input id="inline-inp-storages" type="text" placeholder="可用逗號一次新增多個（例：防潮箱, 展示櫃）" class="ui-input flex-1 text-xs py-0.5" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.commitInlineVocab('storages');}" />
-                            <button type="button" onclick="App.commitInlineVocab('storages')" class="ui-btn ui-btn-accent text-[10px] py-0.5 px-2">加</button>
+                          <div>
+                            <label class="text-[11px] font-bold block mb-1">自由萬用標籤（以逗號或空白分隔）</label>
+                            <input type="text" value="${U.esc((f.tags || []).join(', '))}" oninput="App._editingForm.tags=this.value.split(/[,，\\s]+/).map(s=>s.trim()).filter(Boolean)" placeholder="例：泳裝, 聖誕, 初音聯名" class="ui-input w-full text-xs" />
                           </div>
-                        </div>
-                        <div>
-                          <label class="text-[11px] font-bold block mb-1">具體收納位置</label>
-                          <input type="text" value="${U.esc(f.storageLocation || '')}" oninput="App._editingForm.storageLocation=this.value" placeholder="如：書櫃 A 層右側" class="ui-input w-full text-xs" />
-                        </div>
-                      </div>
-
-                      <!-- R9 四模式智慧尺寸系統（紙類規格 / 卡片色紙拍立得親簽 / 立牌等身掛軸公分數 / 公仔比例） -->
-                      ${showSize ? `<div id="fm-size-widget-box">${this.renderFormSizeWidget(f)}</div>` : ''}
-
-                      <div class="grid grid-cols-1 sm:grid-cols-${1 + (showSeller ? 1 : 0) + (showJan ? 1 : 0)} gap-2">
-                        <div>
-                          <label class="text-[11px] font-bold block mb-1">🔗 繪師／社團主頁（X / Pixiv / Booth）</label>
-                          <input id="fm-creator-url-input" type="url" value="${U.esc(f.creatorUrl || '')}" oninput="App._editingForm.creatorUrl=this.value" placeholder="https://x.com/..." class="ui-input w-full text-xs" />
-                        </div>
-                        ${showSeller ? `
-                        <div>
-                          <label class="text-[11px] font-bold block mb-1">購買管道／代購名稱</label>
-                          <input list="dl-sellers" value="${U.esc(f.seller || '')}" oninput="App._editingForm.seller=this.value" placeholder="官網 / 蝦皮 / 代購名" class="ui-input w-full text-xs" />
-                          <datalist id="dl-sellers">${sellers.map(x => `<option value="${U.esc(x)}">`).join('')}</datalist>
-                        </div>` : ''}
-                        ${showJan ? `
-                        <div>
+                        </div>`,
+                      sellerFinance: (showSeller || showDeposit || showSold || f.status === '預購中') ? `
+                        <div data-detail-sec="sellerFinance" class="space-y-2">
+                          ${showSeller ? `
+                          <div>
+                            <label class="text-[11px] font-bold block mb-1">🛒 購買管道／代購名稱（代購模式自動記憶並帶入匯率）</label>
+                            <input id="fm-seller-input" list="dl-sellers" value="${U.esc(f.seller || '')}" oninput="App.onFormSellerChange(this.value)" placeholder="官網 / 蝦皮 / 代購名" class="ui-input w-full text-xs" />
+                            <datalist id="dl-sellers">${sellers.map(x => `<option value="${U.esc(x)}">`).join('')}</datalist>
+                          </div>` : ''}
+                          ${(showDeposit || showSold || f.status === '預購中') ? `
+                          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            ${showDeposit ? `
+                            <div>
+                              <label class="text-[10px] text-muted block">已付訂金</label>
+                              <input type="number" step="any" value="${U.esc(f.depositPaid || '')}" oninput="App._editingForm.depositPaid=this.value" class="ui-input w-full text-xs" />
+                            </div>
+                            <div>
+                              <label class="text-[10px] text-muted block">待補尾款</label>
+                              <input type="number" step="any" value="${U.esc(f.balanceDue || '')}" oninput="App._editingForm.balanceDue=this.value" class="ui-input w-full text-xs" />
+                            </div>` : ''}
+                            <div>
+                              <label class="text-[10px] text-muted block">預計到貨日（YYYY-MM）</label>
+                              <input type="text" value="${U.esc(f.expectedDate || '')}" oninput="App._editingForm.expectedDate=this.value" placeholder="2026-10" class="ui-input w-full text-xs" />
+                            </div>
+                            ${showSold ? `
+                            <div>
+                              <label class="text-[10px] text-muted block">出清回血金額</label>
+                              <input type="number" step="any" value="${U.esc(f.soldPrice || '')}" oninput="App._editingForm.soldPrice=this.value" placeholder="售出才填" class="ui-input w-full text-xs" />
+                            </div>` : ''}
+                          </div>` : ''}
+                        </div>` : '',
+                      storage: `
+                        <div data-detail-sec="storage" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div>
+                            <div class="flex items-center justify-between mb-1">
+                              <label class="text-[11px] font-bold">🗄️ 收納方式（也可之後批量歸位）</label>
+                              <button type="button" onclick="App.toggleInlineVocabBox('storages')" class="text-[10px] font-bold hover:underline" style="color:var(--accent);">＋新增</button>
+                            </div>
+                            <input id="fm-storage-input" list="dl-storages" value="${U.esc(f.storage || '')}" oninput="App._editingForm.storage=this.value" placeholder="展示框 / 資料冊..." class="ui-input w-full text-xs" />
+                            <datalist id="dl-storages">${storages.map(s => `<option value="${U.esc(s)}">`).join('')}</datalist>
+                            <div id="inline-add-storages" class="hidden flex gap-1 mt-1">
+                              <input id="inline-inp-storages" type="text" placeholder="可用逗號一次新增多個（例：防潮箱, 展示櫃）" class="ui-input flex-1 text-xs py-0.5" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.commitInlineVocab('storages');}" />
+                              <button type="button" onclick="App.commitInlineVocab('storages')" class="ui-btn ui-btn-accent text-[10px] py-0.5 px-2">加</button>
+                            </div>
+                          </div>
+                          <div>
+                            <label class="text-[11px] font-bold block mb-1">具體收納位置</label>
+                            <input id="fm-storage-loc-input" list="dl-storage-locs" type="text" value="${U.esc(f.storageLocation || '')}" oninput="App._editingForm.storageLocation=this.value" placeholder="如：書櫃 A 層右側" class="ui-input w-full text-xs" />
+                            <datalist id="dl-storage-locs">${existingLocs.map(x => `<option value="${U.esc(x.loc)}">`).join('')}</datalist>
+                          </div>
+                        </div>`,
+                      notes: `
+                        <div data-detail-sec="notes" class="grid grid-cols-1 ${showPrivNote ? 'sm:grid-cols-2' : ''} gap-2">
+                          <div>
+                            <label class="text-[11px] font-bold block mb-1">一般備註（修改預計出貨日將自動留痕）</label>
+                            <textarea rows="2" oninput="App._editingForm.note=this.value" class="ui-input w-full text-xs">${U.esc(f.note || '')}</textarea>
+                          </div>
+                          ${showPrivNote ? `
+                          <div>
+                            <label class="text-[11px] font-bold block mb-1">私密備註（唯讀分享可勾選隱藏）</label>
+                            <textarea rows="2" oninput="App._editingForm.privateNote=this.value" placeholder="訂單編號、個人私密記事..." class="ui-input w-full text-xs">${U.esc(f.privateNote || '')}</textarea>
+                          </div>` : ''}
+                        </div>`,
+                      relations: `
+                        <div data-detail-sec="relations">
+                          <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px]">
+                            <input type="checkbox" ${f.isDraft ? 'checked' : ''} onchange="App._editingForm.isDraft=this.checked" />
+                            <span>📝 標記為「逛展草稿箱（待補齊）」</span>
+                          </label>
+                        </div>`,
+                      jan: showJan ? `
+                        <div data-detail-sec="jan">
                           <label class="text-[11px] font-bold block mb-1">JAN 條碼（選填）</label>
                           <input id="fm-jan-input" type="text" value="${U.esc(f.jan || '')}" oninput="App._editingForm.jan=this.value" placeholder="457..." class="ui-input w-full text-xs font-mono" />
-                        </div>` : ''}
+                        </div>` : ''
+                    };
+                    const orderedHtml = this.getDetailSectionOrder().map(k => detailSectionHtml[k] || '').filter(Boolean).join('');
+                    return `
+                    <details id="item-form-more-details" class="${quickMode ? 'hidden' : ''} rounded-xl border p-3" style="border-color: var(--border); background: var(--card);" ${prevDetailsOpen ? 'open' : ''}>
+                      <summary class="font-bold text-xs cursor-pointer select-none">▸ 更多細節（尺寸、屬性標籤、代購、收納、備註 · 可於設定拖拉調整順序）</summary>
+                      <div id="item-form-details-body" class="mt-3 space-y-3 text-xs">
+                        ${showQtySplit && Number(f.qty) > 1 ? `
+                          <div class="p-2 rounded-lg border" style="border-color: var(--border); background: var(--surface);">
+                            <div class="font-bold text-[11px] mb-1">🔢 複數個體狀態分拆（總數 ${f.qty}）</div>
+                            <div class="grid grid-cols-3 gap-2">
+                              <label class="text-[11px]">全新未拆 <input type="number" min="0" value="${f.qtySplit?.sealed || 0}" oninput="App._editingForm.qtySplit.sealed=Number(this.value)||0" class="ui-input w-full text-xs py-0.5 mt-0.5" /></label>
+                              <label class="text-[11px]">展示中 <input type="number" min="0" value="${f.qtySplit?.display || 0}" oninput="App._editingForm.qtySplit.display=Number(this.value)||0" class="ui-input w-full text-xs py-0.5 mt-0.5" /></label>
+                              <label class="text-[11px]">收納中 <input type="number" min="0" value="${f.qtySplit?.stored || 0}" oninput="App._editingForm.qtySplit.stored=Number(this.value)||0" class="ui-input w-full text-xs py-0.5 mt-0.5" /></label>
+                            </div>
+                          </div>` : ''}
+                        ${orderedHtml}
                       </div>
-
-                      <!-- 訂金／尾款拆分 + 預計到貨 + 出清回血金額 -->
-                      ${(showDeposit || showSold || f.status === '預購中') ? `
-                      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        ${showDeposit ? `
-                        <div>
-                          <label class="text-[10px] text-muted block">已付訂金</label>
-                          <input type="number" step="any" value="${U.esc(f.depositPaid || '')}" oninput="App._editingForm.depositPaid=this.value" class="ui-input w-full text-xs" />
-                        </div>
-                        <div>
-                          <label class="text-[10px] text-muted block">待補尾款</label>
-                          <input type="number" step="any" value="${U.esc(f.balanceDue || '')}" oninput="App._editingForm.balanceDue=this.value" class="ui-input w-full text-xs" />
-                        </div>` : ''}
-                        <div>
-                          <label class="text-[10px] text-muted block">預計到貨日（YYYY-MM）</label>
-                          <input type="text" value="${U.esc(f.expectedDate || '')}" oninput="App._editingForm.expectedDate=this.value" placeholder="2026-10" class="ui-input w-full text-xs" />
-                        </div>
-                        ${showSold ? `
-                        <div>
-                          <label class="text-[10px] text-muted block">出清回血金額</label>
-                          <input type="number" step="any" value="${U.esc(f.soldPrice || '')}" oninput="App._editingForm.soldPrice=this.value" placeholder="售出才填" class="ui-input w-full text-xs" />
-                        </div>` : ''}
-                      </div>` : ''}
-
-                      <!-- R7 C6 + R8 #4 + R9 #11 特殊屬性標籤（原地逗號批次新增免跳出表單） -->
-                      <div class="space-y-1">
-                        <div class="flex items-center justify-between">
-                          <label class="text-[11px] font-bold">特殊屬性標籤（可至設定自由增刪）</label>
-                          <button type="button" onclick="App.toggleInlineVocabBox('specials')" class="text-[10px] font-bold hover:underline" style="color:var(--accent);">＋原地新增標籤</button>
-                        </div>
-                        <div id="inline-add-specials" class="hidden flex gap-1.5">
-                          <input id="inline-inp-specials" type="text" placeholder="可用逗號一次新增多個（例：會場限定, 親筆塗鴉）" class="ui-input flex-1 text-xs py-0.5" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.commitInlineVocab('specials');}" />
-                          <button type="button" onclick="App.commitInlineVocab('specials')" class="ui-btn ui-btn-accent text-[10px] py-0.5 px-2">加入</button>
-                        </div>
-                        <div class="flex flex-wrap gap-1">
-                          ${allSpecials.map(sp => `
-                            <button type="button" onclick="App.toggleFormSpecial('${U.esc(sp)}')" class="ui-chip text-[11px] cursor-pointer ${(f.specials || []).includes(sp) ? 'ui-chip-active' : ''}">${U.esc(sp)}</button>
-                          `).join('')}
-                        </div>
-                      </div>
-
-                      <!-- 自由萬用 Tag -->
-                      <div>
-                        <label class="text-[11px] font-bold block mb-1">自由萬用標籤（以逗號或空白分隔）</label>
-                        <input type="text" value="${U.esc((f.tags || []).join(', '))}" oninput="App._editingForm.tags=this.value.split(/[,，\\s]+/).map(s=>s.trim()).filter(Boolean)" placeholder="例：泳裝, 聖誕, 初音聯名" class="ui-input w-full text-xs" />
-                      </div>
-
-                      <!-- 多組來源連結 -->
-                      ${showLinks ? `
-                      <div class="space-y-1.5">
-                        <div class="flex items-center justify-between">
-                          <label class="text-[11px] font-bold">外部來源連結（自動識別 X / BOOTH / Mercari / 蝦皮等圖示）</label>
-                          <button type="button" onclick="App.addFormLink()" class="text-[11px] font-bold hover:underline" style="color: var(--accent);">＋新增連結</button>
-                        </div>
-                        <div id="form-links-list" class="space-y-1.5">
-                          ${(f.links || []).map((lk, i) => `
-                            <div class="flex gap-1.5">
-                              <input type="text" value="${U.esc(lk.label || '')}" oninput="App._editingForm.links[${i}].label=this.value" placeholder="名稱（例：官推公告）" class="ui-input w-1/3 text-xs" />
-                              <input type="url" value="${U.esc(lk.url || '')}" oninput="App._editingForm.links[${i}].url=this.value" placeholder="https://..." class="ui-input flex-1 text-xs" />
-                              <button type="button" onclick="App._editingForm.links.splice(${i},1); App.renderItemFormModal();" class="ui-btn text-xs text-red-600 px-2">✕</button>
-                            </div>`).join('')}
-                        </div>
-                      </div>` : ''}
-
-                      <!-- 備註與私密備註 -->
-                      <div class="grid grid-cols-1 ${showPrivNote ? 'sm:grid-cols-2' : ''} gap-2">
-                        <div>
-                          <label class="text-[11px] font-bold block mb-1">一般備註（修改預計出貨日將自動留痕）</label>
-                          <textarea rows="2" oninput="App._editingForm.note=this.value" class="ui-input w-full text-xs">${U.esc(f.note || '')}</textarea>
-                        </div>
-                        ${showPrivNote ? `
-                        <div>
-                          <label class="text-[11px] font-bold block mb-1">私密備註（唯讀分享可勾選隱藏）</label>
-                          <textarea rows="2" oninput="App._editingForm.privateNote=this.value" placeholder="訂單編號、個人私密記事..." class="ui-input w-full text-xs">${U.esc(f.privateNote || '')}</textarea>
-                        </div>` : ''}
-                      </div>
-
-                      <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px]">
-                        <input type="checkbox" ${f.isDraft ? 'checked' : ''} onchange="App._editingForm.isDraft=this.checked" />
-                        <span>📝 標記為「逛展草稿箱（待補齊）」</span>
-                      </label>
-                    </div>
-                  </details>
+                    </details>`;
+                  })()}
                 </div>
               </div>
 
@@ -7627,7 +7844,8 @@
       updatePriceDiffPreview() {
         const el = document.getElementById('fm-price-diff-badge');
         if (!el || !this._editingForm) return;
-        el.innerHTML = this.renderPriceDiffBadgeHtml(this._editingForm.originalPrice, this._editingForm.totalPrice);
+        const paid = this._editingForm.priceMode === 'proxy' ? this._editingForm.proxyAmount : this._editingForm.totalPrice;
+        el.innerHTML = this.renderPriceDiffBadgeHtml(this._editingForm.originalPrice, paid);
       },
       cancelItemForm() {
         this.clearUnsavedFormDraft();
@@ -8106,11 +8324,126 @@
       },
       recalcFormPrice() {
         const f = this._editingForm;
+        if (!f) return;
         if (f.priceMode === 'unit' && Number(f.unitPrice) > 0) {
           f.totalPrice = Math.round(Number(f.unitPrice) * (Number(f.qty) || 1) * 100) / 100;
           const el = document.getElementById('fm-total-price');
           if (el) el.value = f.totalPrice;
+        } else if (f.priceMode === 'proxy') {
+          const amt = Number(f.proxyAmount);
+          const rate = Number(f.proxyRate);
+          const qty = Number(f.qty) || 1;
+          if (amt > 0 && rate > 0) {
+            f.totalPrice = Math.round(amt * qty * rate);
+            f.currency = 'TWD';
+            const el = document.getElementById('fm-total-price');
+            if (el) el.value = f.totalPrice;
+          }
+          this.updateProxyPreviewOnly();
         }
+      },
+      setFormPriceMode(mode) {
+        const f = this._editingForm;
+        if (!f || !['total', 'unit', 'proxy'].includes(mode)) return;
+        f.priceMode = mode;
+        this.prefs.lastPriceMode = mode;
+        this.savePrefs(false);
+        if (mode === 'proxy') {
+          f.currency = 'TWD';
+          if (!f.proxyCurrency) f.proxyCurrency = this.prefs.lastProxyCurrency || 'JPY';
+          if (!(Number(f.proxyRate) > 0)) {
+            const sellerRate = this.getSellerSavedRate(f.seller);
+            f.proxyRate = sellerRate || this.prefs.lastProxyRate || 0.24;
+          }
+          this.recalcFormPrice();
+        } else if (mode === 'unit') {
+          this.recalcFormPrice();
+        }
+        this.renderItemFormModal();
+      },
+      onFormProxyInput(field, val) {
+        const f = this._editingForm;
+        if (!f) return;
+        f[field] = val;
+        if (field === 'proxyCurrency') {
+          this.prefs.lastProxyCurrency = val || 'JPY';
+          this.savePrefs(false);
+          this.renderItemFormModal();
+          return;
+        }
+        if (field === 'proxyRate' && Number(val) > 0) {
+          this.prefs.lastProxyRate = Number(val);
+          this.savePrefs(false);
+        }
+        this.recalcFormPrice();
+        this.updatePriceDiffPreview();
+        this.saveUnsavedFormDraft();
+      },
+      applyFormProxyRatePreset(rate) {
+        const f = this._editingForm;
+        if (!f) return;
+        f.priceMode = 'proxy';
+        f.proxyRate = rate;
+        this.prefs.lastProxyRate = rate;
+        this.savePrefs(false);
+        this.recalcFormPrice();
+        this.renderItemFormModal();
+      },
+      updateProxyPreviewOnly() {
+        const f = this._editingForm;
+        const el = document.getElementById('fm-proxy-preview');
+        if (!f || !el) return;
+        const pCur = f.proxyCurrency || 'JPY';
+        const pSym = this.getCurrencySymbol(pCur);
+        const pAmt = Number(f.proxyAmount) || 0;
+        const pRate = Number(f.proxyRate) || 0;
+        const qty = Number(f.qty) || 1;
+        if (pAmt > 0 && pRate > 0) {
+          const shownTwd = Number(f.totalPrice) > 0 ? Number(f.totalPrice) : Math.round(pAmt * qty * pRate);
+          el.textContent = `✨ ${pSym}${U.formatNum(pAmt)}${qty > 1 ? '×' + qty : ''} × ${pRate} ＝ NT$${U.formatNum(shownTwd)}`;
+        } else {
+          el.textContent = '輸入外幣金額即自動換算台幣';
+        }
+      },
+      onFormSellerChange(val) {
+        const f = this._editingForm;
+        if (!f) return;
+        f.seller = val;
+        const savedRate = this.getSellerSavedRate(val);
+        if (savedRate && f.priceMode === 'proxy' && Number(f.proxyRate) !== savedRate) {
+          f.proxyRate = savedRate;
+          const rateEl = document.getElementById('fm-proxy-rate');
+          if (rateEl) rateEl.value = String(savedRate);
+          this.recalcFormPrice();
+          this.toast(`💱 已自動套用「${val.trim()}」記憶匯率 ${savedRate}`);
+        }
+      },
+      onFormLinkUrlInput(idx, val) {
+        const f = this._editingForm;
+        if (!f || !f.links || !f.links[idx]) return;
+        f.links[idx].url = val;
+        const ext = this.extractCreatorHomepageFromUrl(val);
+        const box = document.getElementById('fm-link-extract-' + idx);
+        if (box) {
+          const canExtract = ext && ext.url !== String(f.creatorUrl || '').trim();
+          box.classList.toggle('hidden', !canExtract);
+          box.innerHTML = canExtract
+            ? `<button type="button" onclick="App.applyExtractedCreatorUrl(${idx})" class="text-[10px] font-bold px-2 py-0.5 rounded-full border hover:opacity-80" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);">✨ 順便記成繪師主頁（${U.esc(ext.label)}）</button>`
+            : '';
+        }
+      },
+      applyExtractedCreatorUrl(idx) {
+        const f = this._editingForm;
+        if (!f || !f.links || !f.links[idx]) return;
+        const ext = this.extractCreatorHomepageFromUrl(f.links[idx].url);
+        if (!ext) return;
+        f.creatorUrl = ext.url;
+        const inp = document.getElementById('fm-creator-url-input');
+        if (inp) inp.value = ext.url;
+        const box = document.getElementById('fm-link-extract-' + idx);
+        if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
+        this.saveUnsavedFormDraft();
+        this.toast(`✨ 已提取為繪師常駐主頁：${ext.url}`);
       },
       addFormLink() {
         this._editingForm.links = this._editingForm.links || [];
@@ -8695,10 +9028,29 @@
         } : null;
         const sizeStr = (sdClean ? this.formatSizeDataToString(sdClean, f.type) : '') || String(f.size || '').trim();
         const hasAnySizeData = !!(sdClean && (sdClean.code || sdClean.orientation || sdClean.cardFormat || sdClean.width || sdClean.height || sdClean.base || sdClean.scale || sdClean.isLifeSize));
+        const isProxy = f.priceMode === 'proxy' && Number(f.proxyAmount) > 0 && Number(f.proxyRate) > 0;
+        const proxyMetaClean = isProxy ? {
+          currency: f.proxyCurrency || 'JPY',
+          amount: Number(f.proxyAmount),
+          rate: Number(f.proxyRate),
+          qty: Number(f.qty) || 1
+        } : null;
+        if (isProxy) {
+          this.prefs.lastPriceMode = 'proxy';
+          this.prefs.lastProxyCurrency = proxyMetaClean.currency;
+          this.prefs.lastProxyRate = proxyMetaClean.rate;
+          this.savePrefs(false);
+          if (f.seller) this.saveSellerRate(f.seller, proxyMetaClean.rate);
+        }
+        const computedTotalPrice = isProxy
+          ? (f.totalPrice === '' || f.totalPrice == null ? Math.round(proxyMetaClean.amount * proxyMetaClean.qty * proxyMetaClean.rate) : Number(f.totalPrice))
+          : (f.totalPrice === '' || f.totalPrice == null ? null : Number(f.totalPrice));
         const itemToSave = {
           ...f,
+          currency: isProxy ? 'TWD' : (f.currency || 'TWD'),
           size: sizeStr,
           sizeData: hasAnySizeData ? sdClean : null,
+          proxyMeta: proxyMetaClean,
           styleTags: styleTagsClean,
           doujinKitParts: kitPartsClean,
           isPonytail: styleTagsClean.includes('馬尾') || styleTagsClean.includes('雙馬尾'),
@@ -8706,7 +9058,7 @@
           eventYear: /^\d{4}$/.test(edClean) ? edClean : String(f.eventYear || '').trim(),
           purchaseDate: String(f.purchaseDate || '').trim(),
           links: (f.links || []).filter(l => l && l.url && l.url.trim()),
-          totalPrice: f.totalPrice === '' || f.totalPrice == null ? null : Number(f.totalPrice),
+          totalPrice: computedTotalPrice,
           unitPrice: f.unitPrice === '' || f.unitPrice == null ? null : Number(f.unitPrice),
           originalPrice: f.originalPrice === '' || f.originalPrice == null ? null : Number(f.originalPrice),
           shippingFee: f.shippingFee === '' || f.shippingFee == null ? null : Number(f.shippingFee),
@@ -8719,6 +9071,9 @@
         delete itemToSave.isNew;
         delete itemToSave.creatorUrl;
         delete itemToSave.editionMode;
+        delete itemToSave.proxyCurrency;
+        delete itemToSave.proxyAmount;
+        delete itemToSave.proxyRate;
         delete itemToSave._expandDimExtra;
         delete itemToSave._origExpectedDate;
         delete itemToSave._removedDriveFileIds;
@@ -9037,8 +9392,14 @@
                     <div>
                       <span class="text-muted">商品金額：</span>
                       <span class="money-val font-bold text-sm" style="color: var(--accent);">${Number(it.totalPrice) > 0 ? `${U.esc(it.currency || 'TWD')} ${U.formatNum(it.totalPrice)}` : '未填寫'}</span>
+                      ${this.formatProxySummary(it) ? `<span class="money-val text-[11px] font-mono text-muted ml-1">(${U.esc(this.formatProxySummary(it))})</span>` : ''}
                       <span class="money-mask font-bold text-muted">🙈 已隱藏金額</span>
-                      ${(this.isFormFieldEnabled('originalPrice') && Number(it.originalPrice) > 0) ? `<div class="money-val text-[11px] text-muted mt-0.5 flex flex-wrap items-center gap-1.5"><span>🏷️ 原定價：${U.esc(it.currency || 'TWD')} ${U.formatNum(it.originalPrice)}</span>${this.renderPriceDiffBadgeHtml(it.originalPrice, it.totalPrice)}</div>` : ''}
+                      ${(this.isFormFieldEnabled('originalPrice') && Number(it.originalPrice) > 0) ? (() => {
+                        const pm = it.proxyMeta && Number(it.proxyMeta.amount) > 0 ? it.proxyMeta : null;
+                        const origCur = pm ? (pm.currency || 'JPY') : (it.currency || 'TWD');
+                        const paidCmp = pm ? pm.amount : it.totalPrice;
+                        return `<div class="money-val text-[11px] text-muted mt-0.5 flex flex-wrap items-center gap-1.5"><span>🏷️ 原定價：${U.esc(origCur)} ${U.formatNum(it.originalPrice)}</span>${this.renderPriceDiffBadgeHtml(it.originalPrice, paidCmp)}</div>`;
+                      })() : ''}
                       ${Number(it.shippingFee) > 0 ? `<div class="money-val text-[11px] text-muted mt-0.5">📦 運費／手續費：${U.esc(it.currency || 'TWD')} ${U.formatNum(it.shippingFee)} · <strong style="color:var(--ink);">含運總計 ${U.esc(it.currency || 'TWD')} ${U.formatNum((Number(it.totalPrice) || 0) + Number(it.shippingFee))}</strong></div>` : ''}
                       ${(Number(it.depositPaid) > 0 || Number(it.balanceDue) > 0) ? `<div class="money-val text-[11px] text-muted mt-0.5">（已付訂金 ${U.formatNum(it.depositPaid || 0)}／待補尾款 ${U.formatNum(it.balanceDue || 0)}）</div>` : ''}
                     </div>
@@ -9503,7 +9864,10 @@
                   <div class="text-[11px] text-muted">🗄️ 收納位置透視牆（R8 #9）</div>
                   <h2 class="font-bold text-base">${activeBucket ? `📦 ${U.esc(activeBucket.label)}（${activeBucket.items.length} 筆／${activeBucket.qty} 件）` : `🗄️ 全部收納位置總覽（共 ${buckets.length} 個位置）`}</h2>
                 </div>
-                <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${!this.readonlyMode ? `<button type="button" onclick="App.openBatchStorageWorkbench()" class="ui-btn ui-btn-accent text-xs py-1 px-2.5">📦 批量收納歸位</button>` : ''}
+                  <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
+                </div>
               </div>
               <div class="p-4 flex-1 overflow-y-auto space-y-3 text-xs">
                 <div class="flex flex-wrap gap-1.5">
@@ -9534,6 +9898,206 @@
               </div>
             </div>
           </div>`;
+      },
+
+      // =====================================================================
+      // v2.5.1 批量收納歸位工作台（先選目標收納方式＋位置，連點多件周邊一鍵歸位！）
+      // =====================================================================
+      openBatchStorageWorkbench(opts = {}) {
+        if (this.readonlyMode) return;
+        this._bsw = {
+          storage: opts.storage || this.db.meta.defaultStorage || '',
+          location: opts.location || '',
+          condition: '',
+          onlyMissing: opts.onlyMissing !== false,
+          typeFilter: '',
+          memberFilter: '',
+          search: '',
+          selected: new Set()
+        };
+        this.renderBatchStorageWorkbench();
+      },
+      getBswFilteredItems() {
+        const st = this._bsw || {};
+        const q = String(st.search || '').trim().toLowerCase();
+        return (this.db.items || []).filter(it => {
+          if (st.onlyMissing && (it.storage || it.storageLocation)) return false;
+          if (st.typeFilter && it.type !== st.typeFilter) return false;
+          if (st.memberFilter && !(it.memberIds || []).includes(st.memberFilter)) return false;
+          if (q) {
+            const hay = [it.name, it.type, it.storage, it.storageLocation, this.formatMemberNames(it.memberIds)].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      },
+      renderBatchStorageWorkbench() {
+        const st = this._bsw;
+        if (!st) return;
+        const prevScroll = document.getElementById('bsw-scroll-body')?.scrollTop || 0;
+        const storages = this.getAllStorages();
+        const existingLocs = this.getExistingStorageLocations();
+        const shown = this.getBswFilteredItems();
+        const missingCount = (this.db.items || []).filter(it => !it.storage && !it.storageLocation).length;
+        const usedTypes = [...new Set((this.db.items || []).map(x => x.type).filter(Boolean))];
+        const usedMids = [...new Set((this.db.items || []).flatMap(x => x.memberIds || []))];
+
+        document.getElementById('modal-root').innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
+            <div class="modal-panel w-full max-w-4xl">
+              <div class="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border);">
+                <div>
+                  <div class="text-[11px] text-muted">先設定目標收納，再連點下方周邊一次歸位（未填收納：${missingCount} 筆）</div>
+                  <h2 class="font-bold text-sm md:text-base">📦 批量收納歸位工作台</h2>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="App.openStorageShowcaseModal()" class="ui-btn text-xs py-1 px-2">🗄️ 看收納透視</button>
+                  <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
+                </div>
+              </div>
+
+              <!-- 頂部目標收納設定區 -->
+              <div class="px-4 py-3 border-b space-y-2 text-xs shrink-0" style="border-color: var(--border); background: var(--card);">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <div>
+                    <label class="text-[11px] font-bold block mb-1">1. 目標收納方式</label>
+                    <input id="bsw-storage-inp" list="dl-bsw-storages" value="${U.esc(st.storage)}" oninput="App._bsw.storage=this.value" placeholder="選擇或輸入（如：壓克力展示櫃）" class="ui-input w-full text-xs" />
+                    <datalist id="dl-bsw-storages">${storages.map(s => `<option value="${U.esc(s)}">`).join('')}</datalist>
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-bold block mb-1">2. 具體收納位置（選填）</label>
+                    <input id="bsw-loc-inp" list="dl-bsw-locs" value="${U.esc(st.location)}" oninput="App._bsw.location=this.value" placeholder="例：書桌 A 層 / B5 冊第 2 本" class="ui-input w-full text-xs" />
+                    <datalist id="dl-bsw-locs">${existingLocs.map(x => `<option value="${U.esc(x.loc)}">`).join('')}</datalist>
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-bold block mb-1">3. 順便更新保存狀態（選填）</label>
+                    <select onchange="App._bsw.condition=this.value" class="ui-input w-full text-xs">
+                      <option value="" ${!st.condition ? 'selected' : ''}>— 不修改保存狀態 —</option>
+                      ${CONDITION_LIST.map(c => `<option value="${U.esc(c)}" ${st.condition === c ? 'selected' : ''}>同步改為：${U.esc(c)}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1">
+                  <span class="text-[10px] text-muted">收納方式快點：</span>
+                  ${storages.slice(0, 10).map(s => {
+                    const safeS = U.esc(s).replace(/'/g, "\\'");
+                    return `<button type="button" onclick="App._bsw.storage='${safeS}'; App.renderBatchStorageWorkbench();" class="ui-chip text-[10px] cursor-pointer ${st.storage === s ? 'ui-chip-active font-bold' : ''}">${U.esc(s)}</button>`;
+                  }).join('')}
+                </div>
+                ${existingLocs.length > 0 ? `
+                <div class="flex flex-wrap items-center gap-1">
+                  <span class="text-[10px] text-muted">既有位置快點：</span>
+                  ${existingLocs.slice(0, 8).map(x => {
+                    const safeL = U.esc(x.loc).replace(/'/g, "\\'");
+                    return `<button type="button" onclick="App._bsw.location='${safeL}'; App.renderBatchStorageWorkbench();" class="ui-chip text-[10px] cursor-pointer ${st.location === x.loc ? 'ui-chip-active font-bold' : ''}">📍 ${U.esc(x.loc)} (${x.count})</button>`;
+                  }).join('')}
+                </div>` : ''}
+              </div>
+
+              <!-- 篩選列 -->
+              <div class="px-4 py-2 border-b flex flex-wrap items-center justify-between gap-2 text-xs shrink-0" style="border-color: var(--border);">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <label class="inline-flex items-center gap-1 cursor-pointer px-2 py-1 rounded-lg border text-[11px]" style="border-color: var(--border);">
+                    <input type="checkbox" ${st.onlyMissing ? 'checked' : ''} onchange="App._bsw.onlyMissing=this.checked; App.renderBatchStorageWorkbench();" class="accent-[var(--accent)]" />
+                    <span>只看未填收納 (${missingCount})</span>
+                  </label>
+                  <select onchange="App._bsw.typeFilter=this.value; App.renderBatchStorageWorkbench();" class="ui-input text-[11px] py-1">
+                    <option value="">全部類型</option>
+                    ${usedTypes.map(t => `<option value="${U.esc(t)}" ${st.typeFilter === t ? 'selected' : ''}>${U.esc(t)}</option>`).join('')}
+                  </select>
+                  <select onchange="App._bsw.memberFilter=this.value; App.renderBatchStorageWorkbench();" class="ui-input text-[11px] py-1">
+                    <option value="">全部成員</option>
+                    ${usedMids.map(id => {
+                      const m = this.getMemberById(id);
+                      return `<option value="${U.esc(id)}" ${st.memberFilter === id ? 'selected' : ''}>${U.esc(m ? m.nick : id)}</option>`;
+                    }).join('')}
+                  </select>
+                  <input type="search" value="${U.esc(st.search)}" oninput="App._bsw.search=this.value; App.renderBatchStorageWorkbench();" placeholder="快搜品名..." class="ui-input text-[11px] py-1 w-28" />
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="App.bswSelectAllShown(true)" class="ui-btn text-[11px] py-0.5 px-2">全選目前 (${shown.length})</button>
+                  <button type="button" onclick="App.bswSelectAllShown(false)" class="ui-btn text-[11px] py-0.5 px-2 text-muted">取消全選</button>
+                </div>
+              </div>
+
+              <!-- 縮圖連點選取區 -->
+              <div id="bsw-scroll-body" class="p-3.5 flex-1 overflow-y-auto">
+                ${shown.length === 0
+                  ? `<div class="text-center text-muted py-10 text-xs">${st.onlyMissing ? '🎉 太棒了！所有周邊都已經填好收納位置了（取消上方「只看未填收納」可調整既有收納）' : '沒有符合條件的周邊'}</div>`
+                  : `<div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2">
+                      ${shown.map(it => {
+                        const sel = st.selected.has(it.id);
+                        const src = this.getItemCoverSrc(it, true);
+                        return `
+                          <button type="button" onclick="App.toggleBswSelect('${U.esc(it.id)}')" class="text-left ui-card rounded-xl p-1.5 transition relative ${sel ? 'ring-2 ring-[var(--accent)]' : 'hover:opacity-90'}">
+                            <div class="aspect-square rounded-lg overflow-hidden bg-black/5 flex items-center justify-center relative">
+                              ${src ? `<img src="${U.esc(src)}" loading="lazy" class="w-full h-full object-cover" />` : `<span class="text-3xl">${this.getTypeIcon(it.type)}</span>`}
+                              <span class="absolute top-1 left-1 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shadow ${sel ? 'bg-[var(--accent)] text-white' : 'bg-white/85 text-slate-500'}">${sel ? '✓' : ''}</span>
+                            </div>
+                            <div class="pt-1 px-0.5">
+                              <div class="font-bold text-[11px] truncate">${U.esc(it.name || '(未命名)')}</div>
+                              <div class="text-[10px] text-muted truncate">${U.esc([it.storage, it.storageLocation].filter(Boolean).join(' · ') || '尚未填收納')}</div>
+                            </div>
+                          </button>`;
+                      }).join('')}
+                    </div>`}
+              </div>
+
+              <!-- 底部執行列 -->
+              <div class="px-4 py-2.5 border-t flex flex-wrap items-center justify-between gap-2 shrink-0 text-xs" style="border-color: var(--border); background: var(--card);">
+                <span class="font-bold">已選取 <span style="color:var(--accent);">${st.selected.size}</span> 筆周邊</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="App.closeModal()" class="ui-btn text-xs">關閉</button>
+                  <button type="button" id="bsw-apply-btn" onclick="App.applyBatchStorageWorkbench()" class="ui-btn ui-btn-accent text-xs px-4" ${st.selected.size === 0 ? 'disabled' : ''}>✅ 一鍵歸位 (${st.selected.size} 筆)</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+        const bodyEl = document.getElementById('bsw-scroll-body');
+        if (bodyEl && prevScroll > 0) bodyEl.scrollTop = prevScroll;
+      },
+      toggleBswSelect(id) {
+        if (!this._bsw) return;
+        if (this._bsw.selected.has(id)) this._bsw.selected.delete(id);
+        else this._bsw.selected.add(id);
+        this.renderBatchStorageWorkbench();
+      },
+      bswSelectAllShown(selectAll) {
+        if (!this._bsw) return;
+        const shown = this.getBswFilteredItems();
+        if (selectAll) shown.forEach(it => this._bsw.selected.add(it.id));
+        else this._bsw.selected.clear();
+        this.renderBatchStorageWorkbench();
+      },
+      applyBatchStorageWorkbench() {
+        const st = this._bsw;
+        if (!st || st.selected.size === 0) return;
+        const sg = String(st.storage || '').trim();
+        const loc = String(st.location || '').trim();
+        const cond = String(st.condition || '').trim();
+        if (!sg && !loc && !cond) {
+          this.toast('請先填寫「目標收納方式」或「具體收納位置」！', 'warn');
+          return;
+        }
+        this.pushUndo(`批量收納歸位至「${[sg, loc].filter(Boolean).join(' · ')}」`);
+        if (sg && !this.getAllStorages().includes(sg)) {
+          this.addVocabTerm('storages', sg);
+        }
+        let count = 0;
+        const nowIso = new Date().toISOString();
+        this.db.items.forEach(it => {
+          if (!st.selected.has(it.id)) return;
+          if (sg) it.storage = sg;
+          if (loc) it.storageLocation = loc;
+          if (cond) it.condition = cond;
+          it.updatedAt = nowIso;
+          count++;
+        });
+        st.selected.clear();
+        this.persistDb(`批量收納歸位 ${count} 筆：${[sg, loc].filter(Boolean).join(' · ')}`);
+        this.renderAll();
+        this.renderBatchStorageWorkbench();
+        this.toast(`📦 已將 ${count} 筆周邊歸位至「${[sg, loc].filter(Boolean).join(' · ')}」！`);
       },
 
       // =====================================================================
@@ -10924,13 +11488,15 @@
         if (this.selectedIds.size === 0) return;
         const allSources = this.getAllSources();
         const allStyles = this.getAllStyleTags();
+        const allStorages = this.getAllStorages();
+        const existingLocs = this.getExistingStorageLocations();
         const illustrators = [...new Set(this.db.items.map(i => i.illustrator).filter(Boolean).concat(this.db.meta.illustrators || []))];
         const circles = [...new Set(this.db.items.map(i => i.circle).filter(Boolean).concat(this.db.meta.circles || []))];
         document.getElementById('modal-root').innerHTML = `
           <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
             <div class="modal-panel w-full max-w-lg p-4 space-y-3 text-xs">
               <div class="flex items-center justify-between">
-                <h3 class="font-bold text-sm">✏️ 批次修改已選取的 ${this.selectedIds.size} 筆周邊（R6 #15）</h3>
+                <h3 class="font-bold text-sm">✏️ 批次修改已選取的 ${this.selectedIds.size} 筆周邊</h3>
                 <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-0.5 px-2">✕</button>
               </div>
               <div class="max-h-[65vh] overflow-y-auto space-y-2.5 pr-0.5">
@@ -10974,15 +11540,34 @@
                     ${allStyles.map(s => `<option value="${U.esc(s.name)}">${s.icon} ${U.esc(s.name)}</option>`).join('')}
                   </select>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <div>
-                    <label class="block font-bold mb-1">修改收納方式（留空不改）</label>
-                    <input id="be-storage" list="dl-storages" placeholder="留空不改" class="ui-input w-full" />
+                <div class="p-2.5 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
+                  <div class="font-bold">🗄️ 批次指定收納方式與具體位置（點膠囊一鍵帶入）</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-[10px] text-muted mb-0.5">收納方式（留空不改）</label>
+                      <input id="be-storage" list="dl-be-storages" placeholder="留空不改" class="ui-input w-full" />
+                      <datalist id="dl-be-storages">${allStorages.map(s => `<option value="${U.esc(s)}">`).join('')}</datalist>
+                    </div>
+                    <div>
+                      <label class="block text-[10px] text-muted mb-0.5">具體收納位置（留空不改）</label>
+                      <input id="be-loc" list="dl-be-locs" placeholder="留空不改（例：書櫃 A 層）" class="ui-input w-full" />
+                      <datalist id="dl-be-locs">${existingLocs.map(x => `<option value="${U.esc(x.loc)}">`).join('')}</datalist>
+                    </div>
                   </div>
-                  <div>
-                    <label class="block font-bold mb-1">修改具體收納位置（留空不改）</label>
-                    <input id="be-loc" placeholder="留空不改" class="ui-input w-full" />
+                  <div class="flex flex-wrap gap-1">
+                    ${allStorages.slice(0, 8).map(s => {
+                      const safeS = U.esc(s).replace(/'/g, "\\'");
+                      return `<button type="button" onclick="document.getElementById('be-storage').value='${safeS}'" class="ui-chip text-[10px] cursor-pointer hover:opacity-80">${U.esc(s)}</button>`;
+                    }).join('')}
                   </div>
+                  ${existingLocs.length > 0 ? `
+                  <div class="flex flex-wrap gap-1 pt-1 border-t" style="border-color: var(--border);">
+                    <span class="text-[10px] text-muted">既有位置：</span>
+                    ${existingLocs.slice(0, 6).map(x => {
+                      const safeL = U.esc(x.loc).replace(/'/g, "\\'");
+                      return `<button type="button" onclick="document.getElementById('be-loc').value='${safeL}'" class="ui-chip text-[10px] cursor-pointer hover:opacity-80">📍 ${U.esc(x.loc)}</button>`;
+                    }).join('')}
+                  </div>` : ''}
                 </div>
               </div>
               <div class="flex justify-end gap-2 pt-2 border-t" style="border-color: var(--border);">
@@ -11395,16 +11980,40 @@
                 </div>
               </div>
 
-              <!-- R7 #2 表單進階欄位顯示／隱藏自訂開關（JAN 條碼預設隱藏，跨裝置同步） -->
-              <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
-                <div class="font-bold">📋 新增／編輯表單欄位顯示開關（#2・不常用的直接隱藏）</div>
-                <div class="text-[11px] text-muted">取消勾選後，該欄位將從表單與詳情頁隱藏（不影響既有歷史資料），並自動同步至雲端。</div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-1">
-                  ${FORM_FIELD_TOGGLES.map(ft => `
-                    <label class="inline-flex items-center gap-1.5 p-1.5 rounded-lg border cursor-pointer text-[11px]" style="border-color: var(--border); background: var(--surface);">
-                      <input type="checkbox" ${this.isFormFieldEnabled(ft.key) ? 'checked' : ''} onchange="App.toggleFormField('${ft.key}', this.checked)" class="accent-[var(--accent)]" />
-                      <span>${U.esc(ft.label)}</span>
-                    </label>`).join('')}
+              <!-- R7 #2 + v2.5.1 表單進階欄位顯示開關與「▸ 更多細節」區塊拖拉排序（自動同步雲端） -->
+              <div class="p-3 rounded-xl border space-y-3" style="border-color: var(--border); background: var(--card);">
+                <div class="space-y-1.5">
+                  <div class="font-bold">📋 新增／編輯表單欄位顯示開關（不常用的直接隱藏）</div>
+                  <div class="text-[11px] text-muted">取消勾選後，該欄位將從表單與詳情頁隱藏（不影響既有歷史資料），並自動同步至雲端。</div>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-1">
+                    ${FORM_FIELD_TOGGLES.map(ft => `
+                      <label class="inline-flex items-center gap-1.5 p-1.5 rounded-lg border cursor-pointer text-[11px]" style="border-color: var(--border); background: var(--surface);">
+                        <input type="checkbox" ${this.isFormFieldEnabled(ft.key) ? 'checked' : ''} onchange="App.toggleFormField('${ft.key}', this.checked)" class="accent-[var(--accent)]" />
+                        <span>${U.esc(ft.label)}</span>
+                      </label>`).join('')}
+                  </div>
+                </div>
+                <div class="pt-2.5 border-t space-y-2" style="border-color: var(--border);">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div class="font-bold text-xs">☰ 表單「▸ 更多細節」區塊順序（按住 ☰ 拖拉調整・自動同步雲端）</div>
+                      <div class="text-[11px] text-muted">外部來源連結已常駐於細節區上方；這裡可自由把常用的區塊往前拉、不常填的（如收納方式）往後放。</div>
+                    </div>
+                    <button type="button" onclick="App.resetDetailSectionOrder()" class="ui-btn text-[10px] py-1 px-2 shrink-0">↺ 還原預設順序</button>
+                  </div>
+                  <div id="detail-order-dnd-list" data-scroll-key="detail-order-list" data-dnd-kind="detailOrder" class="space-y-1">
+                    ${this.getDetailSectionOrder().map((key, idx) => {
+                      const meta = DETAIL_SECTION_META[key] || { label: key };
+                      return `
+                        <div class="dnd-row flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border" draggable="true" data-dnd-idx="${idx}" data-sec-key="${key}" style="border-color: var(--border); background: var(--surface);">
+                          <div class="flex items-center gap-2 min-w-0">
+                            <span class="drag-handle px-1.5 py-0.5 text-muted hover:text-ink select-none shrink-0 text-sm leading-none" style="touch-action:none; cursor:grab;" title="按住上下拖拉排序">☰</span>
+                            <span class="text-[10px] font-mono text-muted w-5 shrink-0">#${idx + 1}</span>
+                            <span class="font-semibold truncate">${U.esc(meta.label)}</span>
+                          </div>
+                        </div>`;
+                    }).join('')}
+                  </div>
                 </div>
               </div>
 
@@ -11802,13 +12411,13 @@
           restoreScroll();
           requestAnimationFrame(restoreScroll);
         }
-        // R8 核心 A + #8 綁定電腦滑鼠與手機觸控 ☰ 拖拉排序
-        if (activeTab === 'taxonomy') this.bindDragReorderLists();
+        // R8 核心 A + #8 + v2.5.1 綁定電腦滑鼠與手機觸控 ☰ 拖拉排序
+        if (activeTab === 'taxonomy' || activeTab === 'appearance') this.bindDragReorderLists();
       },
 
-      // R8 核心 A + #8 電腦滑鼠 + 手機單指觸控 ☰ 拖拉排序引擎
+      // R8 核心 A + #8 + v2.5.1 電腦滑鼠 + 手機單指觸控 ☰ 拖拉排序引擎
       bindDragReorderLists() {
-        const lists = document.querySelectorAll('#vocab-dnd-list, #member-order-dnd-list');
+        const lists = document.querySelectorAll('#vocab-dnd-list, #member-order-dnd-list, #detail-order-dnd-list');
         lists.forEach(listEl => {
           const kind = listEl.dataset.dndKind;
           const cat = listEl.dataset.dndCat || '';
@@ -11825,9 +12434,9 @@
           };
           const commitReorder = (from, to) => {
             if (from < 0 || to < 0 || from === to) return;
-            if (kind === 'vocab') this.reorderVocabTerm(cat, from, to);
-            else if (kind === 'memberOrder') this.reorderCustomMember(from, to);
-            this.openSettings('taxonomy');
+            if (kind === 'vocab') { this.reorderVocabTerm(cat, from, to); this.openSettings('taxonomy'); }
+            else if (kind === 'memberOrder') { this.reorderCustomMember(from, to); this.openSettings('taxonomy'); }
+            else if (kind === 'detailOrder') { this.reorderDetailSections(from, to); this.openSettings('appearance'); }
           };
 
           listEl.querySelectorAll('.dnd-row').forEach(row => {
@@ -12552,6 +13161,8 @@
           typeSizeModes: { ...(cMeta.typeSizeModes || {}), ...(lMeta.typeSizeModes || {}) },
           customPaperSizes: Array.from(new Map([...(cMeta.customPaperSizes || []), ...(lMeta.customPaperSizes || [])].filter(x => x && x.code).map(x => [x.code, x])).values()),
           customCardSizes: Array.from(new Map([...(cMeta.customCardSizes || []), ...(lMeta.customCardSizes || [])].filter(x => x && x.code).map(x => [x.code, x])).values()),
+          sellerRates: { ...(cMeta.sellerRates || {}), ...(lMeta.sellerRates || {}) },
+          detailSectionOrder: lMeta.detailSectionOrder || cMeta.detailSectionOrder || [...DEFAULT_DETAIL_SECTION_ORDER],
           defaultCondition: lMeta.defaultCondition || cMeta.defaultCondition || '展示中',
           defaultStorage: lMeta.defaultStorage ?? cMeta.defaultStorage ?? '',
           vocabOverrides: { ...(cMeta.vocabOverrides || {}), ...(lMeta.vocabOverrides || {}) },
