@@ -597,7 +597,7 @@
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 min-w-0">
                 <h1 class="text-sm md:text-base font-bold truncate leading-tight">Hololive 周邊盤點系統</h1>
-                <button type="button" id="header-version-badge" onclick="App.openChangelogModal()" class="shrink-0 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full border hover:opacity-80 transition" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="查看系統版本與更新日誌">v2.5.1</button>
+                <button type="button" id="header-version-badge" onclick="App.openChangelogModal()" class="shrink-0 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full border hover:opacity-80 transition" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="查看系統版本與更新日誌">v2.5.2</button>
               </div>
               <div class="flex items-center gap-1.5 text-[11px] text-muted truncate">
                 <button type="button" onclick="App.openSettings('sync')" id="sync-status-pill" class="inline-flex items-center gap-1 hover:underline" title="檢視同步狀態與切換資料庫">
@@ -1091,9 +1091,20 @@
     // =====================================================================
     // R9 版本號管理、更新日誌與 4 模式尺寸系統常數
     // =====================================================================
-    const APP_VERSION = 'v2.5.1';
-    const APP_UPDATED_AT = '2026-12-20';
+    const APP_VERSION = 'v2.5.2';
+    const APP_UPDATED_AT = '2026-12-22';
     const CHANGELOG = [
+      {
+        version: 'v2.5.2',
+        date: '2026-12-22',
+        highlights: [
+          '🔧 修正「設定中心」與「教學手冊」頂部分頁列在 Flex 排版下被壓扁截斷的問題，維持固定完整高度僅橫向滑動',
+          '👁️ 設定中心「寫入密鑰（WRITE_KEY）」輸入框新增顯示／隱藏切換鈕，方便核對密鑰內容',
+          '🎨 統一詞條管理中心新增「🎨 繪師」與「🏠 社團」頁籤，完整支援逗號批次新增、改名同步校正舊商品、刪除、拖拉排序與使用筆數統計',
+          '📌 修正新增／編輯表單勾選成員時清單跳回頂部的問題，連續複選 EN／ID 等成員完全零跳頂',
+          '🏷️ 表單成員選擇區新增「期生篩選」下拉選單與「＋全選本期」一鍵全選按鈕（可與關鍵字快搜同時運作）'
+        ]
+      },
       {
         version: 'v2.5.1',
         date: '2026-12-20',
@@ -3399,7 +3410,7 @@
         restore();
         requestAnimationFrame(restore);
       },
-      // R8 #2 計算六大詞條在目前資料庫中的使用次數
+      // R8 #2 + v2.5.2 計算全系統八大詞條（含繪師／社團）在目前資料庫中的使用次數
       getVocabUsageCounts(cat) {
         const map = {};
         const inc = (k) => { if (k) map[k] = (map[k] || 0) + 1; };
@@ -3410,6 +3421,8 @@
           else if (cat === 'styles') this.getItemStyleTags(it).forEach(inc);
           else if (cat === 'specials') (it.specials || []).forEach(inc);
           else if (cat === 'storages') inc(it.storage);
+          else if (cat === 'illustrators') inc(it.illustrator);
+          else if (cat === 'circles') inc(it.circle);
         });
         return map;
       },
@@ -3419,6 +3432,7 @@
         if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= list.length || toIdx >= list.length) return;
         const [moved] = list.splice(fromIdx, 1);
         list.splice(toIdx, 0, moved);
+        this.syncCreatorMetaFromVocab(cat);
         this.persistDb('拖拉調整詞條排序');
         this.renderAll();
       },
@@ -3543,6 +3557,7 @@
           added.push(name);
         });
         if (added.length > 0) {
+          this.syncCreatorMetaFromVocab(cat);
           this.persistDb(`批次新增詞條：${added.join('、')}`);
           this.renderAll();
         }
@@ -3901,7 +3916,7 @@
           return m ? m.nick : id;
         }).join('、');
       },
-      // R7 #1 統一詞條引擎（官方來源 / 同人場次 / 周邊類型 / 造型標籤 / 特殊屬性 / 收納方式 全部可增改刪排＋還原預設）
+      // R7 #1 + v2.5.2 統一詞條引擎（官方來源 / 同人場次 / 周邊類型 / 造型標籤 / 特殊屬性 / 收納方式 / 繪師 / 社團 全部可增改刪排＋還原預設）
       getDefaultVocab(cat) {
         if (cat === 'officialSources') return [...new Set(DEFAULT_SOURCES_OFFICIAL.concat(this.db.meta.customSourcesOfficial || []))];
         if (cat === 'doujinSources') {
@@ -3923,6 +3938,12 @@
         }
         if (cat === 'specials') return [...SPECIAL_ATTRS];
         if (cat === 'storages') return [...new Set(DEFAULT_STORAGES.concat(this.db.meta.customStorages || []))];
+        if (cat === 'illustrators') {
+          return [...new Set([...(this.db.meta.illustrators || []), ...(this.db.items || []).map(i => i.illustrator)].map(s => String(s || '').trim()).filter(Boolean))];
+        }
+        if (cat === 'circles') {
+          return [...new Set([...(this.db.meta.circles || []), ...(this.db.items || []).map(i => i.circle)].map(s => String(s || '').trim()).filter(Boolean))];
+        }
         return [];
       },
       getVocabList(cat) {
@@ -3936,6 +3957,25 @@
           this.db.meta.vocabOverrides[cat] = JSON.parse(JSON.stringify(this.getDefaultVocab(cat)));
         }
         return this.db.meta.vocabOverrides[cat];
+      },
+      syncCreatorMetaFromVocab(cat) {
+        if (cat === 'illustrators' || cat === 'circles') {
+          this.db.meta[cat] = [...new Set(this.getVocabList(cat).map(s => String(s || '').trim()).filter(Boolean))];
+        }
+      },
+      rememberCreatorVocab(cat, rawName) {
+        const name = String(rawName || '').trim();
+        if (!name || (cat !== 'illustrators' && cat !== 'circles')) return;
+        this.db.meta[cat] = Array.isArray(this.db.meta[cat]) ? this.db.meta[cat] : [];
+        if (!this.db.meta[cat].includes(name)) this.db.meta[cat].push(name);
+        const ov = this.db.meta.vocabOverrides;
+        if (ov && Array.isArray(ov[cat]) && !ov[cat].includes(name)) ov[cat].push(name);
+      },
+      getAllIllustrators() {
+        return [...new Set(this.getVocabList('illustrators').map(s => String(s || '').trim()).filter(Boolean))];
+      },
+      getAllCircles() {
+        return [...new Set(this.getVocabList('circles').map(s => String(s || '').trim()).filter(Boolean))];
       },
       getAllTypes() {
         return this.getVocabList('types').map(t => typeof t === 'string' ? { name: t, icon: '📦' } : t);
@@ -3997,7 +4037,7 @@
         const list = [...new Set(DEFAULT_CURRENCIES.concat(this.db.meta.customCurrencies || []))];
         return list.sort((a, b) => (counts[b] || 0) - (counts[a] || 0));
       },
-      // R7 #1/#5 詞條管理動作（新增、改名＋批次更新舊商品、移動排序、刪除、還原預設）
+      // R7 #1/#5 + v2.5.2 詞條管理動作（新增、改名＋批次更新舊商品、移動排序、刪除、還原預設，含繪師／社團）
       addVocabTerm(cat, rawName, icon = '') {
         const name = String(rawName || '').trim();
         if (!name) return false;
@@ -4010,6 +4050,7 @@
           if (list.includes(name)) return false;
           list.push(name);
         }
+        this.syncCreatorMetaFromVocab(cat);
         this.persistDb(`新增詞條：${name}`);
         this.renderAll();
         return true;
@@ -4018,12 +4059,13 @@
         const list = this.ensureVocabOverride(cat);
         const isObj = (cat === 'types' || cat === 'styles');
         this.db.meta.vocabOverrides[cat] = list.filter(x => (isObj ? x.name : x) !== name);
-        // 若是來源詞條，同步清理舊自訂陣列避免混淆
+        // 若是來源或創作者詞條，同步清理對應陣列避免殘留
         if (cat === 'officialSources') this.db.meta.customSourcesOfficial = (this.db.meta.customSourcesOfficial || []).filter(x => x !== name);
         if (cat === 'doujinSources') {
           this.db.meta.customSourcesDoujin = (this.db.meta.customSourcesDoujin || []).filter(x => x !== name);
           this.db.meta.customSources = (this.db.meta.customSources || []).filter(x => x !== name);
         }
+        this.syncCreatorMetaFromVocab(cat);
         this.persistDb(`移除詞條：${name}`);
         this.renderAll();
       },
@@ -4032,6 +4074,7 @@
         const nIdx = idx + delta;
         if (nIdx < 0 || nIdx >= list.length) return;
         [list[idx], list[nIdx]] = [list[nIdx], list[idx]];
+        this.syncCreatorMetaFromVocab(cat);
         this.persistDb(`調整詞條排序`);
         this.renderAll();
       },
@@ -4042,10 +4085,12 @@
         const isObj = (cat === 'types' || cat === 'styles');
         const idx = list.findIndex(x => (isObj ? x.name : x) === oldName);
         if (idx >= 0) {
-          if (isObj) list[idx] = { ...list[idx], name: clean };
+          const dupExists = list.some((x, i) => i !== idx && (isObj ? x.name : x) === clean);
+          if (dupExists) list.splice(idx, 1);
+          else if (isObj) list[idx] = { ...list[idx], name: clean };
           else list[idx] = clean;
         }
-        // R7 #5 同步批次校正已建檔舊商品
+        // R7 #5 + v2.5.2 同步批次校正已建檔舊商品（含繪師／社團與 creatorLinks 主頁記憶）
         let affected = 0;
         if (cascadeItems) {
           this.db.items.forEach(it => {
@@ -4063,6 +4108,10 @@
               hit = true;
             } else if (cat === 'storages' && it.storage === oldName) {
               it.storage = clean; hit = true;
+            } else if (cat === 'illustrators' && it.illustrator === oldName) {
+              it.illustrator = clean; hit = true;
+            } else if (cat === 'circles' && it.circle === oldName) {
+              it.circle = clean; hit = true;
             }
             if (hit) { it.updatedAt = new Date().toISOString(); affected++; }
           });
@@ -4073,14 +4122,34 @@
         if (cat === 'storages' && this.db.meta.defaultStorage === oldName) {
           this.db.meta.defaultStorage = clean;
         }
+        if ((cat === 'illustrators' || cat === 'circles') && this.db.meta.creatorLinks && typeof this.db.meta.creatorLinks === 'object') {
+          const links = this.db.meta.creatorLinks;
+          const pref = cat === 'illustrators' ? 'i:' : 'c:';
+          const oldKey = pref + oldName;
+          const newKey = pref + clean;
+          if (links[oldKey]) {
+            const prevNew = links[newKey] || {};
+            links[newKey] = { ...links[oldKey], ...prevNew, url: prevNew.url || links[oldKey].url || '' };
+            delete links[oldKey];
+          }
+          Object.keys(links).forEach(k => {
+            if (cat === 'illustrators' && links[k] && links[k].illustrator === oldName) links[k].illustrator = clean;
+            if (cat === 'circles' && links[k] && links[k].circle === oldName) links[k].circle = clean;
+          });
+        }
+        this.syncCreatorMetaFromVocab(cat);
         this.persistDb(`詞條改名：${oldName} → ${clean}${affected ? `（同步更新 ${affected} 筆商品）` : ''}`);
         this.renderAll();
         return affected;
       },
       restoreVocabDefaults(cat) {
-        if (!confirm('確定要將此分類詞條還原為系統預設清單嗎？（不會影響您已建檔的商品資料）')) return;
+        const msg = (cat === 'illustrators' || cat === 'circles')
+          ? '確定要重新從所有已建檔商品掃描並同步繪師／社團清單嗎？（不會刪除商品資料）'
+          : '確定要將此分類詞條還原為系統預設清單嗎？（不會影響您已建檔的商品資料）';
+        if (!confirm(msg)) return;
         this.db.meta.vocabOverrides = this.db.meta.vocabOverrides || {};
         this.db.meta.vocabOverrides[cat] = null;
+        this.syncCreatorMetaFromVocab(cat);
         this.persistDb(`還原詞條預設：${cat}`);
         this.renderAll();
       },
@@ -6957,16 +7026,20 @@
         if (!f) return;
         const root = document.getElementById('modal-root');
 
-        // 記住目前捲動位置與「更多細節」展開狀態，徹底防止表單操作到一半跳回頂部！
+        // 記住目前捲動位置（含成員清單內部捲動）、成員期生篩選與「更多細節」展開狀態，徹底防止表單操作到一半跳回頂部！
         const prevScrollEl = document.getElementById('item-form-scroll-body');
         const prevScrollTop = prevScrollEl ? prevScrollEl.scrollTop : 0;
+        const prevMemberChipsEl = document.getElementById('fm-member-chips');
+        const prevMemberChipsScrollTop = prevMemberChipsEl ? prevMemberChipsEl.scrollTop : 0;
         const prevDetailsEl = document.getElementById('item-form-more-details');
         const prevDetailsOpen = prevDetailsEl ? prevDetailsEl.open : !f.isNew;
         const prevMemberQ = document.getElementById('fm-member-search')?.value || '';
+        const prevMemberGen = document.getElementById('fm-member-gen-filter')?.value || '';
 
         const quickMode = !!this.prefs.quickEntryMode;
         const uploadQ = this.prefs.uploadQuality || 1000;
         const allMembers = this.getSortedMembersForPicker();
+        const visibleGens = this.getVisibleGens();
         const pinned = new Set(this.db.meta.pinnedMembers || []);
         const pinnedStyles = new Set(this.db.meta.pinnedStyles || ['雙馬尾', '馬尾']);
         const combos = this.db.meta.memberCombos || [];
@@ -6977,8 +7050,8 @@
         const storages = this.getAllStorages();
         const currencies = this.getAllCurrencies();
         const templates = this.db.meta.templates || [];
-        const illustrators = [...new Set(this.db.items.map(i => i.illustrator).filter(Boolean).concat(this.db.meta.illustrators || []))];
-        const circles = [...new Set(this.db.items.map(i => i.circle).filter(Boolean).concat(this.db.meta.circles || []))];
+        const illustrators = this.getAllIllustrators();
+        const circles = this.getAllCircles();
         const sellers = [...new Set(this.db.items.map(i => i.seller).filter(Boolean).concat(this.db.meta.sellers || []))];
 
         const typeNames = types.map(t => t.name);
@@ -7127,11 +7200,18 @@
                     <input id="fm-name" type="text" value="${U.esc(f.name)}" oninput="App._editingForm.name=this.value; App._editingForm.autoName=false;" placeholder="例：空媽雙馬尾立牌" class="ui-input w-full font-semibold" />
                   </div>
 
-                  <!-- 成員複選（含 R7 #8 常用成員組合／CP 快捷鈕 + 多語快搜） -->
+                  <!-- 成員複選（含期生篩選＋全選本期、R7 #8 常用成員組合／CP 快捷鈕＋多語快搜） -->
                   <div class="space-y-1.5">
-                    <div class="flex items-center justify-between gap-2">
-                      <label class="text-xs font-bold">成員（複選，自動帶入分部）</label>
-                      <input type="text" id="fm-member-search" value="${U.esc(prevMemberQ)}" placeholder="快搜暱稱/日英文..." oninput="App.filterFormMemberChips(this.value)" class="ui-input text-[11px] py-0.5 px-2 w-36" />
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                      <label class="text-xs font-bold shrink-0">成員（複選，自動帶入分部）</label>
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <select id="fm-member-gen-filter" onchange="App.onFormMemberGenChange(this.value)" class="ui-input text-[11px] py-0.5 px-1.5 max-w-[150px]" title="依期生篩選成員">
+                          <option value="">🏷️ 全部期生</option>
+                          ${visibleGens.map(g => `<option value="${U.esc(g)}" ${prevMemberGen === g ? 'selected' : ''}>${U.esc(g)}</option>`).join('')}
+                        </select>
+                        <button type="button" id="fm-select-gen-all-btn" onclick="App.selectAllFormGenMembers()" class="ui-btn ui-btn-accent text-[11px] py-0.5 px-2 shrink-0 ${prevMemberGen ? '' : 'hidden'}" title="一次勾選目前篩選期生的全部成員">＋全選本期</button>
+                        <input type="text" id="fm-member-search" value="${U.esc(prevMemberQ)}" placeholder="快搜暱稱/日英文..." oninput="App.filterFormMemberChips()" class="ui-input text-[11px] py-0.5 px-2 w-32 sm:w-36" />
+                      </div>
                     </div>
                     ${combos.length > 0 ? `
                       <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
@@ -7139,11 +7219,11 @@
                         ${combos.map(c => `<button type="button" onclick="App.applyMemberCombo('${U.esc(c.id)}')" class="ui-chip text-[10px] shrink-0 cursor-pointer hover:opacity-80">⚡ ${U.esc(c.name)}</button>`).join('')}
                         ${f.memberIds.length >= 2 ? `<button type="button" onclick="App.saveCurrentMembersAsCombo()" class="text-[10px] underline shrink-0 ml-1" style="color:var(--accent);">＋存為組合</button>` : ''}
                       </div>` : ''}
-                    <div id="fm-member-chips" class="flex flex-wrap gap-1 max-h-28 overflow-y-auto p-2 rounded-xl border" style="border-color: var(--border); background: var(--card);">
+                    <div id="fm-member-chips" data-scroll-key="fm-member-chips" class="flex flex-wrap gap-1 max-h-28 overflow-y-auto p-2 rounded-xl border" style="border-color: var(--border); background: var(--card);">
                       ${allMembers.map(m => {
                         const sel = f.memberIds.includes(m.id);
                         const hay = [m.id, m.name, m.en, m.nick, m.gen, ...(m.aliases || [])].join(' ').toLowerCase();
-                        return `<button type="button" data-mhay="${U.esc(hay)}" onclick="App.toggleFormMember('${U.esc(m.id)}')" class="ui-chip text-[11px] cursor-pointer ${sel ? 'ui-chip-active' : ''}">${pinned.has(m.id) ? '📌' : ''}${U.esc(m.nick)}${m.graduated ? '🎓' : ''}</button>`;
+                        return `<button type="button" data-mhay="${U.esc(hay)}" data-mgen="${U.esc(m.gen)}" onclick="App.toggleFormMember('${U.esc(m.id)}')" class="ui-chip text-[11px] cursor-pointer ${sel ? 'ui-chip-active' : ''}">${pinned.has(m.id) ? '📌' : ''}${U.esc(m.nick)}${m.graduated ? '🎓' : ''}</button>`;
                       }).join('')}
                     </div>
                     ${!quickMode ? `
@@ -7613,10 +7693,16 @@
             </div>
           </div>`;
 
-        // 還原捲動位置與成員快搜過濾（絕不跳回頂部！）
-        const nextScrollEl = document.getElementById('item-form-scroll-body');
-        if (nextScrollEl && prevScrollTop > 0) nextScrollEl.scrollTop = prevScrollTop;
-        if (prevMemberQ) this.filterFormMemberChips(prevMemberQ);
+        // 還原捲動位置（外層表單＋內部成員清單 #fm-member-chips）與成員期生／快搜過濾（絕不跳回頂部！）
+        if (prevMemberQ || prevMemberGen) this.filterFormMemberChips();
+        const restoreFormScrolls = () => {
+          const nextScrollEl = document.getElementById('item-form-scroll-body');
+          if (nextScrollEl && prevScrollTop > 0) nextScrollEl.scrollTop = prevScrollTop;
+          const nextMemberChipsEl = document.getElementById('fm-member-chips');
+          if (nextMemberChipsEl && prevMemberChipsScrollTop > 0) nextMemberChipsEl.scrollTop = prevMemberChipsScrollTop;
+        };
+        restoreFormScrolls();
+        requestAnimationFrame(restoreFormScrolls);
       },
 
       setQuickEntryMode(on) {
@@ -7685,11 +7771,35 @@
         if (f.autoName) this.syncAutoFieldsOnForm(f);
         this.renderItemFormModal();
       },
-      filterFormMemberChips(q) {
-        const kw = q.trim().toLowerCase();
+      filterFormMemberChips(qArg) {
+        const kw = String(qArg !== undefined ? qArg : (document.getElementById('fm-member-search')?.value || '')).trim().toLowerCase();
+        const gen = document.getElementById('fm-member-gen-filter')?.value || '';
         document.querySelectorAll('#fm-member-chips [data-mhay]').forEach(el => {
-          el.classList.toggle('hidden', kw && !el.dataset.mhay.includes(kw));
+          const hideByKw = !!(kw && !el.dataset.mhay.includes(kw));
+          const hideByGen = !!(gen && el.dataset.mgen !== gen);
+          el.classList.toggle('hidden', hideByKw || hideByGen);
         });
+        const allBtn = document.getElementById('fm-select-gen-all-btn');
+        if (allBtn) allBtn.classList.toggle('hidden', !gen);
+      },
+      onFormMemberGenChange() {
+        this.filterFormMemberChips();
+        const chipsEl = document.getElementById('fm-member-chips');
+        if (chipsEl) chipsEl.scrollTop = 0;
+      },
+      selectAllFormGenMembers() {
+        const f = this._editingForm;
+        const gen = document.getElementById('fm-member-gen-filter')?.value || '';
+        if (!f || !gen) return;
+        const genMembers = this.getAllMembers(false).filter(m => m.gen === gen);
+        if (genMembers.length === 0) {
+          this.toast('此期生目前沒有可選成員', 'warn');
+          return;
+        }
+        f.memberIds = [...new Set([...(f.memberIds || []), ...genMembers.map(m => m.id)])];
+        this.syncAutoFieldsOnForm(f);
+        this.renderItemFormModal();
+        this.toast(`✅ 已全選「${gen}」全部 ${genMembers.length} 位成員！`);
       },
       toggleFormMember(id) {
         const f = this._editingForm;
@@ -8980,9 +9090,8 @@
         if (f.source) this.addSourceByOrigin(f.source, f.origin || '官方');
         if (f.storage && !this.getAllStorages().includes(f.storage)) this.db.meta.customStorages.push(f.storage);
         if (f.currency && !this.getAllCurrencies().includes(f.currency)) this.db.meta.customCurrencies.push(f.currency);
-        if (f.illustrator && !(this.db.meta.illustrators || []).includes(f.illustrator)) this.db.meta.illustrators.push(f.illustrator);
-        this.db.meta.circles = this.db.meta.circles || [];
-        if (f.circle && !this.db.meta.circles.includes(f.circle)) this.db.meta.circles.push(f.circle);
+        if (f.illustrator) this.rememberCreatorVocab('illustrators', f.illustrator);
+        if (f.circle) this.rememberCreatorVocab('circles', f.circle);
         if (f.seller && !(this.db.meta.sellers || []).includes(f.seller)) this.db.meta.sellers.push(f.seller);
         if (f.illustrator || f.circle) this.saveCreatorLinkRecord(f.illustrator, f.circle, f.creatorUrl || '');
 
@@ -10404,11 +10513,11 @@
               <div class="grid grid-cols-2 gap-2">
                 <label class="block font-semibold">🎨 補填繪師
                   <input id="bp-illustrator" list="dl-bp-illus" placeholder="留空不變更" class="ui-input w-full text-xs mt-1" />
-                  <datalist id="dl-bp-illus">${(this.db.meta.illustrators || []).map(x => `<option value="${U.esc(x)}">`).join('')}</datalist>
+                  <datalist id="dl-bp-illus">${this.getAllIllustrators().map(x => `<option value="${U.esc(x)}">`).join('')}</datalist>
                 </label>
                 <label class="block font-semibold">🏠 補填社團
                   <input id="bp-circle" list="dl-bp-circles" placeholder="留空不變更" class="ui-input w-full text-xs mt-1" />
-                  <datalist id="dl-bp-circles">${(this.db.meta.circles || []).map(x => `<option value="${U.esc(x)}">`).join('')}</datalist>
+                  <datalist id="dl-bp-circles">${this.getAllCircles().map(x => `<option value="${U.esc(x)}">`).join('')}</datalist>
                 </label>
               </div>
               <div class="grid grid-cols-2 gap-2">
@@ -10469,6 +10578,8 @@
           it.updatedAt = nowIso;
           count++;
         });
+        if (illu) this.rememberCreatorVocab('illustrators', illu);
+        if (circle) this.rememberCreatorVocab('circles', circle);
         if (source && ed) this.rememberSourceEditionMode(source, this._bpMode || 'number');
         await this.persistDb(`批次補填 ${count} 筆周邊`);
         this.closeModal();
@@ -11490,8 +11601,8 @@
         const allStyles = this.getAllStyleTags();
         const allStorages = this.getAllStorages();
         const existingLocs = this.getExistingStorageLocations();
-        const illustrators = [...new Set(this.db.items.map(i => i.illustrator).filter(Boolean).concat(this.db.meta.illustrators || []))];
-        const circles = [...new Set(this.db.items.map(i => i.circle).filter(Boolean).concat(this.db.meta.circles || []))];
+        const illustrators = this.getAllIllustrators();
+        const circles = this.getAllCircles();
         document.getElementById('modal-root').innerHTML = `
           <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
             <div class="modal-panel w-full max-w-lg p-4 space-y-3 text-xs">
@@ -11588,9 +11699,8 @@
         const sg = document.getElementById('be-storage').value.trim();
         const loc = document.getElementById('be-loc').value.trim();
         if (src) this.addSourceByOrigin(src, org || '同人');
-        if (il && !(this.db.meta.illustrators || []).includes(il)) this.db.meta.illustrators.push(il);
-        this.db.meta.circles = this.db.meta.circles || [];
-        if (ci && !this.db.meta.circles.includes(ci)) this.db.meta.circles.push(ci);
+        if (il) this.rememberCreatorVocab('illustrators', il);
+        if (ci) this.rememberCreatorVocab('circles', ci);
         if (il || ci) this.saveCreatorLinkRecord(il, ci, '');
 
         this.pushUndo(`已批次修改 ${this.selectedIds.size} 筆周邊`);
@@ -11894,7 +12004,10 @@
                   </div>
                   <div>
                     <label class="block font-semibold mb-0.5">寫入密鑰（WRITE_KEY，與指令碼屬性相同）</label>
-                    <input id="cfg-write-key" type="password" value="${U.esc(prof.writeKey || '')}" placeholder="您設定的 WRITE_KEY" class="ui-input w-full text-xs font-mono" />
+                    <div class="flex items-center gap-1.5">
+                      <input id="cfg-write-key" type="password" value="${U.esc(prof.writeKey || '')}" placeholder="您設定的 WRITE_KEY" class="ui-input flex-1 text-xs font-mono" />
+                      <button type="button" id="cfg-write-key-toggle" onclick="App.toggleCfgWriteKeyVisibility()" class="ui-btn text-xs py-1.5 px-2.5 shrink-0" title="顯示或隱藏寫入密鑰" aria-label="顯示或隱藏寫入密鑰">👁️</button>
+                    </div>
                   </div>
                 </div>
                 <div class="flex flex-wrap gap-2 pt-1">
@@ -12054,8 +12167,11 @@
             { k: 'types', label: '📦 周邊類型' },
             { k: 'styles', label: '🎀 造型標籤' },
             { k: 'specials', label: '✨ 特殊屬性' },
-            { k: 'storages', label: '🗄️ 收納方式' }
+            { k: 'storages', label: '🗄️ 收納方式' },
+            { k: 'illustrators', label: '🎨 繪師' },
+            { k: 'circles', label: '🏠 社團' }
           ];
+          const isCreatorCat = (vCat === 'illustrators' || vCat === 'circles');
           const vList = this.getVocabList(vCat);
           const usageCounts = this.getVocabUsageCounts(vCat);
           const vSearch = String(this._vocabSearch || '').trim().toLowerCase();
@@ -12120,17 +12236,17 @@
                 </details>
               </div>
 
-              <!-- 🗂️ R7 #1 + R8 核心 A/B + #2 統一詞條管理中心（支援手機／電腦按住 ☰ 拖拉排序＋即時搜尋＋使用筆數＋零跳頂！） -->
+              <!-- 🗂️ R7 #1 + R8 核心 A/B + #2 + v2.5.2 統一詞條管理中心（支援八大分類含繪師／社團・手機／電腦按住 ☰ 拖拉排序＋即時搜尋＋使用筆數＋零跳頂！） -->
               <div class="p-3 rounded-xl border space-y-2.5" style="border-color: var(--border); background: var(--card);">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <div class="font-bold">🗂️ 全系統詞條管理中心（按住 ☰ 拖拉排序・全開放刪改！）</div>
                     <div class="text-[11px] text-muted">手機與電腦皆可按住左側 <strong>☰</strong> 直接上下拖拉排序（操作不跳頂）；標註使用筆數方便刪除未使用詞條。</div>
                   </div>
-                  <button type="button" onclick="App.restoreVocabDefaults('${vCat}'); App.openSettings('taxonomy');" class="ui-btn text-[10px] py-1 px-2">↺ 還原此類預設</button>
+                  <button type="button" onclick="App.restoreVocabDefaults('${vCat}'); App.openSettings('taxonomy');" class="ui-btn text-[10px] py-1 px-2">${isCreatorCat ? '↺ 重新掃描同步' : '↺ 還原此類預設'}</button>
                 </div>
 
-                <!-- 六大詞條分類切換頁籤 -->
+                <!-- 八大詞條分類切換頁籤（含繪師與社團） -->
                 <div class="flex flex-wrap gap-1">
                   ${vTabs.map(t => `
                     <button type="button" onclick="App.openVocabTab('${t.k}')" class="ui-chip text-[11px] cursor-pointer ${vCat === t.k ? 'ui-chip-active font-bold' : ''}">${t.label} (${this.getVocabList(t.k).length})</button>
@@ -12140,7 +12256,7 @@
                 <!-- 新增詞條列 ＋ 即時搜尋與未使用篩選 (#2・R9 #11 支援逗號一次新增多個) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   <div class="flex gap-1.5 flex-wrap sm:flex-nowrap">
-                    <input id="vocab-add-input" type="text" placeholder="可用逗號一次新增多個（例：眼鏡, 兔女郎）" class="ui-input flex-1 min-w-[140px] text-xs py-1" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.addVocabFromSettings('${vCat}');}" />
+                    <input id="vocab-add-input" type="text" placeholder="${vCat === 'illustrators' ? '可用逗號一次新增多位繪師（例：三嶋くろね, しぐれうい）' : (vCat === 'circles' ? '可用逗號一次新增多個社團（例：白もち桜, 桃豆こまもち）' : '可用逗號一次新增多個（例：眼鏡, 兔女郎）')}" class="ui-input flex-1 min-w-[140px] text-xs py-1" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.addVocabFromSettings('${vCat}');}" />
                     ${vCat === 'types' ? `
                       <select id="vocab-add-type-sizemode" class="ui-input text-[11px] py-1 px-1.5 shrink-0" title="指定新類型的預設尺寸模式">
                         ${SIZE_MODES.map(m => `<option value="${m.id}" ${m.id === 'dimension' ? 'selected' : ''}>${m.short}</option>`).join('')}
@@ -12156,6 +12272,7 @@
                   </div>
                 </div>
                 ${vCat === 'types' ? '<div class="text-[10px] text-muted">💡 可於右側下拉選單隨時調整每個周邊類型的預設尺寸輸入模式（紙類規格 / 卡片色紙 / 公分數 / 公仔比例），會自動同步雲端。</div>' : ''}
+                ${isCreatorCat ? '<div class="text-[10px] text-muted">💡 改名時可一併批次校正既有商品與創作者主頁記憶；拖拉排序會直接套用至表單自動補完清單順序。</div>' : ''}
 
                 <!-- 詞條清單（按住 ☰ 可拖拉排序＋保留捲動不跳頂） -->
                 <div id="vocab-dnd-list" data-scroll-key="vocab-list" data-dnd-kind="vocab" data-dnd-cat="${vCat}" class="max-h-64 overflow-y-auto space-y-1 pr-0.5">
@@ -12379,7 +12496,7 @@
         root.innerHTML = `
           <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
             <div class="modal-panel w-full max-w-3xl">
-              <div class="px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border);">
+              <div class="px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2 shrink-0" style="border-color: var(--border);">
                 <div class="flex items-center gap-2 flex-wrap">
                   <h2 class="font-bold text-sm md:text-base">⚙️ 系統設定與資料同步中心</h2>
                   <button type="button" onclick="App.openChangelogModal()" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border hover:opacity-80" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="查看更新日誌">${U.esc(APP_VERSION)}</button>
@@ -12391,8 +12508,8 @@
                   <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
                 </div>
               </div>
-              <div class="px-3 pt-2 border-b flex gap-1 overflow-x-auto no-scrollbar" style="border-color: var(--border);">
-                ${tabs.map(t => `<button type="button" onclick="App.openSettings('${t.k}')" class="px-3 py-2 text-xs font-bold border-b-2 shrink-0 ${activeTab === t.k ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-muted'}">${t.label}</button>`).join('')}
+              <div id="settings-tabs-bar" class="px-3 pt-2 border-b flex items-center gap-1 overflow-x-auto overflow-y-hidden no-scrollbar shrink-0" style="border-color: var(--border);">
+                ${tabs.map(t => `<button type="button" onclick="App.openSettings('${t.k}')" class="px-3 py-2 text-xs font-bold border-b-2 shrink-0 whitespace-nowrap leading-none ${activeTab === t.k ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-muted'}">${t.label}</button>`).join('')}
               </div>
               <div id="settings-scroll-body" class="p-4 flex-1 overflow-y-auto text-xs">${bodyHtml}</div>
             </div>
@@ -12607,6 +12724,14 @@
         if (this.activeProfileId === id) this.activeProfileId = this.profiles[0].id;
         this.saveProfiles();
         this.loadActiveProfileData().then(() => { this.renderAll(); this.openSettings('sync'); });
+      },
+      toggleCfgWriteKeyVisibility() {
+        const inp = document.getElementById('cfg-write-key');
+        const btn = document.getElementById('cfg-write-key-toggle');
+        if (!inp) return;
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        if (btn) btn.textContent = show ? '🙈' : '👁️';
       },
       async saveCloudConfig() {
         const prof = this.getActiveProfile();
@@ -13757,15 +13882,15 @@
         root.innerHTML = `
           <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
             <div class="modal-panel w-full max-w-3xl">
-              <div class="px-4 py-3 border-b flex items-center justify-between gap-2" style="border-color: var(--border);">
+              <div class="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border);">
                 <div class="flex items-center gap-2">
                   <h2 class="font-bold text-sm md:text-base">❓ 使用教學手冊與常見問題</h2>
                   <span class="text-[10px] font-mono px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">${U.esc(APP_VERSION)}</span>
                 </div>
                 <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
               </div>
-              <div class="px-3 pt-2 border-b flex gap-1 overflow-x-auto no-scrollbar" style="border-color: var(--border);">
-                ${tabs.map(t => `<button type="button" onclick="App.openGuideModal('${t.k}')" class="px-3 py-2 text-xs font-bold border-b-2 shrink-0 ${activeTab === t.k ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-muted'}">${t.label}</button>`).join('')}
+              <div class="px-3 pt-2 border-b flex items-center gap-1 overflow-x-auto overflow-y-hidden no-scrollbar shrink-0" style="border-color: var(--border);">
+                ${tabs.map(t => `<button type="button" onclick="App.openGuideModal('${t.k}')" class="px-3 py-2 text-xs font-bold border-b-2 shrink-0 whitespace-nowrap leading-none ${activeTab === t.k ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-muted'}">${t.label}</button>`).join('')}
               </div>
               <div class="p-4 flex-1 overflow-y-auto text-xs">${bodyHtml}</div>
             </div>
