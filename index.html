@@ -597,7 +597,7 @@
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 min-w-0">
                 <h1 class="text-sm md:text-base font-bold truncate leading-tight">Hololive 周邊盤點系統</h1>
-                <button type="button" id="header-version-badge" onclick="App.openChangelogModal()" class="shrink-0 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full border hover:opacity-80 transition" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="查看系統版本與更新日誌">v2.5.2</button>
+                <button type="button" id="header-version-badge" onclick="App.openChangelogModal()" class="shrink-0 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full border hover:opacity-80 transition" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="查看系統版本與更新日誌">v2.5.3</button>
               </div>
               <div class="flex items-center gap-1.5 text-[11px] text-muted truncate">
                 <button type="button" onclick="App.openSettings('sync')" id="sync-status-pill" class="inline-flex items-center gap-1 hover:underline" title="檢視同步狀態與切換資料庫">
@@ -1088,12 +1088,125 @@
       { id: 'hako', name: '箱推／全員集合', en: 'Group / All Members', nick: '箱推', aliases: ['全員', '團體', 'Hololive', '箱'], gen: '箱推 / 全員', branch: 'ALL', color: '#0ea5e9' }
     ];
 
+    // v2.5.3 內建各成員官方角色設計親媽／爸爸對照表（原名為主＋常見社團，全部可於設定自由編輯並同步雲端）
+    const DEFAULT_MEMBER_MAMAS = {
+      // JP 0期
+      sora: { illustrator: 'おるだん', circle: 'Amaretto', url: '' },
+      roboco: { illustrator: 'kuromaru9', circle: '', url: '' },
+      miko: { illustrator: 'おるだん', circle: 'Amaretto', url: '' },
+      suisei: { illustrator: '手島nari', circle: '', url: '' },
+      azki: { illustrator: 'スコッティ', circle: '', url: '' },
+      // JP 1期
+      mel: { illustrator: 'あやみ', circle: 'ハチゴ', url: '' },
+      fubuki: { illustrator: '凪白みと', circle: '', url: '' },
+      matsuri: { illustrator: '皆村春樹', circle: '', url: '' },
+      aki: { illustrator: '安曇アキタケ', circle: '', url: '' },
+      haato: { illustrator: 'はる雪', circle: '', url: '' },
+      // JP 2期
+      aqua: { illustrator: 'がおう', circle: 'まかろん大帝', url: '' },
+      shion: { illustrator: 'Tam-U', circle: '', url: '' },
+      ayame: { illustrator: 'ななかぐら', circle: '', url: '' },
+      choco: { illustrator: '桝石きのと', circle: '', url: '' },
+      subaru: { illustrator: 'しぐれうい', circle: 'しぐれどき', url: '' },
+      // JP Gamers
+      mio: { illustrator: '泉彩', circle: '', url: '' },
+      okayu: { illustrator: '神岡ちろる', circle: '', url: '' },
+      korone: { illustrator: 'フカヒレ', circle: 'RUINON', url: '' },
+      // JP 3期
+      pekora: { illustrator: '憂姫はぐれ', circle: 'WIREFRAME', url: '' },
+      rushia: { illustrator: 'やすゆき', circle: '紙切ればさみ', url: '' },
+      flare: { illustrator: 'lack', circle: '', url: '' },
+      noel: { illustrator: 'わたお', circle: '', url: '' },
+      marine: { illustrator: 'あかさあい', circle: 'SEASIDE', url: '' },
+      // JP 4期
+      kanata: { illustrator: 'おしお', circle: '', url: '' },
+      coco: { illustrator: 'yaman**', circle: '', url: '' },
+      watame: { illustrator: 'ふーみ', circle: '', url: '' },
+      towa: { illustrator: 'rurudo', circle: 'rurudot', url: '' },
+      luna: { illustrator: 'かんざきひろ', circle: '', url: '' },
+      // JP 5期
+      lamy: { illustrator: 'リン☆ユウ', circle: 'Rin☆Yuu', url: '' },
+      nene: { illustrator: '西沢5㍉', circle: '', url: '' },
+      botan: { illustrator: 'トマリ', circle: '', url: '' },
+      polka: { illustrator: 'こうましろ', circle: '', url: '' },
+      // JP 6期 holoX
+      laplus: { illustrator: '三嶋くろね', circle: '白もち桜', url: '' },
+      lui: { illustrator: 'かかげ', circle: '', url: '' },
+      koyori: { illustrator: 'ももこ', circle: 'さしみねこ屋', url: '' },
+      chloe: { illustrator: 'パセリ', circle: '', url: '' },
+      iroha: { illustrator: 'うみぼうず', circle: '', url: '' },
+      // JP アソビ★まわり隊！
+      kyoko: { illustrator: '松尾省吾', circle: '', url: '' },
+      mela: { illustrator: '南野あき', circle: '', url: '' },
+      tsuzuri: { illustrator: 'necömi', circle: '', url: '' },
+      sopia: { illustrator: '塩かずのこ', circle: '', url: '' },
+      // DEV_IS ReGLOSS
+      ao: { illustrator: 'むっしゅ', circle: '', url: '' },
+      kanade: { illustrator: 'gomzi', circle: '', url: '' },
+      ririka: { illustrator: 'なかむら', circle: '', url: '' },
+      raden: { illustrator: 'カオミン', circle: '', url: '' },
+      hajime: { illustrator: 'Aちき', circle: '', url: '' },
+      // DEV_IS FLOW GLOW
+      riona: { illustrator: 'しらび', circle: '', url: '' },
+      niko: { illustrator: '鉄一', circle: '', url: '' },
+      su: { illustrator: 'ぶくろて', circle: '', url: '' },
+      chihaya: { illustrator: 'トリダモノ', circle: '', url: '' },
+      vivi: { illustrator: 'nonco', circle: '', url: '' },
+      // EN Myth
+      calli: { illustrator: 'ゆきさめ', circle: '', url: '' },
+      kiara: { illustrator: 'huke', circle: '', url: '' },
+      ina: { illustrator: '黒星紅白', circle: '', url: '' },
+      gura: { illustrator: '甘城なつき', circle: 'Nachoneko', url: '' },
+      ame: { illustrator: 'nabi', circle: '', url: '' },
+      // EN Promise
+      irys: { illustrator: 'redjuice', circle: '', url: '' },
+      sana: { illustrator: 'pako', circle: '', url: '' },
+      fauna: { illustrator: '遠坂あさぎ', circle: 'AliceSyndrome*', url: '' },
+      kronii: { illustrator: 'ワダアルコ', circle: 'ワダメモ', url: '' },
+      mumei: { illustrator: 'あずーる', circle: '', url: '' },
+      bae: { illustrator: 'Mika Pikazo', circle: '', url: '' },
+      // EN Advent
+      shiori: { illustrator: 'かやはら', circle: '', url: '' },
+      bijou: { illustrator: '北田 藻', circle: '', url: '' },
+      nerissa: { illustrator: 'EB十', circle: '', url: '' },
+      fuwawa: { illustrator: 'イコモチ', circle: '', url: '' },
+      mococo: { illustrator: 'イコモチ', circle: '', url: '' },
+      // EN Justice
+      elizabeth: { illustrator: 'めふぃすと', circle: '', url: '' },
+      gigi: { illustrator: '巻羊', circle: '', url: '' },
+      cecilia: { illustrator: 'DSマイル', circle: '', url: '' },
+      raora: { illustrator: '貓鯨', circle: '', url: '' },
+      // ID 1-3期
+      risu: { illustrator: 'やとみ', circle: '', url: '' },
+      moona: { illustrator: 'により', circle: '', url: '' },
+      iofi: { illustrator: '夜ノみつき', circle: '', url: '' },
+      ollie: { illustrator: 'LAM', circle: '', url: '' },
+      anya: { illustrator: '上倉エク', circle: '', url: '' },
+      reine: { illustrator: '飯田ぽち。', circle: '', url: '' },
+      zeta: { illustrator: 'あるてら', circle: '', url: '' },
+      kaela: { illustrator: 'ヤスダスズヒト', circle: '', url: '' },
+      kobo: { illustrator: 'ぽんかん⑧', circle: 'vividcolor', url: '' },
+      // holoAN
+      achan: { illustrator: 'おるだん', circle: 'Amaretto', url: '' },
+      nodoka: { illustrator: 'おるだん', circle: 'Amaretto', url: '' }
+    };
+
     // =====================================================================
     // R9 版本號管理、更新日誌與 4 模式尺寸系統常數
     // =====================================================================
-    const APP_VERSION = 'v2.5.2';
-    const APP_UPDATED_AT = '2026-12-22';
+    const APP_VERSION = 'v2.5.3';
+    const APP_UPDATED_AT = '2026-12-25';
     const CHANGELOG = [
+      {
+        version: 'v2.5.3',
+        date: '2026-12-25',
+        highlights: [
+          '👩‍🎨 內建 Hololive 全分部成員官方親媽原名與常見社團對照表（含最新アソビ★まわり隊！、FLOW GLOW、Justice）：表單選完角色立刻出現「👩‍🎨 一鍵帶入親媽」快捷鈕，並可於「⚙️ 設定 → 推角與分類」隨時自由編輯親媽名稱、社團與主頁網址（自動同步雲端）',
+          '🔗 繪師主頁自動代入（方案 B）：輸入繪師／社團時自動帶入已記憶主頁（亦支援從該繪師過往外部連結自動反推），獨立常駐顯示於外部連結區上方不佔用自訂連結列，且可在詞條管理中心直接維護各繪師／社團預設主頁',
+          '🖼️ 相似圖片自動雙向關聯＋共用 Drive 原圖（含防誤刪保護）：上傳同張合照／集合圖自動勾選建立雙向關聯，並可一鍵「⚡ 共用原圖」免重複上傳、各自保留獨立縮圖焦點；刪除其中一筆時若他筆仍共用則絕不丟進 Drive 垃圾桶',
+          '✂️ 新增「同圖拆下一位角色」一鍵流轉（表單與詳情頁皆可用，自動共用原圖＋預勾雙向關聯＋直接開縮圖焦點框下一位角色）與「🔍 舊資料掃描相似圖批次關聯」工具'
+        ]
+      },
       {
         version: 'v2.5.2',
         date: '2026-12-22',
@@ -2378,6 +2491,7 @@
           illustrators: [],
           circles: [],
           creatorLinks: { illustrators: {}, circles: {} },
+          memberMamas: {},
           sellers: [],
           setMeta: {},
           displayLayouts: [],
@@ -2842,6 +2956,7 @@
           illustrators: [],
           circles: [],
           creatorLinks: { illustrators: {}, circles: {} },
+          memberMamas: {},
           sellers: [],
           setMeta: {}, // #13 { [setGroupId]: { title, targetCount, missingNote } }
           displayLayouts: [], // #10 展示櫃／痛包模擬排版
@@ -2883,6 +2998,9 @@
         }
         if (!this.db.meta.creatorLinks || typeof this.db.meta.creatorLinks !== 'object') {
           this.db.meta.creatorLinks = { illustrators: {}, circles: {} };
+        }
+        if (!this.db.meta.memberMamas || typeof this.db.meta.memberMamas !== 'object') {
+          this.db.meta.memberMamas = {};
         }
         if (!this.db.meta.creatorLinks.illustrators) this.db.meta.creatorLinks.illustrators = {};
         if (!this.db.meta.creatorLinks.circles) this.db.meta.creatorLinks.circles = {};
@@ -6073,6 +6191,14 @@
 
                 <div class="p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border); background: var(--card);">
                   <div>
+                    <div class="font-bold">🔗 舊資料相似圖掃描＆批次建立雙向關聯（v2.5.3）</div>
+                    <div class="text-[11px] text-muted">掃描全庫使用相同／相似合照的多筆周邊（如同一張圖拆出多位角色），一鍵批次建立雙向關聯！</div>
+                  </div>
+                  <button type="button" id="btn-scan-similar-links" onclick="App.openSimilarImagesLinkModal()" class="ui-btn ui-btn-accent text-xs py-1.5 px-3">🔍 掃描相似圖群組</button>
+                </div>
+
+                <div class="p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border); background: var(--card);">
+                  <div>
                     <div class="font-bold">🧹 清理本機冗餘圖片快取</div>
                     <div class="text-[11px] text-muted">僅清除已成功上傳至 Drive 或已刪除品項的本機暫存 Blob，絕不影響未上傳圖片與雲端檔案。</div>
                   </div>
@@ -6096,6 +6222,160 @@
           (it.images || []).forEach(im => { if (!im.dhash) n++; });
         });
         return n;
+      },
+      // v2.5.3 掃描全庫共用 fileId 或 dHash 距離 <= 10 的相似圖群組（Union-Find 連通分群）
+      findSimilarImageGroups() {
+        const items = (this.db.items || []).filter(it => Array.isArray(it.images) && it.images.length > 0);
+        const n = items.length;
+        if (n < 2) return [];
+        const parent = Array.from({ length: n }, (_, i) => i);
+        const find = (x) => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
+        const union = (a, b) => { const ra = find(a), rb = find(b); if (ra !== rb) parent[rb] = ra; };
+
+        const fidsPerItem = items.map(it => new Set(it.images.map(im => im && im.fileId).filter(Boolean)));
+        const hashesPerItem = items.map(it => it.images.map(im => im && im.dhash).filter(Boolean));
+
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            let match = false;
+            for (const fid of fidsPerItem[i]) {
+              if (fidsPerItem[j].has(fid)) { match = true; break; }
+            }
+            if (!match && hashesPerItem[i].length > 0 && hashesPerItem[j].length > 0) {
+              outer: for (const h1 of hashesPerItem[i]) {
+                for (const h2 of hashesPerItem[j]) {
+                  if (CanvasTools.hammingDistance(h1, h2) <= 10) { match = true; break outer; }
+                }
+              }
+            }
+            if (match) union(i, j);
+          }
+        }
+        const buckets = new Map();
+        for (let i = 0; i < n; i++) {
+          const r = find(i);
+          if (!buckets.has(r)) buckets.set(r, []);
+          buckets.get(r).push(items[i]);
+        }
+        const groups = [];
+        buckets.forEach(list => {
+          if (list.length < 2) return;
+          let fullyLinked = true;
+          for (let i = 0; i < list.length && fullyLinked; i++) {
+            const rel = new Set(list[i].relatedIds || []);
+            for (let j = 0; j < list.length; j++) {
+              if (i !== j && !rel.has(list[j].id)) { fullyLinked = false; break; }
+            }
+          }
+          groups.push({ items: list, fullyLinked });
+        });
+        groups.sort((a, b) => (a.fullyLinked ? 1 : 0) - (b.fullyLinked ? 1 : 0) || b.items.length - a.items.length);
+        return groups;
+      },
+      openSimilarImagesLinkModal() {
+        const groups = this.findSimilarImageGroups();
+        this._similarLinkGroups = groups;
+        const missingHashes = this.countMissingDHashImages();
+        const unlinkedCount = groups.filter(g => !g.fullyLinked).length;
+        const root = document.getElementById('modal-root');
+        root.innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
+            <div class="modal-panel w-full max-w-2xl">
+              <div class="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border);">
+                <h2 class="font-bold text-sm md:text-base">🔗 相似圖片掃描＆批次雙向關聯</h2>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="App.openSyncHealthModal()" class="ui-btn text-xs py-1 px-2">← 返回健檢</button>
+                  <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
+                </div>
+              </div>
+              <div class="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
+                ${missingHashes > 0 ? `
+                  <div class="p-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <span>⚠️ 仍有 <strong>${missingHashes}</strong> 張早期圖片尚未計算視覺指紋，建議先補算可讓掃描更完整！</span>
+                    <button type="button" onclick="App.backfillImageDHashes()" class="ui-btn text-[11px] py-0.5 px-2 font-bold">🧬 立即補算</button>
+                  </div>` : ''}
+                ${groups.length === 0
+                  ? `<div class="p-6 text-center text-muted space-y-1.5">
+                       <div class="text-2xl">✨</div>
+                       <div class="font-bold">目前沒有偵測到使用相同／相似圖片的多筆周邊</div>
+                       <div class="text-[11px]">之後若有同張合照拆建多位角色，這裡會自動分組讓您一鍵關聯。</div>
+                     </div>`
+                  : `<div class="text-[11px] text-muted">共偵測到 <strong>${groups.length}</strong> 組相似圖群組（其中 <strong>${unlinkedCount}</strong> 組尚未完整關聯）：</div>
+                     <div class="space-y-2.5">
+                       ${groups.map((g, gi) => `
+                         <div class="p-2.5 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
+                           <div class="flex items-center justify-between gap-2">
+                             <label class="inline-flex items-center gap-2 font-bold cursor-pointer">
+                               <input type="checkbox" class="sim-grp-chk accent-[var(--accent)]" value="${gi}" ${g.fullyLinked ? '' : 'checked'} />
+                               <span>群組 #${gi + 1}（${g.items.length} 筆同圖／相似圖）</span>
+                             </label>
+                             ${g.fullyLinked
+                               ? `<span class="text-[10px] text-emerald-600 font-bold">✅ 已全部互相關聯</span>`
+                               : `<span class="text-[10px] text-purple-600 font-bold">🔗 待建立雙向關聯</span>`}
+                           </div>
+                           <div class="flex flex-wrap gap-1.5">
+                             ${g.items.map(it => {
+                               const src = this.getItemCoverSrc(it, true);
+                               const mTxt = this.formatMemberNames(it.memberIds || []);
+                               return `
+                                 <div class="flex items-center gap-1.5 p-1.5 rounded-lg border max-w-[200px]" style="border-color: var(--border); background: var(--surface);">
+                                   <div class="w-9 h-9 rounded overflow-hidden shrink-0 bg-black/5 flex items-center justify-center">
+                                     ${src ? `<img src="${U.esc(src)}" class="w-full h-full object-cover" />` : `<span>${this.getTypeIcon(it.type)}</span>`}
+                                   </div>
+                                   <div class="min-w-0 text-[10px]">
+                                     <div class="font-bold truncate">${U.esc(it.name || '(未命名)')}</div>
+                                     <div class="text-muted truncate">${U.esc(mTxt || '未指定成員')}</div>
+                                   </div>
+                                 </div>`;
+                             }).join('')}
+                           </div>
+                         </div>`).join('')}
+                     </div>`}
+              </div>
+              <div class="px-4 py-3 border-t flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border); background: var(--card);">
+                <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1.5">關閉</button>
+                ${groups.length > 0 ? `<button type="button" id="btn-apply-similar-links" onclick="App.applyBatchSimilarImageLinks()" class="ui-btn ui-btn-accent text-xs px-4 py-1.5">🔗 一鍵建立勾選群組的雙向關聯</button>` : ''}
+              </div>
+            </div>
+          </div>`;
+      },
+      async applyBatchSimilarImageLinks() {
+        const groups = this._similarLinkGroups || [];
+        const checkedIdxs = Array.from(document.querySelectorAll('.sim-grp-chk:checked')).map(el => Number(el.value));
+        if (checkedIdxs.length === 0) {
+          this.toast('請至少勾選 1 組群組', 'warn');
+          return;
+        }
+        this.pushUndo(`批次建立相似圖雙向關聯（${checkedIdxs.length} 組）`);
+        const nowIso = new Date().toISOString();
+        let addedEdges = 0;
+        let touchedItems = 0;
+        checkedIdxs.forEach(gi => {
+          const g = groups[gi];
+          if (!g || !Array.isArray(g.items) || g.items.length < 2) return;
+          const ids = g.items.map(x => x.id);
+          g.items.forEach(it => {
+            it.relatedIds = Array.isArray(it.relatedIds) ? it.relatedIds : [];
+            let changed = false;
+            ids.forEach(oid => {
+              if (oid !== it.id && !it.relatedIds.includes(oid)) {
+                it.relatedIds.push(oid);
+                addedEdges++;
+                changed = true;
+              }
+            });
+            if (changed) { it.updatedAt = nowIso; touchedItems++; }
+          });
+        });
+        if (touchedItems === 0) {
+          this.toast('✅ 勾選的群組皆已完成雙向關聯，無須重複處理');
+          this.openSimilarImagesLinkModal();
+          return;
+        }
+        await this.persistDb(`相似圖批次建立雙向關聯（${touchedItems} 筆周邊）`);
+        this.renderAll();
+        this.openSimilarImagesLinkModal();
+        this.toast(`🔗 已成功為 ${touchedItems} 筆周邊建立雙向關聯（共新增 ${addedEdges} 條連結）！`);
       },
       async backfillImageDHashes() {
         const btn = document.getElementById('btn-backfill-dhash');
@@ -6972,28 +7252,51 @@
         }
       },
 
-      // #19 + R7 #18 智慧防重買偵測（含 64-bit 圖片感知指紋以圖查重 + 成員+類型/造型 + 品名相似度）
+      // #19 + R7 #18 + v2.5.3 智慧防重買與同圖自動關聯偵測（含共用 fileId ＋ 64-bit dHash 視覺指紋 ＋ 成員／品名相似度）
       findPotentialDuplicates(f) {
         const nameNorm = String(f.name || '').trim().toLowerCase();
         const stags = Array.isArray(f.styleTags) ? f.styleTags : [];
-        const formHashes = (f.images || []).map(im => im.dhash).filter(Boolean);
+        const formImgs = Array.isArray(f.images) ? f.images : [];
         const results = [];
         for (const it of this.db.items) {
           if (it.id === f.id) continue;
           const reasons = [];
-          // R7 #18 以圖查重（就算未選成員、未填品名也能精準偵測重複圖！）
-          if (formHashes.length > 0 && Array.isArray(it.images) && it.images.length > 0) {
-            let bestDist = 64;
-            for (const fh of formHashes) {
+          let imgHit = false;
+          let bestDist = 64;
+          let matchedImg = null;
+          let matchedFormImgIdx = 0;
+          let alreadySharedFile = false;
+
+          if (formImgs.length > 0 && Array.isArray(it.images) && it.images.length > 0) {
+            for (let fi = 0; fi < formImgs.length; fi++) {
+              const fim = formImgs[fi];
+              if (!fim) continue;
               for (const im of it.images) {
-                if (im.dhash) {
-                  const d = CanvasTools.hammingDistance(fh, im.dhash);
-                  if (d < bestDist) bestDist = d;
+                if (!im) continue;
+                if (fim.fileId && im.fileId && fim.fileId === im.fileId) {
+                  bestDist = 0;
+                  matchedImg = im;
+                  matchedFormImgIdx = fi;
+                  alreadySharedFile = true;
+                  break;
+                }
+                if (fim.dhash && im.dhash) {
+                  const d = CanvasTools.hammingDistance(fim.dhash, im.dhash);
+                  if (d < bestDist) {
+                    bestDist = d;
+                    matchedImg = im;
+                    matchedFormImgIdx = fi;
+                  }
                 }
               }
+              if (alreadySharedFile) break;
             }
-            if (bestDist <= 10) {
-              reasons.push(bestDist <= 3 ? '🖼️ 幾乎完全相同圖片' : '🖼️ 疑似重複圖片');
+            if (alreadySharedFile) {
+              imgHit = true;
+              reasons.push('🖼️ 共用同一張原圖');
+            } else if (bestDist <= 10) {
+              imgHit = true;
+              reasons.push(bestDist <= 3 ? '🖼️ 幾乎完全相同圖片' : '🖼️ 疑似相似圖片');
             }
           }
           const sameMember = f.memberIds.length > 0 && (it.memberIds || []).some(id => f.memberIds.includes(id));
@@ -7003,10 +7306,98 @@
           if (nameNorm.length >= 3 && it.name && (it.name.toLowerCase().includes(nameNorm) || nameNorm.includes(it.name.toLowerCase()))) {
             reasons.push('品名高度相似');
           }
-          if (reasons.length > 0) results.push({ item: it, reasons, imgHit: reasons.some(r => r.startsWith('🖼️')) });
+          if (reasons.length > 0) results.push({ item: it, reasons, imgHit, bestDist, matchedImg, matchedFormImgIdx, alreadySharedFile });
         }
-        results.sort((a, b) => (b.imgHit ? 1 : 0) - (a.imgHit ? 1 : 0));
-        return results.slice(0, 6);
+        results.sort((a, b) => (b.imgHit ? 1 : 0) - (a.imgHit ? 1 : 0) || a.bestDist - b.bestDist);
+        return results.slice(0, 8);
+      },
+
+      // v2.5.3 相似圖預設自動勾選「儲存時建立雙向關聯」（若使用者手動取消勾選則記住不再重勾）
+      syncFormAutoLinkMatches(f, dupMatches) {
+        if (!f) return;
+        f._autoLinkIds = Array.isArray(f._autoLinkIds) ? f._autoLinkIds : [];
+        f._autoLinkDisabledIds = Array.isArray(f._autoLinkDisabledIds) ? f._autoLinkDisabledIds : [];
+        const existingRel = new Set(f.relatedIds || []);
+        (dupMatches || []).forEach(m => {
+          if (!m.imgHit) return;
+          const tid = m.item.id;
+          if (!f._autoLinkDisabledIds.includes(tid) && !f._autoLinkIds.includes(tid) && !existingRel.has(tid)) {
+            f._autoLinkIds.push(tid);
+          }
+        });
+      },
+      toggleFormAutoLink(targetId, checked) {
+        const f = this._editingForm;
+        if (!f || !targetId) return;
+        f._autoLinkIds = Array.isArray(f._autoLinkIds) ? f._autoLinkIds : [];
+        f._autoLinkDisabledIds = Array.isArray(f._autoLinkDisabledIds) ? f._autoLinkDisabledIds : [];
+        if (checked) {
+          f._autoLinkDisabledIds = f._autoLinkDisabledIds.filter(id => id !== targetId);
+          if (!f._autoLinkIds.includes(targetId)) f._autoLinkIds.push(targetId);
+        } else {
+          f._autoLinkIds = f._autoLinkIds.filter(id => id !== targetId);
+          if (!f._autoLinkDisabledIds.includes(targetId)) f._autoLinkDisabledIds.push(targetId);
+        }
+      },
+      // v2.5.3 共用既有商品的 Drive／本機原圖（省空間免重傳，各自獨立縮圖焦點！）
+      reuseMatchedImageFromItem(sourceItemId, formImgIdx = 0) {
+        const f = this._editingForm;
+        const srcItem = this.db.items.find(x => x.id === sourceItemId);
+        if (!f || !srcItem || !Array.isArray(srcItem.images) || srcItem.images.length === 0) return;
+        const formImg = (f.images || [])[formImgIdx] || (f.images || [])[0];
+        let bestSrcImg = srcItem.images[0];
+        if (formImg && formImg.dhash) {
+          let bestD = 64;
+          srcItem.images.forEach(im => {
+            if (im.dhash) {
+              const d = CanvasTools.hammingDistance(formImg.dhash, im.dhash);
+              if (d < bestD) { bestD = d; bestSrcImg = im; }
+            }
+          });
+        }
+        const reused = {
+          id: U.uid('img'),
+          fileId: bestSrcImg.fileId || undefined,
+          thumbUrl: bestSrcImg.thumbUrl || undefined,
+          fullUrl: bestSrcImg.fullUrl || undefined,
+          directUrl: bestSrcImg.directUrl || undefined,
+          url: bestSrcImg.url || undefined,
+          localBlobId: bestSrcImg.localBlobId || undefined,
+          microThumb: bestSrcImg.microThumb || (formImg && formImg.microThumb) || '',
+          dhash: bestSrcImg.dhash || (formImg && formImg.dhash) || '',
+          size: bestSrcImg.size || (formImg && formImg.size) || 0,
+          mimeType: bestSrcImg.mimeType || 'image/webp',
+          caption: (formImg && formImg.caption) || '',
+          focalX: 50,
+          focalY: 50,
+          focalZoom: 1,
+          sharedFromItemId: srcItem.id
+        };
+        if (formImg && formImg.fileId && formImg.fileId !== bestSrcImg.fileId) {
+          f._removedDriveFileIds = f._removedDriveFileIds || [];
+          f._removedDriveFileIds.push(formImg.fileId);
+        }
+        if (f.images && f.images[formImgIdx]) f.images[formImgIdx] = reused;
+        else { f.images = f.images || []; f.images.unshift(reused); }
+        this.toggleFormAutoLink(srcItem.id, true);
+        this.renderItemFormModal();
+        this.toast(`⚡ 已共用「${srcItem.name}」的原圖（免重複上傳），可點「🎯 縮圖焦點」獨立框選角色！`);
+      },
+      // v2.5.3 防誤刪引用保護：僅回傳全庫（含回收桶）已完全無人共用的 Google Drive fileId
+      getSafeTrashableFileIds(candidateFileIds, excludeItemIds = [], keepFileIds = []) {
+        const candidates = [...new Set((candidateFileIds || []).filter(Boolean))];
+        if (candidates.length === 0) return [];
+        const exSet = new Set(excludeItemIds || []);
+        const usedElsewhere = new Set((keepFileIds || []).filter(Boolean));
+        const scan = (arr) => {
+          (arr || []).forEach(it => {
+            if (!it || exSet.has(it.id)) return;
+            (it.images || []).forEach(im => { if (im && im.fileId) usedElsewhere.add(im.fileId); });
+          });
+        };
+        scan(this.db.items);
+        scan(this.db.trash);
+        return candidates.filter(fid => !usedElsewhere.has(fid));
       },
 
       // R7 #7 找出下一筆待補齊商品（依目前健檢篩選或全部缺圖／缺來源／草稿清單）
@@ -7076,8 +7467,12 @@
         const edMode = f.editionMode || this.getEditionModeForSource(f.source, f.eventEdition);
         f.editionMode = edMode;
 
-        // #19 + R7 #18 智慧防重買提示（含以圖查重縮圖預覽）
+        // #19 + R7 #18 + v2.5.3 智慧防重買與相似圖自動雙向關聯提示（含共用 Drive 原圖省空間）
         const dupMatches = this.findPotentialDuplicates(f);
+        this.syncFormAutoLinkMatches(f, dupMatches);
+        const imgHitCount = dupMatches.filter(m => m.imgHit).length;
+        const autoLinkSet = new Set(f._autoLinkIds || []);
+        const existingRelSet = new Set(f.relatedIds || []);
 
         root.innerHTML = `
           <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
@@ -7128,7 +7523,7 @@
                       </label>
                       <button type="button" onclick="App.promptAddImageUrl()" class="ui-btn text-xs py-1.5 px-2.5">🌐 貼網址</button>
                     </div>
-                    ${!quickMode ? `<div class="text-[11px] text-muted">提示：第 1 張為封面圖，多圖可點「⭐設封面」一鍵切換；上傳時會自動比對是否曾收過同張圖（#18）。</div>` : ''}
+                    ${!quickMode ? `<div class="text-[11px] text-muted">提示：第 1 張為封面圖，多圖可點「⭐設封面」一鍵切換；上傳同圖將自動偵測並可共用原圖＋各自調整縮圖焦點。</div>` : ''}
 
                     <div id="form-images-list" class="space-y-2 max-h-[280px] overflow-y-auto pr-0.5">
                       ${f.images.length === 0
@@ -7144,7 +7539,7 @@
                                 </div>
                                 <div class="flex-1 min-w-0 space-y-1">
                                   <div class="flex items-center justify-between gap-1 text-[10px] text-muted">
-                                    <span>#${idx + 1} ${img.size ? U.formatBytes(img.size) : ''} ${isExternal ? '· 外部網址' : (img.fileId ? '· ☁️Drive' : '· WebP')}</span>
+                                    <span>#${idx + 1} ${img.size ? U.formatBytes(img.size) : ''} ${isExternal ? '· 外部網址' : (img.fileId ? '· ☁️Drive' : '· WebP')}${img.sharedFromItemId ? ' · <strong style="color:var(--accent);">🔗共用原圖</strong>' : ''}</span>
                                     <div class="flex gap-1">
                                       ${idx > 0 ? `<button type="button" onclick="App.setFormCoverImage(${idx})" class="px-1.5 rounded border text-amber-600 font-bold" title="一鍵設為封面圖">⭐設封面</button>` : ''}
                                       ${idx > 0 ? `<button type="button" onclick="App.moveFormImg(${idx},-1)" class="px-1 rounded border" title="上移">↑</button>` : ''}
@@ -7167,22 +7562,40 @@
 
                 <!-- 右欄：核心表單（支援極速模式與完整模式） -->
                 <div class="lg:col-span-7 space-y-3">
-                  <!-- #19 + R7 #18 智慧防重買即時警示（含以圖查重縮圖預覽） -->
+                  <!-- #19 + R7 #18 + v2.5.3 智慧防重買＆同圖自動雙向關聯（含共用 Drive 原圖省空間） -->
                   ${dupMatches.length > 0 ? `
-                    <div id="fm-dup-alert" class="p-2.5 rounded-xl border border-amber-500/50 bg-amber-500/10 text-xs space-y-1.5">
-                      <div class="font-bold text-amber-700 dark:text-amber-400">⚠️ 疑似已收藏（${dupMatches.length} 筆相似品項，防重買確認）</div>
+                    <div id="fm-dup-alert" class="p-2.5 rounded-xl border ${imgHitCount > 0 ? 'border-purple-500/50 bg-purple-500/10' : 'border-amber-500/50 bg-amber-500/10'} text-xs space-y-1.5">
+                      <div class="font-bold ${imgHitCount > 0 ? 'text-purple-700 dark:text-purple-300' : 'text-amber-700 dark:text-amber-400'}">
+                        ${imgHitCount > 0
+                          ? `🔗 偵測到 ${imgHitCount} 筆同圖／相似圖周邊（預設儲存時自動建立雙向關聯，可共用原圖省空間！）`
+                          : `⚠️ 疑似已收藏（${dupMatches.length} 筆相似品項，防重買確認）`}
+                      </div>
                       <div class="flex gap-2 overflow-x-auto pb-0.5">
-                        ${dupMatches.map(({ item: d, reasons }) => {
+                        ${dupMatches.map(({ item: d, reasons, imgHit, matchedImg, matchedFormImgIdx, alreadySharedFile }) => {
                           const dSrc = this.getItemCoverSrc(d, true);
+                          const alreadyLinked = existingRelSet.has(d.id);
+                          const checked = alreadyLinked || autoLinkSet.has(d.id);
+                          const canReuse = imgHit && !alreadySharedFile && matchedImg && (matchedImg.fileId || matchedImg.localBlobId || matchedImg.url);
                           return `
-                            <div class="flex items-center gap-2 p-1.5 rounded-lg border shrink-0 max-w-[230px]" style="border-color: var(--border); background: var(--surface);">
-                              <div class="w-10 h-10 rounded overflow-hidden shrink-0 bg-black/5 flex items-center justify-center">
-                                ${dSrc ? `<img src="${U.esc(dSrc)}" class="w-full h-full object-cover" />` : `<span>${this.getTypeIcon(d.type)}</span>`}
+                            <div class="p-2 rounded-lg border shrink-0 w-[235px] space-y-1.5" style="border-color: var(--border); background: var(--surface);">
+                              <div class="flex items-center gap-2">
+                                <div class="w-10 h-10 rounded overflow-hidden shrink-0 bg-black/5 flex items-center justify-center">
+                                  ${dSrc ? `<img src="${U.esc(dSrc)}" class="w-full h-full object-cover" />` : `<span>${this.getTypeIcon(d.type)}</span>`}
+                                </div>
+                                <div class="min-w-0 text-[10px]">
+                                  <div class="font-bold truncate">${U.esc(d.name)}</div>
+                                  <div class="${imgHit ? 'text-purple-700 dark:text-purple-300' : 'text-amber-700 dark:text-amber-400'} font-semibold truncate">${U.esc(reasons.join('・'))}</div>
+                                  <div class="text-muted truncate">${U.esc(d.status)} ×${d.qty || 1}${d.purchaseDate ? ' · ' + d.purchaseDate : ''}</div>
+                                </div>
                               </div>
-                              <div class="min-w-0 text-[10px]">
-                                <div class="font-bold truncate">${U.esc(d.name)}</div>
-                                <div class="text-amber-700 dark:text-amber-400 font-semibold truncate">${U.esc(reasons.join('・'))}</div>
-                                <div class="text-muted truncate">${U.esc(d.status)} ×${d.qty || 1}${d.purchaseDate ? ' · ' + d.purchaseDate : ''}</div>
+                              <div class="flex flex-wrap items-center justify-between gap-1 pt-1 border-t text-[10px]" style="border-color: var(--border);">
+                                ${alreadyLinked
+                                  ? `<span class="text-emerald-600 font-bold">✅ 已雙向關聯</span>`
+                                  : `<label class="inline-flex items-center gap-1 cursor-pointer font-semibold">
+                                       <input type="checkbox" class="fm-autolink-chk accent-[var(--accent)]" data-target-id="${U.esc(d.id)}" ${checked ? 'checked' : ''} onchange="App.toggleFormAutoLink('${U.esc(d.id)}', this.checked)" />
+                                       <span>🔗 存時自動關聯</span>
+                                     </label>`}
+                                ${canReuse ? `<button type="button" onclick="App.reuseMatchedImageFromItem('${U.esc(d.id)}', ${matchedFormImgIdx || 0})" class="ui-btn text-[10px] py-0.5 px-1.5 font-bold" style="color: var(--accent);" title="直接使用此商品的已上傳圖檔，不重複佔用 Drive 空間，並可獨立設定縮圖焦點">⚡ 共用原圖</button>` : ''}
                               </div>
                             </div>`;
                         }).join('')}
@@ -7352,18 +7765,29 @@
                     })() : ''}
                   </div>
 
-                  <!-- 🎨 繪師 ＆ 🏠 社團名稱獨立專區（R6 #1 雙向自動帶入；方案1 繪師常駐主頁緊貼於此） -->
-                  ${!quickMode ? `
+                  <!-- 🎨 繪師 ＆ 🏠 社團名稱獨立專區（R6 #1 雙向自動帶入；v2.5.3 親媽原名一鍵帶入快捷鈕＋方案B繪師常駐主頁） -->
+                  ${!quickMode ? (() => {
+                    const memberMamas = this.getSelectedMembersMamas(f.memberIds);
+                    return `
                   <div class="p-2.5 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
+                    ${memberMamas.length > 0 ? `
+                    <div id="fm-mama-quick-bar" class="flex flex-wrap items-center gap-1.5 pb-1.5 border-b" style="border-color: var(--border);">
+                      <span class="text-[10px] font-bold text-muted shrink-0">👩‍🎨 一鍵帶入親媽：</span>
+                      ${memberMamas.map(mm => `
+                        <button type="button" onclick="App.applyMemberMamaToForm('${U.esc(mm.memberId)}')" class="ui-chip text-[11px] font-semibold cursor-pointer hover:opacity-80" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="填入 ${U.esc(mm.nick)} 的親媽${mm.circle ? '與社團' : ''}${mm.url ? '及主頁' : ''}">
+                          ✨ ${U.esc(mm.illustrator)}${mm.circle ? `（${U.esc(mm.circle)}）` : ''}
+                        </button>
+                      `).join('')}
+                    </div>` : ''}
                     <div class="grid grid-cols-1 sm:grid-cols-2 ${f.origin === '同人' ? 'md:grid-cols-3' : ''} gap-2">
                       <div>
-                        <label class="text-[11px] font-bold block mb-1">🎨 繪師（自動帶入社團）</label>
-                        <input id="fm-illustrator-input" list="dl-illustrators" value="${U.esc(f.illustrator || '')}" oninput="App.onFormIllustratorChange(this.value)" placeholder="例：rurudo、さしみねこ" class="ui-input w-full text-xs" />
+                        <label class="text-[11px] font-bold block mb-1">🎨 繪師（自動帶入社團與主頁）</label>
+                        <input id="fm-illustrator-input" list="dl-illustrators" value="${U.esc(f.illustrator || '')}" oninput="App.onFormIllustratorChange(this.value)" placeholder="例：三嶋くろね、rurudo" class="ui-input w-full text-xs" />
                         <datalist id="dl-illustrators">${illustrators.map(x => `<option value="${U.esc(x)}">`).join('')}</datalist>
                       </div>
                       <div>
-                        <label class="text-[11px] font-bold block mb-1">🏠 社團名稱（自動帶入繪師）</label>
-                        <input id="fm-circle-input" list="dl-circles" value="${U.esc(f.circle || '')}" oninput="App.onFormCircleChange(this.value)" placeholder="例：さしみねこ屋" class="ui-input w-full text-xs" />
+                        <label class="text-[11px] font-bold block mb-1">🏠 社團名稱（自動帶入繪師與主頁）</label>
+                        <input id="fm-circle-input" list="dl-circles" value="${U.esc(f.circle || '')}" oninput="App.onFormCircleChange(this.value)" placeholder="例：白もち桜、さしみねこ屋" class="ui-input w-full text-xs" />
                         <datalist id="dl-circles">${circles.map(x => `<option value="${U.esc(x)}">`).join('')}</datalist>
                       </div>
                       ${f.origin === '同人' ? `
@@ -7374,8 +7798,8 @@
                     </div>
                     ${showCreatorUrl ? `
                     <div>
-                      <label class="text-[10px] font-bold text-muted block mb-0.5">🎨 繪師／社團常駐主頁（記一次、同繪師跨商品共用，亦可從下方連結一鍵提取）</label>
-                      <input id="fm-creator-url-input" type="url" value="${U.esc(f.creatorUrl || '')}" oninput="App._editingForm.creatorUrl=this.value" placeholder="https://x.com/繪師ID 或 https://社團.booth.pm" class="ui-input w-full text-xs" />
+                      <label class="text-[10px] font-bold text-muted block mb-0.5">🎨 繪師／社團常駐主頁（自動代入・記一次跨商品共用，亦可從下方連結提取）</label>
+                      <input id="fm-creator-url-input" type="url" value="${U.esc(f.creatorUrl || '')}" oninput="App.onFormCreatorUrlInput(this.value)" placeholder="https://x.com/繪師ID 或 https://社團.booth.pm" class="ui-input w-full text-xs" />
                     </div>` : ''}
                     ${f.origin === '同人' ? `
                     <div>
@@ -7387,7 +7811,8 @@
                         }).join('')}
                       </div>
                     </div>` : ''}
-                  </div>` : ''}
+                  </div>`;
+                  })() : ''}
 
                   ${!quickMode ? `
                   <!-- 核心庫存列：狀態、保存狀態（預設「展示中」可自調）、數量快捷鈕 -->
@@ -7530,13 +7955,14 @@
                       </div>` : ''}
                   </div>
 
-                  <!-- 🔗 外部來源連結（v2.5.1 常駐於表單免展開！貼 X/BOOTH/Pixiv 自動跳「✨ 順便記成繪師主頁」） -->
+                  <!-- 🔗 外部來源連結（v2.5.1 常駐免展開＋v2.5.3 方案B 自動代入繪師主頁專屬列，不佔用自訂外部連結） -->
                   ${showLinks && !quickMode ? `
                   <div id="fm-pinned-links-box" class="p-2.5 rounded-xl border space-y-1.5" style="border-color: var(--border); background: var(--card);">
                     <div class="flex items-center justify-between gap-2">
                       <label class="text-xs font-bold">🔗 外部來源連結（商品頁 / 官推 / 賣場・常駐免展開）</label>
                       <button type="button" onclick="App.addFormLink()" class="ui-btn text-[11px] py-0.5 px-2 font-bold" style="color: var(--accent);">＋新增連結</button>
                     </div>
+                    <div id="fm-pinned-creator-url-bar">${this.renderPinnedCreatorUrlBarHtml(f)}</div>
                     <div id="form-links-list" class="space-y-1.5">
                       ${(f.links || []).length === 0
                         ? `<div class="text-[11px] text-muted">尚未新增外部連結，點右上「＋新增連結」貼上 X / BOOTH / 官網／賣場網址（貼 X 或 BOOTH 還可一鍵提取繪師主頁）。</div>`
@@ -7683,8 +8109,9 @@
               <!-- 表單底部操作列（固定於彈窗底端，含 R7 #7 存並補下一筆） -->
               <div class="px-3.5 py-2.5 border-t flex flex-wrap items-center justify-between gap-2 shrink-0" style="border-color: var(--border); background: var(--card);">
                 <button type="button" onclick="App.saveFormAsTemplate()" class="ui-btn text-xs py-1.5">💾 存範本</button>
-                <div class="flex items-center gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
                   <button type="button" onclick="App.cancelItemForm()" class="ui-btn text-xs py-1.5">取消</button>
+                  ${f.images.length > 0 ? `<button type="button" id="fm-split-next-char-btn" onclick="App.saveItemForm('splitNextChar')" class="ui-btn text-xs font-bold py-1.5" title="儲存這筆並共用同張原圖拆建下一位角色（自動關聯＋開啟縮圖焦點）">✂️ 存並拆下角</button>` : ''}
                   ${f.isNew ? `<button type="button" id="fm-save-next-btn" onclick="App.saveItemForm(true)" class="ui-btn text-xs font-bold py-1.5">✅ 存並新增</button>` : ''}
                   ${(!f.isNew && nextIncompleteId) ? `<button type="button" id="fm-save-patch-next-btn" onclick="App.saveItemForm('nextIncomplete')" class="ui-btn text-xs font-bold py-1.5" title="儲存這筆並立即打開下一筆待補資料的老周邊">⏭️ 存並補下一筆</button>` : ''}
                   <button type="button" id="fm-save-btn" onclick="App.saveItemForm(false)" class="ui-btn ui-btn-accent text-xs px-4 py-1.5">⚡ 儲存</button>
@@ -8002,13 +8429,89 @@
         else f.doujinKitParts.push(part);
         this.renderItemFormModal();
       },
-      // R6 #1 繪師 ⇄ 社團雙向記憶＋網址記憶
+      // v2.5.3 成員官方親媽（原名＋常見社團＋主頁）讀取與自訂覆寫
+      getMemberMama(memberId) {
+        if (!memberId) return { illustrator: '', circle: '', url: '', isCustom: false };
+        const base = DEFAULT_MEMBER_MAMAS[memberId] || { illustrator: '', circle: '', url: '' };
+        const custom = (this.db.meta && this.db.meta.memberMamas && this.db.meta.memberMamas[memberId]) || null;
+        const illustrator = String(custom ? (custom.illustrator ?? '') : (base.illustrator || '')).trim();
+        const circle = String(custom ? (custom.circle ?? '') : (base.circle || '')).trim();
+        let url = String(custom ? (custom.url ?? '') : (base.url || '')).trim();
+        if (!url && (illustrator || circle)) {
+          const links = (this.db.meta && this.db.meta.creatorLinks) || {};
+          url = (illustrator && links['i:' + illustrator]?.url) || (circle && links['c:' + circle]?.url) || '';
+        }
+        return { illustrator, circle, url, isCustom: !!custom };
+      },
+      getSelectedMembersMamas(memberIds) {
+        const ids = Array.isArray(memberIds) ? memberIds : [];
+        const seen = new Set();
+        const out = [];
+        ids.forEach(mid => {
+          const mama = this.getMemberMama(mid);
+          if (!mama.illustrator) return;
+          const key = `${mama.illustrator}__${mama.circle}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+          const m = this.getMemberById(mid);
+          out.push({ memberId: mid, nick: m ? m.nick : mid, ...mama });
+        });
+        return out;
+      },
+      applyMemberMamaToForm(memberId) {
+        const f = this._editingForm;
+        if (!f) return;
+        const mama = this.getMemberMama(memberId);
+        if (!mama.illustrator) {
+          this.toast('此成員尚未設定親媽資料，可至「設定 → 推角與分類」新增', 'warn');
+          return;
+        }
+        f.illustrator = mama.illustrator;
+        const ilEl = document.getElementById('fm-illustrator-input');
+        if (ilEl) ilEl.value = mama.illustrator;
+        const rec = (this.db.meta.creatorLinks || {})['i:' + mama.illustrator];
+        const nextCircle = mama.circle || rec?.circle || '';
+        if (nextCircle) {
+          f.circle = nextCircle;
+          const ciEl = document.getElementById('fm-circle-input');
+          if (ciEl) ciEl.value = nextCircle;
+        }
+        const savedUrl = mama.url || this.getCreatorSavedUrl(mama.illustrator, f.circle);
+        if (savedUrl && (!f.creatorUrl || f.creatorUrl === f._lastAutoCreatorUrl)) {
+          f.creatorUrl = savedUrl;
+          f._lastAutoCreatorUrl = savedUrl;
+          const uEl = document.getElementById('fm-creator-url-input');
+          if (uEl) uEl.value = savedUrl;
+        }
+        this.refreshFormCreatorUrlPreview();
+        this.saveUnsavedFormDraft();
+        this.toast(`👩‍🎨 已帶入親媽：${mama.illustrator}${f.circle ? `（${f.circle}）` : ''}${savedUrl ? '＋自動帶入主頁' : ''}`);
+      },
+      // R6 #1 + v2.5.3 繪師 ⇄ 社團雙向記憶＋網址記憶（依序：creatorLinks ＞ 親媽表 ＞ 過往該繪師外部連結反推）
       getCreatorSavedUrl(illustrator, circle) {
         const links = (this.db.meta && this.db.meta.creatorLinks) || {};
         const il = String(illustrator || '').trim();
         const ci = String(circle || '').trim();
         if (il && links['i:' + il]?.url) return links['i:' + il].url;
         if (ci && links['c:' + ci]?.url) return links['c:' + ci].url;
+        // 檢查親媽自訂／預設表
+        const customMamas = (this.db.meta && this.db.meta.memberMamas) || {};
+        for (const mid of Object.keys(customMamas)) {
+          const rec = customMamas[mid];
+          if (!rec || !rec.url) continue;
+          if ((il && rec.illustrator === il) || (ci && rec.circle === ci)) return rec.url;
+        }
+        // 反推：從該繪師／社團過往商品的外部連結自動擷取 X / BOOTH / Pixiv / FANBOX / Skeb 主頁
+        if (il || ci) {
+          for (const it of (this.db.items || [])) {
+            const match = (il && it.illustrator === il) || (ci && it.circle === ci);
+            if (!match || !Array.isArray(it.links)) continue;
+            for (const lk of it.links) {
+              const ext = this.extractCreatorHomepageFromUrl(lk && lk.url);
+              if (ext && ext.url) return ext.url;
+            }
+          }
+        }
         return '';
       },
       saveCreatorLinkRecord(illustrator, circle, url) {
@@ -8027,14 +8530,65 @@
           map['c:' + ci] = { illustrator: il || prev.illustrator || '', url: u || prev.url || '' };
         }
       },
+      // v2.5.3 方案 B：外部連結區上方常駐顯示「🎨 繪師／社團主頁」（獨立欄位，不佔用自訂外部連結列）
+      renderPinnedCreatorUrlBarHtml(f) {
+        const url = String((f && f.creatorUrl) || '').trim();
+        const who = [f && f.illustrator, f && f.circle].filter(Boolean).join(' / ');
+        if (!url) {
+          return `<div class="text-[11px] text-muted flex items-center justify-between gap-2 px-2 py-1 rounded-lg border border-dashed" style="border-color: var(--border);">
+            <span>🎨 繪師主頁：${who ? `尚未記錄「${U.esc(who)}」主頁，可於上方欄位填入或點下方連結自動提取` : '輸入繪師／社團將自動帶入已記憶主頁'}</span>
+          </div>`;
+        }
+        const site = U.detectSite(url);
+        const safeUrl = U.esc(url).replace(/'/g, "\\'");
+        return `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border" style="border-color: var(--accent); background: var(--accent-soft);">
+            <div class="min-w-0 flex items-center gap-1.5 text-[11px]">
+              <span class="shrink-0 font-bold" style="color: var(--accent);">🎨 繪師主頁${who ? `（${U.esc(who)}）` : ''}：</span>
+              <a href="${U.esc(url)}" target="_blank" rel="noopener noreferrer" class="underline font-mono truncate" style="color: var(--accent);">${site.icon} ${U.esc(url)}</a>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="U.copyText('${safeUrl}', '✅ 已複製繪師主頁網址')" class="ui-btn text-[10px] py-0.5 px-1.5">複製</button>
+              <button type="button" onclick="App.clearFormCreatorUrl()" class="ui-btn text-[10px] py-0.5 px-1.5 text-muted" title="清除此筆表單的繪師主頁">✕</button>
+            </div>
+          </div>`;
+      },
+      refreshFormCreatorUrlPreview() {
+        const bar = document.getElementById('fm-pinned-creator-url-bar');
+        if (bar && this._editingForm) {
+          bar.innerHTML = this.renderPinnedCreatorUrlBarHtml(this._editingForm);
+        }
+      },
+      clearFormCreatorUrl() {
+        if (!this._editingForm) return;
+        this._editingForm.creatorUrl = '';
+        this._editingForm._lastAutoCreatorUrl = '';
+        const uEl = document.getElementById('fm-creator-url-input');
+        if (uEl) uEl.value = '';
+        this.refreshFormCreatorUrlPreview();
+        this.saveUnsavedFormDraft();
+      },
+      onFormCreatorUrlInput(val) {
+        if (!this._editingForm) return;
+        this._editingForm.creatorUrl = val;
+        this._editingForm._lastAutoCreatorUrl = '';
+        this.refreshFormCreatorUrlPreview();
+      },
       onFormIllustratorChange(val) {
         const f = this._editingForm;
         if (!f) return;
         f.illustrator = val;
         const il = String(val || '').trim();
-        if (!il) return;
+        if (!il) { this.refreshFormCreatorUrlPreview(); return; }
         const rec = (this.db.meta.creatorLinks || {})['i:' + il];
         let inferredCircle = rec?.circle || '';
+        if (!inferredCircle) {
+          // 亦從親媽表反查常見社團
+          for (const mid of Object.keys(DEFAULT_MEMBER_MAMAS)) {
+            const m = this.getMemberMama(mid);
+            if (m.illustrator === il && m.circle) { inferredCircle = m.circle; break; }
+          }
+        }
         if (!inferredCircle) {
           const past = this.db.items.find(it => it.illustrator === il && it.circle);
           if (past) inferredCircle = past.circle;
@@ -8045,20 +8599,28 @@
           if (el) el.value = inferredCircle;
         }
         const savedUrl = rec?.url || this.getCreatorSavedUrl(il, f.circle);
-        if (!f.creatorUrl && savedUrl) {
+        if (savedUrl && (!f.creatorUrl || f.creatorUrl === f._lastAutoCreatorUrl)) {
           f.creatorUrl = savedUrl;
+          f._lastAutoCreatorUrl = savedUrl;
           const uEl = document.getElementById('fm-creator-url-input');
           if (uEl) uEl.value = savedUrl;
         }
+        this.refreshFormCreatorUrlPreview();
       },
       onFormCircleChange(val) {
         const f = this._editingForm;
         if (!f) return;
         f.circle = val;
         const ci = String(val || '').trim();
-        if (!ci) return;
+        if (!ci) { this.refreshFormCreatorUrlPreview(); return; }
         const rec = (this.db.meta.creatorLinks || {})['c:' + ci];
         let inferredIllustrator = rec?.illustrator || '';
+        if (!inferredIllustrator) {
+          for (const mid of Object.keys(DEFAULT_MEMBER_MAMAS)) {
+            const m = this.getMemberMama(mid);
+            if (m.circle === ci && m.illustrator) { inferredIllustrator = m.illustrator; break; }
+          }
+        }
         if (!inferredIllustrator) {
           const past = this.db.items.find(it => it.circle === ci && it.illustrator);
           if (past) inferredIllustrator = past.illustrator;
@@ -8069,11 +8631,13 @@
           if (el) el.value = inferredIllustrator;
         }
         const savedUrl = rec?.url || this.getCreatorSavedUrl(f.illustrator, ci);
-        if (!f.creatorUrl && savedUrl) {
+        if (savedUrl && (!f.creatorUrl || f.creatorUrl === f._lastAutoCreatorUrl)) {
           f.creatorUrl = savedUrl;
+          f._lastAutoCreatorUrl = savedUrl;
           const uEl = document.getElementById('fm-creator-url-input');
           if (uEl) uEl.value = savedUrl;
         }
+        this.refreshFormCreatorUrlPreview();
       },
       ensureFormSizeData(f) {
         if (!f) return this.parseLegacySizeToSizeData('', '');
@@ -8548,8 +9112,10 @@
         const ext = this.extractCreatorHomepageFromUrl(f.links[idx].url);
         if (!ext) return;
         f.creatorUrl = ext.url;
+        f._lastAutoCreatorUrl = '';
         const inp = document.getElementById('fm-creator-url-input');
         if (inp) inp.value = ext.url;
+        this.refreshFormCreatorUrlPreview();
         const box = document.getElementById('fm-link-extract-' + idx);
         if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
         this.saveUnsavedFormDraft();
@@ -9111,9 +9677,13 @@
           }
         }
 
-        // 若有換圖／刪圖且連雲端，背景呼叫後端將舊圖移至 Drive 垃圾桶（絕不阻塞 UI）
+        // 若有換圖／刪圖且連雲端，僅將全庫（含回收桶）完全無人共用的舊圖移至 Drive 垃圾桶（v2.5.3 防誤刪保護）
         if (canCloudUpload && f._removedDriveFileIds && f._removedDriveFileIds.length > 0) {
-          CloudClient.post(prof.apiUrl, prof.writeKey, { action: 'trash_images', fileIds: f._removedDriveFileIds }).catch(() => {});
+          const keepFids = (f.images || []).map(im => im && im.fileId).filter(Boolean);
+          const safeTrashFids = this.getSafeTrashableFileIds(f._removedDriveFileIds, [f.id], keepFids);
+          if (safeTrashFids.length > 0) {
+            CloudClient.post(prof.apiUrl, prof.writeKey, { action: 'trash_images', fileIds: safeTrashFids }).catch(() => {});
+          }
         }
 
         // 清理內部暫存欄位
@@ -9154,8 +9724,13 @@
         const computedTotalPrice = isProxy
           ? (f.totalPrice === '' || f.totalPrice == null ? Math.round(proxyMetaClean.amount * proxyMetaClean.qty * proxyMetaClean.rate) : Number(f.totalPrice))
           : (f.totalPrice === '' || f.totalPrice == null ? null : Number(f.totalPrice));
+        const autoLinkTargets = Array.isArray(f._autoLinkIds)
+          ? [...new Set(f._autoLinkIds.filter(tid => tid && tid !== f.id && this.db.items.some(x => x.id === tid)))]
+          : [];
+        const mergedRelatedIds = [...new Set([...(Array.isArray(f.relatedIds) ? f.relatedIds : []), ...autoLinkTargets])].filter(tid => tid && tid !== f.id);
         const itemToSave = {
           ...f,
+          relatedIds: mergedRelatedIds,
           currency: isProxy ? 'TWD' : (f.currency || 'TWD'),
           size: sizeStr,
           sizeData: hasAnySizeData ? sdClean : null,
@@ -9179,6 +9754,9 @@
         };
         delete itemToSave.isNew;
         delete itemToSave.creatorUrl;
+        delete itemToSave._lastAutoCreatorUrl;
+        delete itemToSave._autoLinkIds;
+        delete itemToSave._autoLinkDisabledIds;
         delete itemToSave.editionMode;
         delete itemToSave.proxyCurrency;
         delete itemToSave.proxyAmount;
@@ -9204,6 +9782,21 @@
         if (idx >= 0) this.db.items[idx] = itemToSave;
         else this.db.items.unshift(itemToSave);
 
+        // v2.5.3 雙向寫入相似圖自動關聯
+        let linkedCount = 0;
+        if (autoLinkTargets.length > 0) {
+          autoLinkTargets.forEach(tid => {
+            const target = this.db.items.find(x => x.id === tid);
+            if (!target) return;
+            target.relatedIds = Array.isArray(target.relatedIds) ? target.relatedIds : [];
+            if (!target.relatedIds.includes(itemToSave.id)) {
+              target.relatedIds.push(itemToSave.id);
+              target.updatedAt = nowIso;
+              linkedCount++;
+            }
+          });
+        }
+
         this.brokenImageItemIds.delete(itemToSave.id);
         // R5 #1：不等待雲端回傳，先寫本機快照＋背景自動上傳（0.1 秒即可關窗或繼續下一筆！）
         await this.persistDb(idx >= 0 ? `編輯周邊：${itemToSave.name}` : `新增周邊：${itemToSave.name}`);
@@ -9212,16 +9805,19 @@
         const syncNote = canCloudUpload
           ? (this.prefs.pauseAutoSync ? '（📦 已暫緩自動上傳，稍後一鍵同步）' : '（⚡ 背景自動上傳雲端中）')
           : '（💻 本機已儲存）';
+        const linkNote = linkedCount > 0 ? `・🔗 已自動雙向關聯 ${linkedCount} 筆同圖` : '';
 
-        if (addNext === 'nextIncomplete' && nextPatchId) {
-          this.toast(`⏭️ 已儲存「${itemToSave.name}」，自動開啟下一筆待補資料`);
+        if (addNext === 'splitNextChar') {
+          this.splitNextCharacterFromItem(itemToSave.id);
+        } else if (addNext === 'nextIncomplete' && nextPatchId) {
+          this.toast(`⏭️ 已儲存「${itemToSave.name}」${linkNote}，自動開啟下一筆待補資料`);
           this.openItemModal(nextPatchId);
         } else if (addNext === true) {
-          this.toast(`⚡ 已秒存「${itemToSave.name}」${syncNote}，繼續下一筆`);
+          this.toast(`⚡ 已秒存「${itemToSave.name}」${linkNote}${syncNote}，繼續下一筆`);
           this.openItemModal(null);
         } else {
           this.closeModal();
-          this.toast(`⚡ 已秒存「${itemToSave.name}」${syncNote}`);
+          this.toast(`⚡ 已秒存「${itemToSave.name}」${linkNote}${syncNote}`);
         }
       },
 
@@ -9565,6 +10161,7 @@
                   ${it.expectedDate ? `<a href="${U.esc(U.buildGCalUrl(it))}" target="_blank" rel="noopener noreferrer" class="ui-btn text-xs">📅 加入 Google 日曆</a>` : ''}
                   ${!this.readonlyMode ? `
                     <button type="button" onclick="App.duplicateItem('${U.esc(it.id)}')" class="ui-btn text-xs">📑 複製此筆</button>
+                    ${imgs.length > 0 ? `<button type="button" id="btn-detail-split-char" onclick="App.splitNextCharacterFromItem('${U.esc(it.id)}')" class="ui-btn text-xs" title="共用同一張原圖拆建另一位角色（省空間免重傳＋自動雙向關聯＋開縮圖焦點）">✂️ 同圖拆下一位角色</button>` : ''}
                     <button type="button" onclick="App.openLinkRelatedModal('${U.esc(it.id)}')" class="ui-btn text-xs">🔗 關聯周邊</button>
                     ${it.type === '套組' ? `<button type="button" onclick="App.openSplitSetModal('${U.esc(it.id)}')" class="ui-btn text-xs">✂️ 套組拆單</button>` : ''}` : ''}
                 </div>
@@ -9576,6 +10173,79 @@
               </div>
             </div>
           </div>`;
+      },
+
+      // v2.5.3 同圖拆下一位角色（共用原圖免重傳、帶入同場次繪師連結、預勾與原圖全群組雙向關聯、並直接彈出縮圖焦點）
+      splitNextCharacterFromItem(sourceItemId) {
+        if (this.readonlyMode) return;
+        const src = this.db.items.find(x => x.id === sourceItemId);
+        if (!src) return;
+        const sharedImages = (src.images || []).map(im => ({
+          id: U.uid('img'),
+          fileId: im.fileId || undefined,
+          thumbUrl: im.thumbUrl || undefined,
+          fullUrl: im.fullUrl || undefined,
+          directUrl: im.directUrl || undefined,
+          url: im.url || undefined,
+          localBlobId: im.localBlobId || undefined,
+          microThumb: im.microThumb || '',
+          dhash: im.dhash || '',
+          size: im.size || 0,
+          mimeType: im.mimeType || 'image/webp',
+          caption: im.caption || '',
+          focalX: 50,
+          focalY: 50,
+          focalZoom: 1,
+          sharedFromItemId: src.id
+        }));
+        const pm = src.proxyMeta && typeof src.proxyMeta === 'object' ? src.proxyMeta : null;
+        const creatorUrl = this.getCreatorSavedUrl(src.illustrator, src.circle);
+        const autoLinkIds = [...new Set([src.id, ...(Array.isArray(src.relatedIds) ? src.relatedIds : [])])];
+        const prefill = {
+          autoName: true,
+          name: '',
+          memberIds: [],
+          branches: [],
+          isGraduated: false,
+          origin: src.origin || '官方',
+          source: src.source || '',
+          eventEdition: this.getItemEdition(src),
+          editionMode: this.getEditionModeForSource(src.source, this.getItemEdition(src)),
+          eventYear: src.eventYear || '',
+          type: src.type || '立牌',
+          styleTags: this.getItemStyleTags(src),
+          isPonytail: this.getItemStyleTags(src).includes('馬尾') || this.getItemStyleTags(src).includes('雙馬尾'),
+          illustrator: src.illustrator || '',
+          circle: src.circle || '',
+          boothNo: src.boothNo || '',
+          creatorUrl,
+          _lastAutoCreatorUrl: creatorUrl,
+          status: src.status || '已入手',
+          condition: src.condition || this.getDefaultCondition(),
+          storage: src.storage || '',
+          storageLocation: src.storageLocation || '',
+          size: src.size || '',
+          sizeData: src.sizeData ? JSON.parse(JSON.stringify(src.sizeData)) : null,
+          currency: src.currency || 'TWD',
+          priceMode: pm ? 'proxy' : (src.priceMode || 'total'),
+          proxyCurrency: pm ? (pm.currency || 'JPY') : (this.prefs.lastProxyCurrency || 'JPY'),
+          proxyAmount: pm ? (pm.amount ?? '') : '',
+          proxyRate: pm ? (pm.rate ?? (this.prefs.lastProxyRate || 0.24)) : (this.prefs.lastProxyRate || 0.24),
+          seller: src.seller || '',
+          purchaseDate: src.purchaseDate || '',
+          expectedDate: src.expectedDate || '',
+          links: JSON.parse(JSON.stringify(src.links || [])),
+          images: sharedImages,
+          _autoLinkIds: autoLinkIds,
+          _autoLinkDisabledIds: []
+        };
+        this.openItemModal(null, prefill);
+        if (sharedImages.length > 0) {
+          this.openFocalPicker(0);
+          this.toast(`✂️ 已共用「${src.name}」原圖並預勾雙向關聯！請先框選下一位角色的縮圖焦點`);
+        } else {
+          this.toast(`✂️ 已帶入「${src.name}」資料並預勾雙向關聯！`);
+        }
       },
 
       // R7 #14 詳情彈窗上一件／下一件與左右滑動切換
@@ -11941,8 +12611,9 @@
         const prof = this.getActiveProfile();
         if (!prof || !prof.apiUrl || !prof.writeKey) return;
         const fids = items.flatMap(it => (it.images || []).map(im => im.fileId)).filter(Boolean);
-        if (fids.length) {
-          CloudClient.post(prof.apiUrl, prof.writeKey, { action: 'trash_images', fileIds: fids }).catch(() => {});
+        const safeFids = this.getSafeTrashableFileIds(fids, items.map(it => it && it.id));
+        if (safeFids.length) {
+          CloudClient.post(prof.apiUrl, prof.writeKey, { action: 'trash_images', fileIds: safeFids }).catch(() => {});
         }
       },
 
@@ -12272,7 +12943,7 @@
                   </div>
                 </div>
                 ${vCat === 'types' ? '<div class="text-[10px] text-muted">💡 可於右側下拉選單隨時調整每個周邊類型的預設尺寸輸入模式（紙類規格 / 卡片色紙 / 公分數 / 公仔比例），會自動同步雲端。</div>' : ''}
-                ${isCreatorCat ? '<div class="text-[10px] text-muted">💡 改名時可一併批次校正既有商品與創作者主頁記憶；拖拉排序會直接套用至表單自動補完清單順序。</div>' : ''}
+                ${isCreatorCat ? '<div class="text-[10px] text-muted">💡 點「🔗 主頁」可直接預填或編輯每位繪師／社團的常駐主頁網址（表單自動代入）；改名可同步校正舊商品與主頁記憶。</div>' : ''}
 
                 <!-- 詞條清單（按住 ☰ 可拖拉排序＋保留捲動不跳頂） -->
                 <div id="vocab-dnd-list" data-scroll-key="vocab-list" data-dnd-kind="vocab" data-dnd-cat="${vCat}" class="max-h-64 overflow-y-auto space-y-1 pr-0.5">
@@ -12282,6 +12953,7 @@
                     const isPinnedStyle = vCat === 'styles' && pinnedStyles.has(name);
                     const isDefStore = vCat === 'storages' && defStorage === name;
                     const typeMode = vCat === 'types' ? this.getSizeModeForType(name) : '';
+                    const creatorUrl = isCreatorCat ? this.getCreatorSavedUrl(vCat === 'illustrators' ? name : '', vCat === 'circles' ? name : '') : '';
                     return `
                       <div class="dnd-row flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg border transition-colors" draggable="true" data-dnd-idx="${idx}" data-vname="${U.esc(name.toLowerCase())}" data-vcnt="${cnt}" style="border-color: var(--border); background: var(--surface);">
                         <div class="flex items-center gap-1.5 min-w-0">
@@ -12289,6 +12961,7 @@
                           <span class="text-[10px] text-muted font-mono w-5 shrink-0">#${idx + 1}</span>
                           <span class="font-semibold truncate">${icon ? icon + ' ' : ''}${U.esc(name)}</span>
                           <span class="text-[10px] shrink-0 px-1.5 py-0.5 rounded-full ${cnt > 0 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}">${cnt > 0 ? `${cnt}筆` : '未使用'}</span>
+                          ${creatorUrl ? `<a href="${U.esc(creatorUrl)}" target="_blank" rel="noopener noreferrer" class="text-[10px] px-1.5 py-0.5 rounded-full shrink-0 hover:opacity-80" style="background: var(--accent-soft); color: var(--accent);" title="已設定主頁：${U.esc(creatorUrl)}">🔗已設主頁</a>` : ''}
                           ${isPinnedStyle ? '<span class="ui-chip ui-chip-active text-[9px] shrink-0">📌置頂</span>' : ''}
                           ${isDefStore ? '<span class="ui-chip ui-chip-active text-[9px] shrink-0">⭐預設</span>' : ''}
                         </div>
@@ -12299,9 +12972,44 @@
                             </select>` : ''}
                           ${vCat === 'styles' ? `<button type="button" onclick="App.togglePinStyle('${safeN}'); App.openSettings('taxonomy');" class="ui-btn text-[10px] py-0.5 px-1.5 ${isPinnedStyle ? 'ui-btn-accent' : ''}" title="釘選置頂於表單最前面">📌</button>` : ''}
                           ${vCat === 'storages' ? `<button type="button" onclick="App.setDefaultStorage('${isDefStore ? '' : safeN}')" class="ui-btn text-[10px] py-0.5 px-1.5 ${isDefStore ? 'ui-btn-accent' : ''}" title="設為新增周邊時的預設收納方式">⭐預設</button>` : ''}
+                          ${isCreatorCat ? `<button type="button" onclick="App.promptEditCreatorVocabUrl('${vCat}','${safeN}')" class="ui-btn text-[10px] py-0.5 px-1.5 ${creatorUrl ? 'ui-btn-accent' : ''}" title="${creatorUrl ? '編輯預設主頁：' + U.esc(creatorUrl) : '設定繪師／社團預設主頁（表單自動代入）'}">🔗主頁</button>` : ''}
                           <button type="button" onclick="App.promptRenameVocabTerm('${vCat}','${safeN}')" class="ui-btn text-[10px] py-0.5 px-1.5" title="改名並可批次校正舊商品">✏️</button>
                           <button type="button" onclick="App.deleteVocabTerm('${vCat}','${safeN}'); App.openSettings('taxonomy');" class="ui-btn text-[10px] py-0.5 px-1.5 text-red-600" title="從選單刪除此詞條">✕</button>
                         </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- v2.5.3 👩‍🎨 成員親媽與社團對照表（內建全分部原名＋自由編輯＋自動同步雲端） -->
+              <div id="settings-mama-table-card" class="p-3 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="font-bold">👩‍🎨 成員親媽與社團對照表（原名・可自由編輯並同步雲端）</div>
+                    <div class="text-[11px] text-muted">新增周邊選取成員後會跳出「一鍵帶入親媽」快捷鈕；在此可自由補齊社團名、修改親媽名或設定主頁網址。</div>
+                  </div>
+                </div>
+                <input id="mama-table-search" type="search" placeholder="🔍 搜尋成員暱稱、親媽原名或社團名（如：拉普、三嶋、白もち桜、京子）..." oninput="document.querySelectorAll('.mama-m-row').forEach(r=>r.classList.toggle('hidden', !r.dataset.ms.includes(this.value.trim().toLowerCase())))" class="ui-input w-full text-xs" />
+                <div id="mama-table-list" data-scroll-key="mama-list" class="max-h-60 overflow-y-auto space-y-1 pr-0.5">
+                  ${visibleMembers.filter(m => m.id !== 'hako').map(m => {
+                    const mm = this.getMemberMama(m.id);
+                    const hay = [m.nick, m.name, m.en, m.gen, mm.illustrator, mm.circle].join(' ').toLowerCase();
+                    return `
+                      <div class="mama-m-row flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg border" style="border-color: var(--border); background: var(--surface);" data-ms="${U.esc(hay)}">
+                        <div class="min-w-0 flex-1">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="w-2 h-2 rounded-full shrink-0" style="background:${U.esc(m.color || '#0f766e')};"></span>
+                            <strong class="text-[11px]">${U.esc(m.nick)}</strong>
+                            <span class="text-[10px] text-muted">(${U.esc(m.gen)})</span>
+                            ${mm.isCustom ? '<span class="ui-chip ui-chip-active text-[9px]">已自訂</span>' : ''}
+                          </div>
+                          <div class="text-[11px] mt-0.5 truncate">
+                            🎨 <strong>${U.esc(mm.illustrator || '（未設定）')}</strong>
+                            ${mm.circle ? ` · 🏠 <span>${U.esc(mm.circle)}</span>` : ' <span class="text-muted">· 社團未填</span>'}
+                            ${mm.url ? ` · <span style="color:var(--accent);">🔗主頁已設</span>` : ''}
+                          </div>
+                        </div>
+                        <button type="button" onclick="App.openEditMemberMamaModal('${U.esc(m.id)}')" class="ui-btn text-[10px] py-1 px-2 shrink-0">✏️ 編輯</button>
                       </div>`;
                   }).join('')}
                 </div>
@@ -12884,6 +13592,97 @@
         this.openSettings('taxonomy');
         this.toast(`✏️ 已改名為「${clean}」${affected > 0 ? `（並同步校正 ${affected} 筆商品）` : ''}`);
       },
+      // v2.5.3 詞條管理中心：直接設定／修改繪師或社團常駐主頁網址
+      promptEditCreatorVocabUrl(cat, name) {
+        const cleanName = String(name || '').trim();
+        if (!cleanName || (cat !== 'illustrators' && cat !== 'circles')) return;
+        const isCircle = cat === 'circles';
+        const cur = this.getCreatorSavedUrl(isCircle ? '' : cleanName, isCircle ? cleanName : '');
+        const next = prompt(`設定「${cleanName}」的常駐主頁網址（X / BOOTH / Pixiv 等，留空並確定可清除）：`, cur || '');
+        if (next === null) return;
+        const cleanUrl = next.trim();
+        this.db.meta.creatorLinks = this.db.meta.creatorLinks || {};
+        const key = (isCircle ? 'c:' : 'i:') + cleanName;
+        const prev = this.db.meta.creatorLinks[key] || {};
+        this.db.meta.creatorLinks[key] = { ...prev, url: cleanUrl };
+        // 若有關聯的繪師⇄社團紀錄也一併補齊網址
+        if (!isCircle && prev.circle) {
+          const ck = 'c:' + prev.circle;
+          this.db.meta.creatorLinks[ck] = { ...(this.db.meta.creatorLinks[ck] || {}), illustrator: cleanName, url: cleanUrl };
+        } else if (isCircle && prev.illustrator) {
+          const ik = 'i:' + prev.illustrator;
+          this.db.meta.creatorLinks[ik] = { ...(this.db.meta.creatorLinks[ik] || {}), circle: cleanName, url: cleanUrl };
+        }
+        this.persistDb(cleanUrl ? `設定創作者主頁：${cleanName}` : `清除創作者主頁：${cleanName}`);
+        this.openSettings('taxonomy');
+        this.toast(cleanUrl ? `🔗 已記住「${cleanName}」主頁，建檔時自動代入！` : `已清除「${cleanName}」預設主頁`);
+      },
+      // v2.5.3 編輯單一成員親媽／社團／主頁對照表（存雲端同步）
+      openEditMemberMamaModal(memberId) {
+        const m = this.getMemberById(memberId);
+        if (!m) return;
+        const mm = this.getMemberMama(memberId);
+        const def = DEFAULT_MEMBER_MAMAS[memberId] || { illustrator: '', circle: '', url: '' };
+        const sub = document.getElementById('submodal-root');
+        sub.innerHTML = `
+          <div class="modal-backdrop" style="z-index:85;" onclick="if(event.target===this) App.closeSubmodal()">
+            <div class="modal-panel w-full max-w-md p-4 space-y-3 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-bold text-sm">👩‍🎨 編輯「${U.esc(m.nick)}」的親媽與社團</h3>
+                <button type="button" onclick="App.closeSubmodal()" class="ui-btn text-xs py-0.5 px-2">✕</button>
+              </div>
+              <div class="text-[11px] text-muted">設定後會自動同步雲端，在新增表單選取「${U.esc(m.nick)}」時點一鍵親媽鈕即可直接帶入以下內容。</div>
+              <div class="space-y-2.5">
+                <div>
+                  <label class="block font-bold mb-1">🎨 親媽繪師名稱（原名）</label>
+                  <input id="edit-mama-illustrator" type="text" value="${U.esc(mm.illustrator)}" placeholder="例：三嶋くろね、憂姫はぐれ" class="ui-input w-full text-xs" />
+                </div>
+                <div>
+                  <label class="block font-bold mb-1">🏠 親媽同人社團名稱（選填）</label>
+                  <input id="edit-mama-circle" type="text" value="${U.esc(mm.circle)}" placeholder="例：白もち桜、WIREFRAME（無固定社團可留空）" class="ui-input w-full text-xs" />
+                </div>
+                <div>
+                  <label class="block font-bold mb-1">🔗 親媽常駐主頁網址（選填，表單自動代入）</label>
+                  <input id="edit-mama-url" type="url" value="${U.esc(mm.url)}" placeholder="https://x.com/... 或 https://...booth.pm" class="ui-input w-full text-xs font-mono" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border);">
+                ${(def.illustrator || mm.isCustom)
+                  ? `<button type="button" onclick="App.resetMemberMamaModal('${U.esc(memberId)}')" class="ui-btn text-[11px] py-1">↺ 還原內建預設</button>`
+                  : '<span></span>'}
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="App.closeSubmodal()" class="ui-btn text-xs py-1">取消</button>
+                  <button type="button" id="btn-save-member-mama" onclick="App.saveMemberMamaModal('${U.esc(memberId)}')" class="ui-btn ui-btn-accent text-xs px-4 py-1">💾 儲存</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      },
+      saveMemberMamaModal(memberId) {
+        const m = this.getMemberById(memberId);
+        if (!m) return;
+        const illustrator = (document.getElementById('edit-mama-illustrator')?.value || '').trim();
+        const circle = (document.getElementById('edit-mama-circle')?.value || '').trim();
+        const url = (document.getElementById('edit-mama-url')?.value || '').trim();
+        this.db.meta.memberMamas = this.db.meta.memberMamas || {};
+        this.db.meta.memberMamas[memberId] = { illustrator, circle, url };
+        if (illustrator) this.rememberCreatorVocab('illustrators', illustrator);
+        if (circle) this.rememberCreatorVocab('circles', circle);
+        if (illustrator || circle) this.saveCreatorLinkRecord(illustrator, circle, url);
+        this.persistDb(`更新親媽對照：${m.nick} → ${illustrator || '(空白)'}`);
+        this.closeSubmodal();
+        this.openSettings('taxonomy');
+        this.toast(`👩‍🎨 已更新「${m.nick}」的親媽資料並同步雲端！`);
+      },
+      resetMemberMamaModal(memberId) {
+        const m = this.getMemberById(memberId);
+        if (!m) return;
+        if (this.db.meta.memberMamas) delete this.db.meta.memberMamas[memberId];
+        this.persistDb(`還原「${m.nick}」親媽預設`);
+        this.closeSubmodal();
+        this.openSettings('taxonomy');
+        this.toast(`↺ 已還原「${m.nick}」的內建親媽資料`);
+      },
       setDefaultStorage(name) {
         this.db.meta.defaultStorage = String(name || '').trim();
         this.persistDb(name ? `設定預設收納方式：${name}` : '清除預設收納方式');
@@ -13300,6 +14099,7 @@
           illustrators: [...new Set([...(cMeta.illustrators || []), ...(lMeta.illustrators || [])])],
           circles: [...new Set([...(cMeta.circles || []), ...(lMeta.circles || [])])],
           creatorLinks: { ...(cMeta.creatorLinks || {}), ...(lMeta.creatorLinks || {}) },
+          memberMamas: { ...(cMeta.memberMamas || {}), ...(lMeta.memberMamas || {}) },
           sellers: [...new Set([...(cMeta.sellers || []), ...(lMeta.sellers || [])])],
           setMeta: { ...(cMeta.setMeta || {}), ...(lMeta.setMeta || {}) }
         };
