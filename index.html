@@ -756,7 +756,7 @@
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 min-w-0">
                 <h1 class="text-sm md:text-base font-bold truncate leading-tight">Hololive 周邊盤點系統</h1>
-                <button type="button" id="header-version-badge" onclick="App.openChangelogModal()" class="shrink-0 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full border hover:opacity-80 transition" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="查看系統版本與更新日誌">v2.5.10</button>
+                <button type="button" id="header-version-badge" onclick="App.openChangelogModal()" class="shrink-0 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full border hover:opacity-80 transition" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="查看系統版本與更新日誌">v2.5.11</button>
               </div>
               <div class="flex items-center gap-1.5 text-[11px] text-muted truncate">
                 <button type="button" onclick="App.openSettings('sync')" id="sync-status-pill" class="inline-flex items-center gap-1 hover:underline" title="檢視同步狀態與切換資料庫">
@@ -1157,6 +1157,7 @@
       { id: 'matsuri', name: '夏色まつり', en: 'Natsuiro Matsuri', nick: '祭', aliases: ['夏色祭', 'Matsuri', 'まつり'], gen: 'JP 1期生', branch: 'JP', color: '#ff5606' },
       { id: 'aki', name: 'アキ・ローゼンタール', en: 'Aki Rosenthal', nick: 'Aki', aliases: ['亞綺', 'アキロゼ', 'Muki'], gen: 'JP 1期生', branch: 'JP', color: '#dc0485' },
       { id: 'haato', name: '赤井はあと', en: 'Akai Haato', nick: '哈洽馬', aliases: ['赤井心', 'はあちゃま', 'Haachama', 'Haato'], gen: 'JP 1期生', branch: 'JP', color: '#d9062a' },
+      { id: 'chris', name: '人見クリス', en: 'Hitomi Chris', nick: 'クリス', aliases: ['人見克里斯', 'Chris', 'Hitomi'], gen: 'JP 1期生', branch: 'JP', graduated: true, color: '#f59e0b' },
       // JP 2期
       { id: 'aqua', name: '湊あくあ', en: 'Minato Aqua', nick: '阿夸', aliases: ['湊阿庫婭', '洋蔥', 'あくたん', 'Aqua'], gen: 'JP 2期生', branch: 'JP', graduated: true, color: '#fe5dd8' },
       { id: 'shion', name: '紫咲シオン', en: 'Murasaki Shion', nick: '詩音', aliases: ['紫咲詩音', '大蒜', 'シオン', 'Shion'], gen: 'JP 2期生', branch: 'JP', graduated: true, color: '#8a54cb' },
@@ -1183,6 +1184,7 @@
       { id: 'lamy', name: '雪花ラミィ', en: 'Yukihana Lamy', nick: '雪媽', aliases: ['雪花菈米', 'ラミィ', 'Lamy'], gen: 'JP 5期生', branch: 'JP', color: '#47b5ed' },
       { id: 'nene', name: '桃鈴ねね', en: 'Momosuzu Nene', nick: 'Nene', aliases: ['桃鈴音音', 'ねねち', '海豹'], gen: 'JP 5期生', branch: 'JP', color: '#ff8a3d' },
       { id: 'botan', name: '獅白ぼたん', en: 'Shishiro Botan', nick: '獅白', aliases: ['獅白牡丹', '446', 'ぼたん', 'Botan'], gen: 'JP 5期生', branch: 'JP', color: '#59a690' },
+      { id: 'aloe', name: '魔乃アロエ', en: 'Mano Aloe', nick: '魔乃', aliases: ['魔乃阿蘿耶', 'アロエ', 'Aloe'], gen: 'JP 5期生', branch: 'JP', graduated: true, color: '#ec4899' },
       { id: 'polka', name: '尾丸ポルカ', en: 'Omaru Polka', nick: '座長', aliases: ['尾丸波爾卡', 'ポルカ', 'Polka'], gen: 'JP 5期生', branch: 'JP', color: '#e03e2f' },
       // JP 6期 holoX
       { id: 'laplus', name: 'ラプラス・ダークネス', en: 'La+ Darknesss', nick: '拉普', aliases: ['拉普拉斯', '總帥', '山田', 'Laplus', 'La+', 'YMD'], gen: 'JP 秘密結社holoX', branch: 'JP', color: '#7c3aed' },
@@ -1191,10 +1193,10 @@
       { id: 'chloe', name: '沙花叉クロヱ', en: 'Sakamata Chloe', nick: '虎鯨', aliases: ['沙花叉克蘿耶', 'クロヱ', 'Chloe', 'Sakamata'], gen: 'JP 秘密結社holoX', branch: 'JP', graduated: true, color: '#b91c1c' },
       { id: 'iroha', name: '風真いろは', en: 'Kazama Iroha', nick: '168', aliases: ['風真伊呂波', '小忍者', 'ござる', 'いろは', 'Iroha'], gen: 'JP 秘密結社holoX', branch: 'JP', color: '#2cb5a0' },
       // JP アソビ☆まわり隊！（玩樂巡遊隊／遊玩隊，2026年9月出道）
-      { id: 'kyoko', name: '百灯キョーコ', en: 'Hyakuto Kyoko', nick: '京子', aliases: ['百燈京子', '百燈杏子', '杏子', 'キョーコ', 'Kyoko', '警察', '遊玩隊', '玩樂巡遊隊'], gen: 'JP アソビ☆まわり隊！', branch: 'JP', color: '#e11d48' },
+      { id: 'kyoko', name: '百灯キョーコ', en: 'Hyakuto Kyoko', nick: '京子', aliases: ['百燈キョーコ', '百燈京子', '百燈杏子', '杏子', 'キョーコ', 'Kyoko', '警察', '遊玩隊', '玩樂巡遊隊'], gen: 'JP アソビ☆まわり隊！', branch: 'JP', color: '#e11d48' },
       { id: 'mela', name: '熱千めら', en: 'Achichi Mela', nick: '玫拉', aliases: ['熱千玫拉', '熱千美拉', '美拉', 'めら', 'Mela', '消防', '山椒魚', '遊玩隊', '玩樂巡遊隊'], gen: 'JP アソビ☆まわり隊！', branch: 'JP', color: '#f97316' },
       { id: 'tsuzuri', name: '鈴鳴つづり', en: 'Suzuna Tsuzuri', nick: '綴', aliases: ['鈴鳴綴', 'つづり', 'Tsuzuri', '郵差', '山羊', '遊玩隊', '玩樂巡遊隊'], gen: 'JP アソビ☆まわり隊！', branch: 'JP', color: '#10b981' },
-      { id: 'sopia', name: '宙科そぴあ', en: 'Sorashina Sopia', nick: '索菲亞', aliases: ['宙科索菲亞', 'そぴあ', 'Sopia', '太空人', '遊玩隊', '玩樂巡遊隊'], gen: 'JP アソビ☆まわり隊！', branch: 'JP', color: '#3b82f6' },
+      { id: 'sopia', name: '宙科そぴあ', en: 'Sorashina Sopia', nick: '索菲亞', aliases: ['宙科ソピア', 'ソピア', '宙科索菲亞', 'そぴあ', 'Sopia', '太空人', '遊玩隊', '玩樂巡遊隊'], gen: 'JP アソビ☆まわり隊！', branch: 'JP', color: '#3b82f6' },
       // DEV_IS
       { id: 'ao', name: '火威青', en: 'Hiodoshi Ao', nick: '青君', aliases: ['火威青', 'Ao', 'あお'], gen: 'DEV_IS ReGLOSS', branch: 'DEV_IS', graduated: true, color: '#1d4ed8' },
       { id: 'kanade', name: '音乃瀬奏', en: 'Otonose Kanade', nick: '奏', aliases: ['音乃瀨奏', 'Kanade', 'かなで'], gen: 'DEV_IS ReGLOSS', branch: 'DEV_IS', color: '#eab308' },
@@ -1255,115 +1257,125 @@
       { id: 'hako', name: '箱推／全員集合', en: 'Group / All Members', nick: '箱推', aliases: ['全員', '團體', 'Hololive', '箱'], gen: '箱推 / 全員', branch: 'ALL', color: '#0ea5e9' }
     ];
 
-    // v2.5.3 內建各成員官方角色設計親媽／爸爸對照表（原名為主＋常見社團，全部可於設定自由編輯並同步雲端）
+    // v2.5.11 內建各成員官方角色設計親媽／爸爸對照表（含完整社團與 X(Twitter) 主頁連結，皆可於設定自由編輯並同步雲端）
     const DEFAULT_MEMBER_MAMAS = {
       // JP 0期
-      sora: { illustrator: 'おるだん', circle: 'Amaretto', url: '' },
-      roboco: { illustrator: 'kuromaru9', circle: '', url: '' },
-      miko: { illustrator: 'おるだん', circle: 'Amaretto', url: '' },
-      suisei: { illustrator: '手島nari', circle: '', url: '' },
-      azki: { illustrator: 'スコッティ', circle: '', url: '' },
+      sora: { illustrator: 'おるだん', circle: 'Amaretto', url: 'https://x.com/ordan' },
+      roboco: { illustrator: 'kuromaru9', circle: '', url: 'https://x.com/kuromaru9' },
+      miko: { illustrator: '田中雄一 / おるだん', circle: 'Amaretto', url: 'https://x.com/ordan' },
+      suisei: { illustrator: '手島nari', circle: '', url: 'https://x.com/_17meisai23' },
+      azki: { illustrator: '加速サトウ', circle: '', url: 'https://x.com/ksk_st' },
       // JP 1期
-      mel: { illustrator: 'あやみ', circle: 'ハチゴ', url: '' },
-      fubuki: { illustrator: '凪白みと', circle: '', url: '' },
-      matsuri: { illustrator: '皆村春樹', circle: '', url: '' },
-      aki: { illustrator: '安曇アキタケ', circle: '', url: '' },
-      haato: { illustrator: 'はる雪', circle: '', url: '' },
+      mel: { illustrator: 'あやみ', circle: 'ハチゴ', url: 'https://x.com/ayamy_garubinu' },
+      fubuki: { illustrator: '凪白みと', circle: 'white parabellum', url: 'https://x.com/lemon_mito' },
+      matsuri: { illustrator: '皆村春樹', circle: '', url: 'https://x.com/halllki' },
+      aki: { illustrator: '安曇アキタケ', circle: '', url: 'https://x.com/akitake_a' },
+      haato: { illustrator: 'はる雪', circle: '', url: 'https://x.com/haruyuki_nijyou' },
+      chris: { illustrator: 'まち(まちかす)', circle: '', url: '' },
       // JP 2期
       aqua: { illustrator: 'がおう', circle: 'まかろん大帝', url: '' },
-      shion: { illustrator: 'Tam-U', circle: '', url: '' },
-      ayame: { illustrator: 'ななかぐら', circle: '', url: '' },
-      choco: { illustrator: '桝石きのと', circle: '', url: '' },
-      subaru: { illustrator: 'しぐれうい', circle: 'しぐれどき', url: '' },
+      shion: { illustrator: 'Tam-U', circle: '', url: 'https://x.com/Tam_U' },
+      ayame: { illustrator: 'ななかぐら', circle: '', url: 'https://x.com/nana_kaguraaa' },
+      choco: { illustrator: '桝石きのと', circle: '', url: 'https://x.com/shima_je' },
+      subaru: { illustrator: 'しぐれうい', circle: 'しぐれどき', url: 'https://x.com/ui_shig' },
       // JP Gamers
-      mio: { illustrator: '泉彩', circle: '', url: '' },
-      okayu: { illustrator: '神岡ちろる', circle: '', url: '' },
-      korone: { illustrator: 'フカヒレ', circle: 'RUINON', url: '' },
+      mio: { illustrator: '泉彩', circle: '大陸間弾道少女', url: 'https://x.com/AC______' },
+      okayu: { illustrator: '神岡ちろる', circle: '', url: 'https://x.com/kami_shun0505' },
+      korone: { illustrator: 'フカヒレ', circle: 'RUINON', url: 'https://x.com/fuka_hire' },
       // JP 3期
-      pekora: { illustrator: '憂姫はぐれ', circle: 'WIREFRAME', url: '' },
-      rushia: { illustrator: 'やすゆき', circle: '紙切ればさみ', url: '' },
-      flare: { illustrator: 'lack', circle: '', url: '' },
-      noel: { illustrator: 'わたお', circle: '', url: '' },
-      marine: { illustrator: 'あかさあい', circle: 'SEASIDE', url: '' },
+      pekora: { illustrator: '憂姫はぐれ', circle: 'ワイヤフレーム', url: 'https://x.com/yuukihagure' },
+      rushia: { illustrator: 'やすゆき', circle: '紙切ればさみ', url: 'https://x.com/yasu00kamiki' },
+      flare: { illustrator: 'lack', circle: '珈琲紳士の部屋', url: 'https://x.com/lalalalack' },
+      noel: { illustrator: 'わたお', circle: 'おわた社', url: 'https://x.com/wait_ar' },
+      marine: { illustrator: 'あかさあい', circle: 'SEASIDE', url: 'https://x.com/AkasaAi' },
       // JP 4期
-      kanata: { illustrator: 'おしお', circle: '', url: '' },
-      coco: { illustrator: 'yaman**', circle: '', url: '' },
-      watame: { illustrator: 'ふーみ', circle: '', url: '' },
-      towa: { illustrator: 'rurudo', circle: 'rurudot', url: '' },
-      luna: { illustrator: 'かんざきひろ', circle: '', url: '' },
+      kanata: { illustrator: 'おしおしお', circle: '', url: 'https://x.com/oshioshio_info' },
+      coco: { illustrator: 'yaman**', circle: '', url: 'https://x.com/yamanta_15' },
+      watame: { illustrator: 'ふーみ', circle: '', url: 'https://x.com/fuumiisc' },
+      towa: { illustrator: 'rurudo', circle: 'rurudot', url: 'https://x.com/rurudo_' },
+      luna: { illustrator: 'かんざきひろ', circle: 'tabgraphics', url: 'https://x.com/kanzakihiro' },
       // JP 5期
-      lamy: { illustrator: 'リン☆ユウ', circle: 'Rin☆Yuu', url: '' },
-      nene: { illustrator: '西沢5㍉', circle: '', url: '' },
-      botan: { illustrator: 'トマリ', circle: '', url: '' },
-      polka: { illustrator: 'こうましろ', circle: '', url: '' },
+      lamy: { illustrator: 'リン☆ユウ', circle: 'Rin☆Yuu', url: 'https://x.com/rin7914' },
+      nene: { illustrator: '西沢5㍉', circle: '', url: 'https://x.com/wanwangomigomi' },
+      botan: { illustrator: 'トマリ', circle: 'ミルクランプ', url: 'https://x.com/ttomarii' },
+      aloe: { illustrator: 'Guchico', circle: '', url: 'https://x.com/Guchico77' },
+      polka: { illustrator: 'こう ましろ', circle: '', url: 'https://x.com/itsuwa0815' },
       // JP 6期 holoX
-      laplus: { illustrator: '三嶋くろね', circle: '白もち桜', url: '' },
-      lui: { illustrator: 'かかげ', circle: '', url: '' },
-      koyori: { illustrator: 'ももこ', circle: 'さしみねこ屋', url: '' },
-      chloe: { illustrator: 'パセリ', circle: '', url: '' },
-      iroha: { illustrator: 'うみぼうず', circle: '', url: '' },
+      laplus: { illustrator: '三嶋くろね', circle: '白髪教団', url: 'https://x.com/mishima_kurone' },
+      lui: { illustrator: 'かかげ', circle: '', url: 'https://x.com/kakage0904' },
+      koyori: { illustrator: 'ももこ', circle: 'さしみねこ屋', url: 'https://x.com/momoco_haru' },
+      chloe: { illustrator: 'パセリ', circle: '', url: 'https://x.com/Parsley_F' },
+      iroha: { illustrator: 'うみぼうず', circle: '', url: 'https://x.com/bouzumi_' },
       // JP アソビ★まわり隊！
-      kyoko: { illustrator: '松尾省吾', circle: '', url: '' },
-      mela: { illustrator: '南野あき', circle: '', url: '' },
-      tsuzuri: { illustrator: 'necömi', circle: '', url: '' },
-      sopia: { illustrator: '塩かずのこ', circle: '', url: '' },
+      kyoko: { illustrator: '松尾省吾', circle: '', url: 'https://x.com/shogo_matsuo' },
+      mela: { illustrator: '南野あき', circle: '', url: 'https://x.com/_poo_illust' },
+      tsuzuri: { illustrator: 'necömi', circle: '', url: 'https://x.com/necomi_info' },
+      sopia: { illustrator: '塩かずのこ', circle: '', url: 'https://x.com/Siokazunoko' },
       // DEV_IS ReGLOSS
-      ao: { illustrator: 'むっしゅ', circle: '', url: '' },
-      kanade: { illustrator: 'gomzi', circle: '', url: '' },
-      ririka: { illustrator: 'なかむら', circle: '', url: '' },
-      raden: { illustrator: 'カオミン', circle: '', url: '' },
-      hajime: { illustrator: 'Aちき', circle: '', url: '' },
+      ao: { illustrator: 'むっしゅ', circle: '', url: 'https://x.com/omu001' },
+      kanade: { illustrator: 'gomzi', circle: '', url: 'https://x.com/gcmzi' },
+      ririka: { illustrator: 'なかむら', circle: '', url: 'https://x.com/mmnummn' },
+      raden: { illustrator: 'カオミン', circle: '', url: 'https://x.com/kaoming775' },
+      hajime: { illustrator: 'Aちき', circle: '', url: 'https://x.com/atikix' },
       // DEV_IS FLOW GLOW
-      riona: { illustrator: 'しらび', circle: '', url: '' },
-      niko: { illustrator: '鉄一', circle: '', url: '' },
-      su: { illustrator: 'ぶくろて', circle: '', url: '' },
-      chihaya: { illustrator: 'トリダモノ', circle: '', url: '' },
-      vivi: { illustrator: 'nonco', circle: '', url: '' },
+      riona: { illustrator: 'しらび', circle: '', url: 'https://x.com/shirabii' },
+      niko: { illustrator: '鉄一', circle: '', url: 'https://x.com/mada_tetsukazu' },
+      su: { illustrator: 'ぶくろて', circle: '', url: 'https://x.com/niiiitoooon' },
+      chihaya: { illustrator: 'トリダモノ', circle: '', url: 'https://x.com/toridamono' },
+      vivi: { illustrator: 'nonco', circle: 'ほぱおば', url: 'https://x.com/nonco331' },
       // EN Myth
-      calli: { illustrator: 'ゆきさめ', circle: '', url: '' },
-      kiara: { illustrator: 'huke', circle: '', url: '' },
-      ina: { illustrator: '黒星紅白', circle: '', url: '' },
-      gura: { illustrator: '甘城なつき', circle: 'Nachoneko', url: '' },
-      ame: { illustrator: 'nabi', circle: '', url: '' },
+      calli: { illustrator: 'ゆきさめ', circle: '', url: 'https://x.com/y_k_sme' },
+      kiara: { illustrator: 'huke', circle: '', url: 'https://x.com/hukeweb' },
+      ina: { illustrator: '黒星紅白', circle: '', url: 'https://x.com/kuroboshi' },
+      gura: { illustrator: '甘城なつき', circle: 'Nachoneko', url: 'https://x.com/amsrntk3' },
+      ame: { illustrator: 'なび(Nabi)', circle: '', url: 'https://x.com/nab0i' },
       // EN Promise
-      irys: { illustrator: 'redjuice', circle: '', url: '' },
-      sana: { illustrator: 'pako', circle: '', url: '' },
-      fauna: { illustrator: '遠坂あさぎ', circle: 'AliceSyndrome*', url: '' },
-      kronii: { illustrator: 'ワダアルコ', circle: 'ワダメモ', url: '' },
-      mumei: { illustrator: 'あずーる', circle: '', url: '' },
-      bae: { illustrator: 'Mika Pikazo', circle: '', url: '' },
+      irys: { illustrator: 'redjuice', circle: '', url: 'https://x.com/shiru' },
+      sana: { illustrator: 'pako', circle: '', url: 'https://x.com/pakosun' },
+      fauna: { illustrator: '遠坂あさぎ', circle: 'AliceSyndrome', url: 'https://x.com/asagi_0398' },
+      kronii: { illustrator: 'ワダアルコ', circle: 'ワダメモ', url: 'https://x.com/tsubuanfes' },
+      mumei: { illustrator: 'あずーる', circle: '', url: 'https://x.com/azure_0608_sub' },
+      bae: { illustrator: 'Mika Pikazo', circle: '', url: 'https://x.com/MikaPikaZo' },
       // EN Advent
-      shiori: { illustrator: 'かやはら', circle: '', url: '' },
-      bijou: { illustrator: '北田 藻', circle: '', url: '' },
-      nerissa: { illustrator: 'EB十', circle: '', url: '' },
-      fuwawa: { illustrator: 'イコモチ', circle: '', url: '' },
-      mococo: { illustrator: 'イコモチ', circle: '', url: '' },
+      shiori: { illustrator: 'かやはら', circle: '', url: 'https://x.com/kaya7hara' },
+      bijou: { illustrator: '北田藻', circle: '', url: 'https://x.com/428clv' },
+      nerissa: { illustrator: 'EB十', circle: '', url: 'https://x.com/ebkim00' },
+      fuwawa: { illustrator: 'イコモチ', circle: '', url: 'https://x.com/rswxx' },
+      mococo: { illustrator: 'イコモチ', circle: '', url: 'https://x.com/rswxx' },
       // EN Justice
-      elizabeth: { illustrator: 'めふぃすと', circle: '', url: '' },
-      gigi: { illustrator: '巻羊', circle: '', url: '' },
-      cecilia: { illustrator: 'DSマイル', circle: '', url: '' },
-      raora: { illustrator: '貓鯨', circle: '', url: '' },
+      elizabeth: { illustrator: 'めふぃすと', circle: '', url: 'https://x.com/MEPHIST0216' },
+      gigi: { illustrator: '巻羊', circle: '', url: 'https://x.com/rollsheeeep' },
+      cecilia: { illustrator: 'DSマイル', circle: '', url: 'https://x.com/DSmile9' },
+      raora: { illustrator: '貓鯨', circle: '', url: 'https://x.com/Nekojira' },
       // ID 1-3期
-      risu: { illustrator: 'やとみ', circle: '', url: '' },
-      moona: { illustrator: 'により', circle: '', url: '' },
-      iofi: { illustrator: '夜ノみつき', circle: '', url: '' },
-      ollie: { illustrator: 'LAM', circle: '', url: '' },
-      anya: { illustrator: '上倉エク', circle: '', url: '' },
-      reine: { illustrator: '飯田ぽち。', circle: '', url: '' },
-      zeta: { illustrator: 'あるてら', circle: '', url: '' },
-      kaela: { illustrator: 'ヤスダスズヒト', circle: '', url: '' },
-      kobo: { illustrator: 'ぽんかん⑧', circle: 'vividcolor', url: '' },
+      risu: { illustrator: 'やとみ(Yatomi)', circle: '', url: 'https://x.com/8103x' },
+      moona: { illustrator: 'により', circle: '', url: 'https://x.com/nyorinyori' },
+      iofi: { illustrator: '夜ノみつき', circle: '', url: 'https://x.com/mituk1' },
+      ollie: { illustrator: 'LAM', circle: '', url: 'https://x.com/ramdayo1122' },
+      anya: { illustrator: '上倉エク', circle: '', url: 'https://x.com/ekureea' },
+      reine: { illustrator: '飯田ぽち。', circle: 'ぽち小屋。', url: 'https://x.com/lizhi3' },
+      zeta: { illustrator: 'あるてら', circle: '', url: 'https://x.com/TeraAru6262' },
+      kaela: { illustrator: 'ヤスダスズヒト', circle: '', url: 'https://x.com/suzupin' },
+      kobo: { illustrator: 'ぽんかん⑧', circle: 'vividcolor', url: 'https://x.com/ponkan_8' },
       // holoAN
-      achan: { illustrator: 'おるだん', circle: 'Amaretto', url: '' },
-      nodoka: { illustrator: 'おるだん', circle: 'Amaretto', url: '' }
+      achan: { illustrator: 'おるだん', circle: 'Amaretto', url: 'https://x.com/ordan' },
+      nodoka: { illustrator: 'おるだん', circle: 'Amaretto', url: 'https://x.com/ordan' }
     };
 
     // =====================================================================
     // R9 版本號管理、更新日誌與 4 模式尺寸系統常數
     // =====================================================================
-    const APP_VERSION = 'v2.5.10';
+    const APP_VERSION = 'v2.5.11';
     const APP_UPDATED_AT = '2026-12-27';
     const CHANGELOG = [
+      {
+        version: 'v2.5.11',
+        date: '2026-12-27',
+        highlights: [
+          '👩‍🎨 全面補齊全體 Hololive 成員（JP 0~6期 / GAMERS / アソビ☆まわり隊！ / DEV_IS / EN / ID）親媽繪師、同人社團與 X(Twitter) 主頁連結，並補上 JP 1期「人見クリス」與 JP 5期「魔乃アロエ」',
+          '🔗 內建親媽 X 連結全站自動生效：商品詳情、繪師作品集、展前掃攤待查名單與表單一鍵帶入親媽皆可直接開啟對應繪師 X 主頁，同時支援多繪師／括號別名（如「田中雄一 / おるだん」「なび(Nabi)」）智慧比對親媽標章'
+        ]
+      },
       {
         version: 'v2.5.10',
         date: '2026-12-27',
@@ -4120,16 +4132,44 @@
         if (base && ed) return `${base} ${ed}`;
         return base || ed || '';
       },
+      // v2.5.11 親媽繪師名稱比對（支援「A / B」、括號別名「なび(Nabi)」、空白差異與舊稱）
+      matchMamaIllustrator(a, b) {
+        const norm = (s) => String(s || '').trim().toLowerCase().replace(/[\s　]+/g, '');
+        const na = norm(a);
+        const nb = norm(b);
+        if (!na || !nb) return false;
+        if (na === nb) return true;
+        const tokenize = (raw) => {
+          const out = new Set();
+          const base = norm(raw);
+          if (base) out.add(base);
+          String(raw || '').split(/[/／、,，]/).forEach(part => {
+            const p = norm(part);
+            if (p) out.add(p);
+            const stripped = norm(part.replace(/[（(][^）)]*[）)]/g, ''));
+            if (stripped) out.add(stripped);
+            const inner = part.match(/[（(]([^）)]+)[）)]/);
+            if (inner && norm(inner[1])) out.add(norm(inner[1]));
+          });
+          return out;
+        };
+        const ta = tokenize(a);
+        const tb = tokenize(b);
+        for (const tok of ta) {
+          if (tb.has(tok)) return true;
+        }
+        return false;
+      },
       // v2.5.5 判斷是否為「親媽作品」（含特殊屬性「親媽」或繪師與該角色官方親媽相符）
       isItemMamaWork(it) {
         if (!it) return false;
         if ((it.specials || []).some(s => String(s || '').includes('親媽'))) return true;
         if ((it.tags || []).some(t => String(t || '').includes('親媽'))) return true;
-        const il = String(it.illustrator || '').trim().toLowerCase();
+        const il = String(it.illustrator || '').trim();
         if (!il) return false;
         return (it.memberIds || []).some(mid => {
           const mama = this.getMemberMama(mid);
-          return mama && mama.illustrator && String(mama.illustrator).trim().toLowerCase() === il;
+          return mama && mama.illustrator && this.matchMamaIllustrator(il, mama.illustrator);
         });
       },
       // v2.5.5 取得全部聯名合作品牌候選清單（已使用過的依頻率置頂＋預設常見品牌）
@@ -11248,14 +11288,14 @@
         else f.doujinKitParts.push(part);
         this.renderItemFormModal();
       },
-      // v2.5.3 成員官方親媽（原名＋常見社團＋主頁）讀取與自訂覆寫
+      // v2.5.3 + v2.5.11 成員官方親媽（原名＋常見社團＋X 主頁）讀取與自訂覆寫
       getMemberMama(memberId) {
         if (!memberId) return { illustrator: '', circle: '', url: '', isCustom: false };
         const base = DEFAULT_MEMBER_MAMAS[memberId] || { illustrator: '', circle: '', url: '' };
         const custom = (this.db.meta && this.db.meta.memberMamas && this.db.meta.memberMamas[memberId]) || null;
         const illustrator = String(custom ? (custom.illustrator ?? '') : (base.illustrator || '')).trim();
         const circle = String(custom ? (custom.circle ?? '') : (base.circle || '')).trim();
-        let url = String(custom ? (custom.url ?? '') : (base.url || '')).trim();
+        let url = String((custom && custom.url) ? custom.url : (base.url || '')).trim();
         if (!url && (illustrator || circle)) {
           const links = (this.db.meta && this.db.meta.creatorLinks) || {};
           url = (illustrator && links['i:' + illustrator]?.url) || (circle && links['c:' + circle]?.url) || '';
@@ -11312,19 +11352,25 @@
         this.renderItemFormModal();
         this.toast(`👩‍🎨 已帶入親媽：${mama.illustrator}${f.circle ? `（${f.circle}）` : ''}＋自動標記「親媽」`);
       },
-      // R6 #1 + v2.5.3 繪師 ⇄ 社團雙向記憶＋網址記憶（依序：creatorLinks ＞ 親媽表 ＞ 過往該繪師外部連結反推）
+      // R6 #1 + v2.5.11 繪師 ⇄ 社團雙向記憶＋網址記憶（依序：creatorLinks ＞ 自訂親媽表 ＞ 內建親媽 X 連結 ＞ 過往外部連結反推）
       getCreatorSavedUrl(illustrator, circle) {
         const links = (this.db.meta && this.db.meta.creatorLinks) || {};
         const il = String(illustrator || '').trim();
         const ci = String(circle || '').trim();
         if (il && links['i:' + il]?.url) return links['i:' + il].url;
         if (ci && links['c:' + ci]?.url) return links['c:' + ci].url;
-        // 檢查親媽自訂／預設表
+        // 檢查親媽自訂表
         const customMamas = (this.db.meta && this.db.meta.memberMamas) || {};
         for (const mid of Object.keys(customMamas)) {
           const rec = customMamas[mid];
           if (!rec || !rec.url) continue;
-          if ((il && rec.illustrator === il) || (ci && rec.circle === ci)) return rec.url;
+          if ((il && this.matchMamaIllustrator(il, rec.illustrator)) || (ci && rec.circle && rec.circle.toLowerCase() === ci.toLowerCase())) return rec.url;
+        }
+        // 檢查內建官方親媽 X(Twitter) 主頁表
+        for (const mid of Object.keys(DEFAULT_MEMBER_MAMAS)) {
+          const rec = DEFAULT_MEMBER_MAMAS[mid];
+          if (!rec || !rec.url) continue;
+          if ((il && this.matchMamaIllustrator(il, rec.illustrator)) || (ci && rec.circle && rec.circle.toLowerCase() === ci.toLowerCase())) return rec.url;
         }
         // 反推：從該繪師／社團過往商品的外部連結自動擷取 X / BOOTH / Pixiv / FANBOX / Skeb 主頁
         if (il || ci) {
