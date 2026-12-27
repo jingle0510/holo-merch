@@ -756,7 +756,7 @@
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 min-w-0">
                 <h1 class="text-sm md:text-base font-bold truncate leading-tight">Hololive 周邊盤點系統</h1>
-                <button type="button" id="header-version-badge" onclick="App.openChangelogModal()" class="shrink-0 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full border hover:opacity-80 transition" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="查看系統版本與更新日誌">v2.5.9</button>
+                <button type="button" id="header-version-badge" onclick="App.openChangelogModal()" class="shrink-0 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full border hover:opacity-80 transition" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="查看系統版本與更新日誌">v2.5.10</button>
               </div>
               <div class="flex items-center gap-1.5 text-[11px] text-muted truncate">
                 <button type="button" onclick="App.openSettings('sync')" id="sync-status-pill" class="inline-flex items-center gap-1 hover:underline" title="檢視同步狀態與切換資料庫">
@@ -985,7 +985,7 @@
               </select>
             </div>
 
-            <div class="flex items-center gap-1 shrink-0">
+            <div class="flex items-center gap-1 flex-wrap shrink-0">
               <!-- 三種檢視模式切換 -->
               <div class="inline-flex rounded-lg p-0.5 border text-[11px]" style="border-color: var(--border); background: var(--bg);">
                 <button type="button" id="view-btn-grid" onclick="App.setViewMode('grid')" class="px-1.5 md:px-2 py-1 rounded-md font-semibold" title="高密度縮圖牆">⊞<span class="hidden sm:inline"> 縮圖</span></button>
@@ -1361,9 +1361,18 @@
     // =====================================================================
     // R9 版本號管理、更新日誌與 4 模式尺寸系統常數
     // =====================================================================
-    const APP_VERSION = 'v2.5.9';
+    const APP_VERSION = 'v2.5.10';
     const APP_UPDATED_AT = '2026-12-27';
     const CHANGELOG = [
+      {
+        version: 'v2.5.10',
+        date: '2026-12-27',
+        highlights: [
+          '🎁 套組配件快勾全面開放自訂：擴充預設配件清單（新增既刊、布袋／帆布袋、壓克力磚、拍立得、卡套、卡墊、貼紙、抱枕套、會場特典），表單內可直接點「＋新增配件」（支援逗號一次新增多個並自動勾選＋跨裝置同步）',
+          '🗂️ 「⚙️ 設定 → 詞條管理中心」新增「🎁 套組配件」頁籤：支援自由增刪、改名同步更新舊周邊、拖拉排序與一鍵還原預設',
+          '📦 官方紀念套組也支援配件快勾：當性質為「官方」且類型選擇「套組」時，會自動展開「📦 官方套組配件快勾」，輕鬆記錄生日／周年紀念套組內容物；順手修正窄螢幕右側工具列自動換行不截斷'
+        ]
+      },
       {
         version: 'v2.5.9',
         date: '2026-12-27',
@@ -1579,7 +1588,7 @@
     const DEFAULT_SOURCES_OFFICIAL = ['生日紀念', '周年紀念', 'HoloExpo', '一番賞', '聯名合作', '官方常駐', '演唱會', '季節限定'];
     const DEFAULT_SOURCES_DOUJIN = ['COMIKET', 'ホロクル', 'FF', 'PF', 'CWT', 'HoloOnly', 'COMITIA', 'NiCE', 'BOOTH通販', '虎之穴/蜜瓜'];
     const EDITION_SUGGESTIONS = ['105', '106', '107', '108', '109', '43', '44', '45', '7th', '8th', '9th', '第1回', '第2回', '2024', '2025', '2026'];
-    const DOUJIN_KIT_PARTS = ['新刊', '紙袋', '壓克力立牌', '壓克力吊飾', '色紙', '徽章', '明信片', '滑鼠墊', '掛軸', '資料夾'];
+    const DOUJIN_KIT_PARTS = ['新刊', '既刊', '紙袋', '布袋／帆布袋', '壓克力立牌', '壓克力吊飾', '壓克力磚', '色紙', '徽章', '明信片', '拍立得', '卡套', '卡墊', '滑鼠墊', '掛軸', '資料夾', '貼紙', '抱枕套', '會場特典'];
     const DEFAULT_STORAGES = ['資料夾／資料冊', '展示框', '掛出展示', '壓克力展示櫃', '收納箱', '抽屜', '書桌展示', '未拆封箱存'];
     // v2.5.4 活頁資料冊外框規格（真實紙張寬高比與打孔樣式）
     const BINDER_SIZES = [
@@ -4234,6 +4243,7 @@
           else if (cat === 'storages') inc(it.storage);
           else if (cat === 'illustrators') inc(it.illustrator);
           else if (cat === 'circles') inc(it.circle);
+          else if (cat === 'doujinKitParts') (it.doujinKitParts || []).forEach(inc);
         });
         return map;
       },
@@ -4748,6 +4758,7 @@
           return Array.from(map.values());
         }
         if (cat === 'specials') return [...SPECIAL_ATTRS];
+        if (cat === 'doujinKitParts') return [...DOUJIN_KIT_PARTS];
         if (cat === 'storages') return [...new Set(DEFAULT_STORAGES.concat(this.db.meta.customStorages || []))];
         if (cat === 'illustrators') {
           return [...new Set([...(this.db.meta.illustrators || []), ...(this.db.items || []).map(i => i.illustrator)].map(s => String(s || '').trim()).filter(Boolean))];
@@ -4787,6 +4798,9 @@
       },
       getAllCircles() {
         return [...new Set(this.getVocabList('circles').map(s => String(s || '').trim()).filter(Boolean))];
+      },
+      getAllDoujinKitParts() {
+        return [...new Set(this.getVocabList('doujinKitParts').map(s => String(s || '').trim()).filter(Boolean))];
       },
       getAllTypes() {
         return this.getVocabList('types').map(t => typeof t === 'string' ? { name: t, icon: '📦' } : t);
@@ -4923,6 +4937,9 @@
               it.illustrator = clean; hit = true;
             } else if (cat === 'circles' && it.circle === oldName) {
               it.circle = clean; hit = true;
+            } else if (cat === 'doujinKitParts' && Array.isArray(it.doujinKitParts) && it.doujinKitParts.includes(oldName)) {
+              it.doujinKitParts = [...new Set(it.doujinKitParts.map(p => p === oldName ? clean : p))];
+              hit = true;
             }
             if (hit) { it.updatedAt = new Date().toISOString(); affected++; }
           });
@@ -10375,13 +10392,36 @@
                     })() : ''}
                   </div>
 
-                  <!-- 🎨 繪師 ＆ 🏠 社團名稱專區（v2.5.9 官方商品預設自動收合、同人商品自動展開；移除原生 datalist 改內嵌膠囊） -->
+                  <!-- 🎨 繪師 ＆ 🏠 社團名稱專區（v2.5.9 官方預設收合、同人自動展開；v2.5.10 套組配件快勾支援手動新增＋官方套組也可用！） -->
                   ${qBlock('creator') ? (() => {
                     const memberMamas = this.getSelectedMembersMamas(f.memberIds);
                     const kitCount = (f.doujinKitParts || []).length;
                     const isOfficial = f.origin !== '同人';
                     const hasCreatorData = !!(String(f.illustrator || '').trim() || String(f.circle || '').trim());
                     const officialOpen = hasCreatorData || !!f._creatorDetailsOpen;
+                    const allKitParts = [...new Set([...this.getAllDoujinKitParts(), ...(f.doujinKitParts || [])])];
+                    const showKitForOfficial = isOfficial && (f.type === '套組' || kitCount > 0);
+                    const kitOpen = kitCount > 0 || f.type === '套組' || !!f._kitPartsOpen;
+                    const kitPartsDetailsHtml = `
+                      <details id="fm-kit-parts-details" class="${isOfficial ? 'p-2.5 rounded-xl border' : 'pt-1.5 border-t'}" style="border-color: var(--border); ${isOfficial ? 'background: var(--card);' : ''}" ${kitOpen ? 'open' : ''} ontoggle="if(App._editingForm) App._editingForm._kitPartsOpen=this.open;">
+                        <summary class="text-[11px] font-bold cursor-pointer select-none flex items-center justify-between gap-2">
+                          <span>📦 ${isOfficial ? '官方套組配件快勾' : '同人新刊套組配件快勾'}${kitCount > 0 ? `（已勾 ${kitCount} 項）` : '（點擊展開）'}</span>
+                          <button type="button" onclick="event.preventDefault(); event.stopPropagation(); const dt=document.getElementById('fm-kit-parts-details'); if(dt) dt.open=true; App.toggleInlineVocabBox('doujinKitParts');" class="text-[10.5px] font-bold hover:underline shrink-0" style="color: var(--accent);">＋新增配件</button>
+                        </summary>
+                        <div class="space-y-1.5 mt-1.5">
+                          <div id="inline-add-doujinKitParts" class="hidden flex gap-1.5">
+                            <input id="inline-inp-doujinKitParts" type="text" placeholder="可用逗號一次新增多個（例：複製原畫, 簽名板, 壓克力票根）" class="ui-input flex-1 text-xs py-0.5" onkeydown="if(event.key==='Enter'){event.preventDefault(); App.commitInlineVocab('doujinKitParts');}" />
+                            <button type="button" onclick="App.commitInlineVocab('doujinKitParts')" class="ui-btn ui-btn-accent text-[10px] py-0.5 px-2.5 shrink-0">加</button>
+                          </div>
+                          <div class="flex flex-wrap gap-1">
+                            ${allKitParts.map(part => {
+                              const on = (f.doujinKitParts || []).includes(part);
+                              const safeP = U.esc(part).replace(/'/g, "\\'");
+                              return `<button type="button" onclick="App.toggleDoujinKitPart('${safeP}')" class="ui-chip text-[11px] cursor-pointer ${on ? 'ui-chip-active' : ''}">${on ? '✓ ' : ''}${U.esc(part)}</button>`;
+                            }).join('')}
+                          </div>
+                        </div>
+                      </details>`;
                     const creatorInnerHtml = `
                       ${memberMamas.length > 0 ? `
                       <div id="fm-mama-quick-bar" class="flex flex-wrap items-center gap-1.5 pb-1.5 border-b" style="border-color: var(--border);">
@@ -10423,28 +10463,22 @@
                           </div>
                         </div>` : ''}
                       </div>
-                      ${f.origin === '同人' ? `
-                      <details class="pt-1 border-t" style="border-color: var(--border);" ${kitCount > 0 ? 'open' : ''}>
-                        <summary class="text-[11px] font-bold cursor-pointer select-none">📦 同人新刊套組配件快勾${kitCount > 0 ? `（已勾 ${kitCount} 項）` : '（點擊展開）'}</summary>
-                        <div class="flex flex-wrap gap-1 mt-1.5">
-                          ${DOUJIN_KIT_PARTS.map(part => {
-                            const on = (f.doujinKitParts || []).includes(part);
-                            return `<button type="button" onclick="App.toggleDoujinKitPart('${U.esc(part)}')" class="ui-chip text-[11px] cursor-pointer ${on ? 'ui-chip-active' : ''}">${on ? '✓ ' : ''}${U.esc(part)}</button>`;
-                          }).join('')}
-                        </div>
-                      </details>` : ''}`;
+                      ${f.origin === '同人' ? kitPartsDetailsHtml : ''}`;
                     if (isOfficial) {
                       const summaryVal = [f.illustrator, f.circle].filter(Boolean).join(' · ');
                       return `
-                        <details id="fm-creator-details" class="p-2.5 rounded-xl border" style="border-color: var(--border); background: var(--card);" ${officialOpen ? 'open' : ''} ontoggle="if(App._editingForm) App._editingForm._creatorDetailsOpen=this.open;">
-                          <summary class="text-[11px] font-bold cursor-pointer select-none flex items-center justify-between gap-2">
-                            <span>🎨 繪師 ＆ 🏠 社團${summaryVal ? `：<span style="color:var(--accent);">${U.esc(summaryVal)}</span>` : ' <span class="font-normal text-muted">（官方商品預設收合，點此展開）</span>'}</span>
-                            ${memberMamas.length > 0 && !officialOpen ? `<span class="text-[10px] font-semibold px-1.5 py-0.2 rounded-full shrink-0" style="background:var(--accent-soft); color:var(--accent);">👩‍🎨 有親媽快捷</span>` : ''}
-                          </summary>
-                          <div class="mt-2 pt-2 border-t space-y-2" style="border-color: var(--border);">
-                            ${creatorInnerHtml}
-                          </div>
-                        </details>`;
+                        <div class="space-y-2">
+                          <details id="fm-creator-details" class="p-2.5 rounded-xl border" style="border-color: var(--border); background: var(--card);" ${officialOpen ? 'open' : ''} ontoggle="if(App._editingForm) App._editingForm._creatorDetailsOpen=this.open;">
+                            <summary class="text-[11px] font-bold cursor-pointer select-none flex items-center justify-between gap-2">
+                              <span>🎨 繪師 ＆ 🏠 社團${summaryVal ? `：<span style="color:var(--accent);">${U.esc(summaryVal)}</span>` : ' <span class="font-normal text-muted">（官方商品預設收合，點此展開）</span>'}</span>
+                              ${memberMamas.length > 0 && !officialOpen ? `<span class="text-[10px] font-semibold px-1.5 py-0.2 rounded-full shrink-0" style="background:var(--accent-soft); color:var(--accent);">👩‍🎨 有親媽快捷</span>` : ''}
+                            </summary>
+                            <div class="mt-2 pt-2 border-t space-y-2" style="border-color: var(--border);">
+                              ${creatorInnerHtml}
+                            </div>
+                          </details>
+                          ${showKitForOfficial ? kitPartsDetailsHtml : ''}
+                        </div>`;
                     }
                     return `
                       <div class="p-2.5 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
@@ -11141,6 +11175,10 @@
         } else if (key === 'specials') {
           res = this.addVocabTermsBatch('specials', val);
           this._editingForm.specials = [...new Set([...(this._editingForm.specials || []), ...terms])];
+        } else if (key === 'doujinKitParts') {
+          res = this.addVocabTermsBatch('doujinKitParts', val);
+          this._editingForm.doujinKitParts = [...new Set([...(this._editingForm.doujinKitParts || []), ...terms])];
+          this._editingForm._kitPartsOpen = true;
         }
         this.saveUnsavedFormDraft();
         this.renderItemFormModal();
@@ -12848,6 +12886,7 @@
         delete itemToSave._removedDriveFileIds;
         delete itemToSave._savedAt;
         delete itemToSave._creatorDetailsOpen;
+        delete itemToSave._kitPartsOpen;
 
         this.clearUnsavedFormDraft();
 
@@ -13244,10 +13283,10 @@
                     ${(this.isFormFieldEnabled('jan') && it.jan) ? `<div class="col-span-2"><span class="text-muted">JAN 條碼：</span><strong class="font-mono">${U.esc(it.jan)}</strong></div>` : ''}
                   </div>
 
-                  <!-- 同人新刊套組配件清單 -->
+                  <!-- 套組配件清單（同人新刊套組／官方紀念套組通用） -->
                   ${(it.doujinKitParts && it.doujinKitParts.length > 0) ? `
                     <div class="p-2.5 rounded-xl border" style="border-color: var(--border); background: var(--card);">
-                      <div class="font-bold text-[11px] mb-1">📦 同人新刊套組配件（${it.doujinKitParts.length} 項）</div>
+                      <div class="font-bold text-[11px] mb-1">📦 ${it.origin === '同人' ? '同人新刊套組配件' : '官方套組配件清單'}（${it.doujinKitParts.length} 項）</div>
                       <div class="flex flex-wrap gap-1">
                         ${it.doujinKitParts.map(p => `<span class="ui-chip ui-chip-active text-[11px]">✓ ${U.esc(p)}</span>`).join('')}
                       </div>
@@ -17710,6 +17749,7 @@
             { k: 'styles', label: '🎀 造型標籤' },
             { k: 'specials', label: '✨ 特殊屬性' },
             { k: 'storages', label: '🗄️ 收納方式' },
+            { k: 'doujinKitParts', label: '🎁 套組配件' },
             { k: 'illustrators', label: '🎨 繪師' },
             { k: 'circles', label: '🏠 社團' }
           ];
