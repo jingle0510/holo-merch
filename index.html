@@ -736,7 +736,7 @@
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 min-w-0">
                 <h1 class="text-sm md:text-base font-bold truncate leading-tight">Hololive 周邊盤點系統</h1>
-                <button type="button" id="header-version-badge" onclick="App.openChangelogModal()" class="shrink-0 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full border hover:opacity-80 transition" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="查看系統版本與更新日誌">v2.5.7</button>
+                <button type="button" id="header-version-badge" onclick="App.openChangelogModal()" class="shrink-0 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full border hover:opacity-80 transition" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="查看系統版本與更新日誌">v2.5.8</button>
               </div>
               <div class="flex items-center gap-1.5 text-[11px] text-muted truncate">
                 <button type="button" onclick="App.openSettings('sync')" id="sync-status-pill" class="inline-flex items-center gap-1 hover:underline" title="檢視同步狀態與切換資料庫">
@@ -1001,7 +1001,8 @@
               <button type="button" onclick="App.openChecklistModal({tab:'hairMatrix'})" class="ui-btn text-[11px] py-1 px-2" title="v2.5.7 #7 馬尾 vs 雙馬尾雙欄對照圖鑑">🎀 馬尾雙欄</button>
               <button type="button" onclick="App.openHeightScaleWallModal()" class="ui-btn text-[11px] py-1 px-2" title="v2.5.7 #9 依實體公分高度等比例排開展示立牌">📏 立牌比例尺</button>
               <button type="button" onclick="App.startOldItemPatchMode()" class="ui-btn text-[11px] py-1 px-2" title="R7 #7 針對缺圖／缺場次／缺收納的老周邊連續補檔">🛠️ 連續補檔</button>
-              <button type="button" onclick="App.openBoothShoppingListModal()" class="ui-btn text-[11px] py-1 px-2" title="R6 #4 逛展掃攤必買清單（依攤位編號排序）">📍 掃攤清單</button>
+              <button type="button" onclick="App.openBoothShoppingListModal()" class="ui-btn text-[11px] py-1 px-2" title="R6 #4 逛展掃攤必買清單（依日期／館別分組與攤位號碼排序）">📍 掃攤清單</button>
+              <button type="button" onclick="App.openForSaleModal()" class="ui-btn text-[11px] py-1 px-2" title="v2.5.8 查看全部「想出清」周邊，一鍵複製出清清單文字或轉為已售出">💸 待出清清單</button>
               <button type="button" onclick="App.openMissingImageWorkbench()" class="ui-btn text-[11px] py-1 px-2" title="#9 一頁式快速為缺圖周邊貼圖">🖼️ 缺圖快補</button>
               <button type="button" onclick="App.openDisplayPlannerModal()" class="ui-btn text-[11px] py-1 px-2" title="#10 虛擬展示櫃與痛包排版畫布">🧩 展示排版</button>
               <button type="button" onclick="App.openSyncHealthModal()" class="ui-btn text-[11px] py-1 px-2" title="#20/#17 檢查漏圖、補算以圖查重指紋並清理本機快取">🩺 圖片健檢</button>
@@ -1339,9 +1340,18 @@
     // =====================================================================
     // R9 版本號管理、更新日誌與 4 模式尺寸系統常數
     // =====================================================================
-    const APP_VERSION = 'v2.5.7';
-    const APP_UPDATED_AT = '2026-12-26';
+    const APP_VERSION = 'v2.5.8';
+    const APP_UPDATED_AT = '2026-12-27';
     const CHANGELOG = [
+      {
+        version: 'v2.5.8',
+        date: '2026-12-27',
+        highlights: [
+          '🏷️ 持有狀態新增「想出清」：在集郵雷達／推角圖鑑／庫存統計皆計為已收持有，縮圖與卡片顯示橘色「🏷️ 想出清」標章，並新增「💸 待出清清單」可填寫預售價、一鍵複製出清清單文字、以及一鍵「💸 已售出（轉已出清＋選擇騰空活頁冊格位）」',
+          '🗾 C展（Comiket）免日文輸入法選攤器：表單與「🎪 逛展快記」的攤位欄新增「🗾 C展選攤」，免切日文鍵盤即可點選日期（1日目／2日目）、館別（東1~8／西1~2／南1~2）、五十音片假名／平假名／英文 A-Z、數字與 a／b／ab，自動組合成「東4 ア-12a」格式',
+          '📍 展前掃攤清單升級：自動依「日期 · 館別」分組並以自然數字順序（東1→東8→西→南、A-Z→ア-ン→あ-ん、2 排在 10 前面）排列，支援 C展日期快篩'
+        ]
+      },
       {
         version: 'v2.5.7',
         date: '2026-12-26',
@@ -1643,7 +1653,7 @@
       SGD: 'SGD 新加坡幣 (S$)',
       EUR: 'EUR 歐元 (€)'
     };
-    const STATUS_LIST = ['已入手', '預購中', '考慮中', '還沒買', '已出清／已售出／已贈出'];
+    const STATUS_LIST = ['已入手', '預購中', '考慮中', '還沒買', '想出清', '已出清／已售出／已贈出'];
     const CONDITION_LIST = ['全新未拆', '展示中', '收納中'];
     const SPECIAL_ATTRS = [
       '❤️ 最愛／鎮宅神物', '親媽', '親簽', '複製簽', '箔押',
@@ -1654,6 +1664,35 @@
       { name: '馬尾', icon: '🎀' }
     ];
     const DEFAULT_COLLAB_PARTNERS = ['壽司郎', 'LAWSON', '極樂湯', 'Animate', '全家', '7-11', '麥當勞', 'Aniplus', '一番賞', '丸井百貨', '東武動物公園', '神田明神'];
+    // v2.5.8 C展（Comiket）免日文輸入法選攤器常數（格式：東4 ア-12a / 1日目 東4 ア-12a）
+    const COMIKET_DAYS = ['', '1日目', '2日目'];
+    const COMIKET_HALLS = ['東1', '東2', '東3', '東4', '東5', '東6', '東7', '東8', '西1', '西2', '南1', '南2', '東', '西', '南'];
+    const COMIKET_KATAKANA_ROWS = [
+      { row: 'ア行', chars: ['ア', 'イ', 'ウ', 'エ', 'オ'] },
+      { row: 'カ行', chars: ['カ', 'キ', 'ク', 'ケ', 'コ'] },
+      { row: 'サ行', chars: ['サ', 'シ', 'ス', 'セ', 'ソ'] },
+      { row: 'タ行', chars: ['タ', 'チ', 'ツ', 'テ', 'ト'] },
+      { row: 'ナ行', chars: ['ナ', 'ニ', 'ヌ', 'ネ', 'ノ'] },
+      { row: 'ハ行', chars: ['ハ', 'ヒ', 'フ', 'ヘ', 'ホ'] },
+      { row: 'マ行', chars: ['マ', 'ミ', 'ム', 'メ', 'モ'] },
+      { row: 'ヤ行', chars: ['ヤ', 'ユ', 'ヨ'] },
+      { row: 'ラ行', chars: ['ラ', 'リ', 'ル', 'レ', 'ロ'] },
+      { row: 'ワ行', chars: ['ワ', 'ヲ', 'ン'] }
+    ];
+    const COMIKET_HIRAGANA_ROWS = [
+      { row: 'あ行', chars: ['あ', 'い', 'う', 'え', 'お'] },
+      { row: 'か行', chars: ['か', 'き', 'く', 'け', 'こ'] },
+      { row: 'さ行', chars: ['さ', 'し', 'す', 'せ', 'そ'] },
+      { row: 'た行', chars: ['た', 'ち', 'つ', 'て', 'と'] },
+      { row: 'な行', chars: ['な', 'に', 'ぬ', 'ね', 'の'] },
+      { row: 'は行', chars: ['は', 'ひ', 'ふ', 'へ', 'ほ'] },
+      { row: 'ま行', chars: ['ま', 'み', 'む', 'め', 'も'] },
+      { row: 'や行', chars: ['や', 'ゆ', 'よ'] },
+      { row: 'ら行', chars: ['ら', 'り', 'る', 'れ', 'ろ'] },
+      { row: 'わ行', chars: ['わ', 'を', 'ん'] }
+    ];
+    const COMIKET_ALPHA_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const COMIKET_SIDES = ['', 'a', 'b', 'ab'];
     const SIZE_PRESETS = ['B2', 'B1', 'B3', 'A4', 'A5', '等身', '15cm', '20cm', '1/7', 'L號', 'Free'];
     const DEFAULT_FORM_FIELDS = {
       jan: false,
@@ -5105,7 +5144,7 @@
       // ----------------- 統計運算引擎（14 維度，排除已出清於持有庫存，含 #14 運費分開統計） -----------------
       computeStats(sourceItems) {
         const isSold = it => it.status === '已出清／已售出／已贈出';
-        const isHeld = it => it.status === '已入手';
+        const isHeld = it => it.status === '已入手' || it.status === '想出清';
         const isPreorder = it => it.status === '預購中';
         const isActiveInventory = it => !isSold(it) && it.status !== '考慮中' && it.status !== '還沒買';
 
@@ -5543,6 +5582,7 @@
         if (!strip) return;
         const f = this.filters;
         const isAll = !f.types.length && !(f.styleTags || []).length && !f.statuses.length && !f.origins.length;
+        const forSaleCnt = (this.db.items || []).filter(i => i.status === '想出清').length;
         const pills = [
           { label: '✨ 全部', active: isAll, action: `App.applyQuickCat('all','')` },
           { label: '🧍 立牌', active: f.types.includes('立牌'), action: `App.applyQuickCat('type','立牌')` },
@@ -5550,6 +5590,7 @@
           { label: '🎀 雙馬尾', active: (f.styleTags || []).includes('雙馬尾'), action: `App.applyQuickCat('style','雙馬尾')` },
           { label: '🎀 馬尾', active: (f.styleTags || []).includes('馬尾'), action: `App.applyQuickCat('style','馬尾')` },
           { label: '📦 預購中', active: f.statuses.includes('預購中'), action: `App.applyQuickCat('status','預購中')` },
+          { label: `🏷️ 想出清${forSaleCnt > 0 ? ` (${forSaleCnt})` : ''}`, active: f.statuses.includes('想出清'), action: `App.applyQuickCat('status','想出清')` },
           { label: '🎪 同人', active: f.origins.includes('同人'), action: `App.applyQuickCat('origin','同人')` },
           { label: '🏢 官方', active: f.origins.includes('官方'), action: `App.applyQuickCat('origin','官方')` }
         ];
@@ -6335,7 +6376,7 @@
         const cur = lead.currency || 'TWD';
         // #13 套組集齊進度條
         const meta = (this.db.meta.setMeta && this.db.meta.setMeta[setEntry.setGroupId]) || {};
-        const ownedCount = setEntry.items.filter(x => x.status === '已入手' || x.status === '預購中').length;
+        const ownedCount = setEntry.items.filter(x => x.status === '已入手' || x.status === '想出清' || x.status === '預購中').length;
         const targetCount = Math.max(0, Number(meta.targetCount) || 0);
         const pct = targetCount > 0 ? Math.min(100, Math.round((ownedCount / targetCount) * 100)) : 0;
         const title = meta.title || lead.name || '(套組)';
@@ -6364,7 +6405,7 @@
         const items = this.db.items.filter(x => x.setGroupId === setGroupId);
         if (!items.length) return;
         const meta = (this.db.meta.setMeta && this.db.meta.setMeta[setGroupId]) || {};
-        const ownedCount = items.filter(x => x.status === '已入手' || x.status === '預購中').length;
+        const ownedCount = items.filter(x => x.status === '已入手' || x.status === '想出清' || x.status === '預購中').length;
         const targetCount = Math.max(0, Number(meta.targetCount) || 0);
         const pct = targetCount > 0 ? Math.min(100, Math.round((ownedCount / targetCount) * 100)) : 0;
         const root = document.getElementById('modal-root');
@@ -8826,9 +8867,10 @@
       renderGridTile(it, q, focalCtx = null) {
         const selected = this.selectedIds.has(it.id);
         const qty = Number(it.qty) || 1;
-        const statusColor = { '已入手': '#10b981', '預購中': '#d97706', '考慮中': '#6366f1', '還沒買': '#ec4899', '已出清／已售出／已贈出': '#64748b' }[it.status] || '#64748b';
+        const statusColor = { '已入手': '#10b981', '預購中': '#d97706', '考慮中': '#6366f1', '還沒買': '#ec4899', '想出清': '#f97316', '已出清／已售出／已贈出': '#64748b' }[it.status] || '#64748b';
         const textMode = this.prefs.gridTextMode || 'member';
         const isMama = this.isItemMamaWork(it);
+        const isForSale = it.status === '想出清';
         return `
           <article draggable="${!this.readonlyMode}"
                    ondragstart="App.onDragStart(event,'${U.esc(it.id)}')"
@@ -8846,7 +8888,7 @@
               ${this.batchMode ? `<input type="checkbox" ${selected ? 'checked' : ''} onclick="event.stopPropagation(); App.toggleSelectId('${U.esc(it.id)}')" class="absolute top-2 left-2 w-4 h-4 accent-[var(--accent)]" />` : ''}
               ${it.isDraft ? `<span class="absolute top-1.5 ${this.batchMode ? 'left-7' : 'left-1.5'} px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold gallery-hide">草稿</span>` : ''}
               ${isMama ? `<span class="absolute ${it.isDraft ? 'top-7' : 'top-1.5'} ${this.batchMode && !it.isDraft ? 'left-7' : 'left-1.5'} px-1.5 py-0.5 rounded-full text-white text-[10px] font-extrabold shadow-sm gallery-hide" style="background: linear-gradient(135deg, #db2777, #f59e0b);" title="親媽繪製周邊">👩‍🎨 親媽</span>` : ''}
-              ${(it.specials || []).includes('❤️ 最愛／鎮宅神物') ? `<span class="absolute bottom-1.5 left-1.5 text-xs drop-shadow gallery-hide">❤️</span>` : ''}
+              ${isForSale ? `<span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-orange-500 text-white text-[9.5px] font-extrabold shadow-sm gallery-hide" title="打算出清／售出">🏷️ 想出清</span>` : ((it.specials || []).includes('❤️ 最愛／鎮宅神物') ? `<span class="absolute bottom-1.5 left-1.5 text-xs drop-shadow gallery-hide">❤️</span>` : '')}
             </div>
             ${textMode !== 'none' ? `
               <div class="px-1 pt-1.5 pb-0.5 gallery-hide">
@@ -8904,7 +8946,7 @@
                       ? `<button type="button" onclick="event.stopPropagation(); App.openCollabShowcaseModal('${safePartner}')" class="ui-chip hover:underline" style="color:var(--accent);" title="點擊查看此聯名合作品牌全部收藏">🤝 ${U.esc(it.origin || '官方')}·${U.esc(srcLabel)}</button>`
                       : `<span class="ui-chip">${U.esc(it.origin || '官方')}${srcLabel ? '·' + U.esc(srcLabel) : ''}</span>`)) : ''}
                   ${it.boothNo ? `<span class="ui-chip bg-amber-500/15">📍 ${U.hl(it.boothNo, q)}</span>` : ''}
-                  ${fields.has('status') ? `<span class="ui-chip ui-chip-active">${U.esc(it.status)}${it.condition ? '·' + U.esc(it.condition) : ''}</span>` : ''}
+                  ${fields.has('status') ? `<span class="ui-chip ${it.status === '想出清' ? 'bg-orange-500 text-white font-bold border-transparent' : 'ui-chip-active'}">${it.status === '想出清' ? '🏷️ ' : ''}${U.esc(it.status)}${it.condition ? '·' + U.esc(it.condition) : ''}</span>` : ''}
                 </div>
                 ${fields.has('storage') && (it.storage || it.storageLocation) ? `<div class="text-[11px] text-muted mt-1 truncate">🗄️ ${U.esc(it.storage || '')} ${U.esc(it.storageLocation || '')}</div>` : ''}
                 ${fields.has('illustrator') && (it.illustrator || it.circle) ? `<div class="text-[11px] text-muted truncate flex flex-wrap items-center gap-x-2 mt-0.5">${it.illustrator ? `<button type="button" onclick="event.stopPropagation(); App.openCreatorPortfolioModal('illustrator','${U.esc(it.illustrator)}')" class="hover:underline" style="color:var(--accent);">🎨 繪師：${U.hl(it.illustrator, q)}</button>` : ''}${it.circle ? `<button type="button" onclick="event.stopPropagation(); App.openCreatorPortfolioModal('circle','${U.esc(it.circle)}')" class="hover:underline" style="color:var(--accent);">🏠 社團：${U.hl(it.circle, q)}</button>` : ''}</div>` : ''}
@@ -8929,6 +8971,7 @@
                     <button type="button" onclick="App.quickAdjustQty('${U.esc(it.id)}', -1)" class="ui-btn text-[11px] py-0.5 px-1.5">－</button>
                     <button type="button" onclick="App.quickAdjustQty('${U.esc(it.id)}', 1)" class="ui-btn text-[11px] py-0.5 px-1.5">＋</button>
                     ${(it.status === '預購中' || it.status === '考慮中' || it.status === '還沒買') ? `<button type="button" onclick="App.quickMarkOwned('${U.esc(it.id)}')" class="ui-btn ui-btn-accent text-[10px] py-0.5 px-1.5" title="一鍵轉為已入手並填今日">✓入手</button>` : ''}
+                    ${it.status === '想出清' ? `<button type="button" onclick="App.quickMarkSold('${U.esc(it.id)}')" class="ui-btn text-[10px] py-0.5 px-1.5 bg-orange-500 text-white border-transparent font-bold" title="一鍵轉為已售出／已出清並填寫回血金額">💸已售出</button>` : ''}
                   </div>` : ''}
               </div>
             </div>
@@ -9294,6 +9337,127 @@
         it.updatedAt = new Date().toISOString();
         this.persistDb('狀態流轉：已入手');
         this.renderAll();
+      },
+      quickMarkForSale(id) {
+        if (this.readonlyMode) return;
+        const it = this.db.items.find(x => x.id === id);
+        if (!it) return;
+        this.pushUndo(`已將「${it.name}」標記為想出清`);
+        it.status = '想出清';
+        it.updatedAt = new Date().toISOString();
+        this.persistDb('狀態流轉：想出清');
+        this.renderAll();
+      },
+      quickMarkSold(id, opts = {}) {
+        if (this.readonlyMode) return;
+        const it = this.db.items.find(x => x.id === id);
+        if (!it) return;
+        const defPrice = it.soldPrice !== undefined && it.soldPrice !== null && String(it.soldPrice) !== ''
+          ? String(it.soldPrice)
+          : (Number(it.totalPrice) > 0 ? String(it.totalPrice) : '');
+        const raw = opts.skipPrompt ? defPrice : prompt(`💸 將「${it.name}」轉為「已出清／已售出／已贈出」\n請輸入實售回血金額（${it.currency || 'TWD'}，留空則不記金額）：`, defPrice);
+        if (raw === null) return;
+        this.pushUndo(`已將「${it.name}」轉為已售出／已出清`);
+        it.status = '已出清／已售出／已贈出';
+        const trimmed = String(raw).trim();
+        if (trimmed !== '' && !Number.isNaN(Number(trimmed))) it.soldPrice = Number(trimmed);
+        // 若這件周邊目前正插在活頁資料冊內，詢問是否一併騰空該格位
+        const bLocs = this.findItemBinderLocations(it.id);
+        if (bLocs.length > 0 && confirm(`這件周邊目前放在活頁冊「${bLocs[0].binder.title}」等共 ${bLocs.length} 格，要順手從活頁冊移出騰空格位嗎？`)) {
+          bLocs.forEach(bl => {
+            const slots = bl.side === 'back' ? bl.page.backSlots : bl.page.slots;
+            if (Array.isArray(slots) && slots[bl.slotIndex] === it.id) slots[bl.slotIndex] = null;
+          });
+        }
+        it.updatedAt = new Date().toISOString();
+        this.persistDb(`已售出出清：${it.name}`);
+        this.renderAll();
+        if (opts.reopenForSale) this.openForSaleModal();
+      },
+      updateForSalePrice(id, val) {
+        if (this.readonlyMode) return;
+        const it = this.db.items.find(x => x.id === id);
+        if (!it) return;
+        const trimmed = String(val || '').trim();
+        it.soldPrice = trimmed === '' ? null : (Number.isNaN(Number(trimmed)) ? it.soldPrice : Number(trimmed));
+        it.updatedAt = new Date().toISOString();
+      },
+      persistForSalePrice() {
+        if (this.readonlyMode) return;
+        this.persistDb('更新預計出清價');
+        this.renderAll();
+      },
+      copyForSaleListText() {
+        const list = (this.db.items || []).filter(it => it.status === '想出清');
+        if (list.length === 0) { this.toast('目前沒有標記為「想出清」的周邊', 'warn'); return; }
+        const lines = ['【Hololive 周邊出清清單】'];
+        list.forEach((it, idx) => {
+          const members = this.formatMemberNames(it.memberIds);
+          const srcLbl = this.formatSourceLabel(it);
+          const priceVal = Number(it.soldPrice) > 0 ? Number(it.soldPrice) : (Number(it.totalPrice) > 0 ? Number(it.totalPrice) : 0);
+          const priceStr = priceVal > 0 ? `${it.currency || 'TWD'} ${U.formatNum(priceVal)}` : '私訊／議價';
+          const condStr = it.condition || '';
+          const qtyStr = (Number(it.qty) || 1) > 1 ? ` ×${Number(it.qty)}` : '';
+          const extras = [members && members !== '未指定' ? members : '', srcLbl, condStr].filter(Boolean).join('／');
+          lines.push(`${idx + 1}. ${it.name || '(未命名)'}${qtyStr}${extras ? `（${extras}）` : ''} — ${priceStr}`);
+        });
+        lines.push(`共 ${list.length} 項，意者歡迎留言或私訊！`);
+        U.copyText(lines.join('\n'), `📋 已複製 ${list.length} 項待出清清單文字，可直接貼上社群！`);
+      },
+      openForSaleModal() {
+        const list = (this.db.items || []).filter(it => it.status === '想出清');
+        const sumByCur = {};
+        list.forEach(it => {
+          const v = Number(it.soldPrice) > 0 ? Number(it.soldPrice) : (Number(it.totalPrice) > 0 ? Number(it.totalPrice) : 0);
+          if (v > 0) {
+            const c = it.currency || 'TWD';
+            sumByCur[c] = (sumByCur[c] || 0) + v;
+          }
+        });
+        const sumStr = Object.entries(sumByCur).map(([c, v]) => `${c} ${U.formatNum(v)}`).join(' · ') || '尚未填寫出清價';
+        document.getElementById('modal-root').innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
+            <div class="modal-panel w-full max-w-3xl">
+              <div class="px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2 shrink-0" style="border-color: var(--border);">
+                <div>
+                  <h2 class="font-bold text-sm md:text-base">💸 待出清清單（想出清）</h2>
+                  <div class="text-[11px] text-muted">目前共 <strong>${list.length}</strong> 筆待出清 · 預估總回血：<span class="money-val font-bold" style="color:var(--accent);">${U.esc(sumStr)}</span><span class="money-mask">***</span></div>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${list.length > 0 ? `<button type="button" onclick="App.copyForSaleListText()" class="ui-btn ui-btn-accent text-xs py-1 px-2.5">📋 複製出清清單文字</button>` : ''}
+                  <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
+                </div>
+              </div>
+              <div class="p-4 flex-1 overflow-y-auto space-y-2.5 text-xs">
+                ${list.length === 0 ? `
+                  <div class="p-8 text-center rounded-xl border text-muted space-y-2" style="border-color: var(--border); background: var(--card);">
+                    <div class="text-3xl">🏷️</div>
+                    <div class="font-bold">目前沒有標記為「想出清」的周邊</div>
+                    <div class="text-[11px]">在任一筆周邊的詳情頁點擊「🏷️ 標記想出清」，或把持有狀態改為「想出清」，就會集中整理在這裡！</div>
+                  </div>` : list.map(it => {
+                    const src = this.getItemCoverSrc(it, true);
+                    const srcLbl = this.formatSourceLabel(it);
+                    const curPrice = it.soldPrice !== undefined && it.soldPrice !== null && String(it.soldPrice) !== '' ? it.soldPrice : '';
+                    return `
+                      <div class="p-2.5 rounded-xl border flex flex-wrap sm:flex-nowrap items-center gap-3" style="border-color: var(--border); background: var(--card);">
+                        <div class="w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-black/5 flex items-center justify-center cursor-pointer" onclick="App.openDetailModal('${U.esc(it.id)}')">
+                          ${src ? `<img src="${U.esc(src)}" class="w-full h-full object-cover" />` : `<span class="text-2xl">${this.getTypeIcon(it.type)}</span>`}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                          <div class="font-bold text-sm truncate cursor-pointer hover:underline" onclick="App.openDetailModal('${U.esc(it.id)}')">${U.esc(it.name || '(未命名)')} ${(Number(it.qty) || 1) > 1 ? `<span class="text-xs font-mono text-muted">×${Number(it.qty)}</span>` : ''}</div>
+                          <div class="text-[11px] text-muted truncate">${U.esc(this.formatMemberNames(it.memberIds))}${srcLbl ? ' · ' + U.esc(srcLbl) : ''}${it.condition ? ' · ' + U.esc(it.condition) : ''}</div>
+                          ${Number(it.totalPrice) > 0 ? `<div class="text-[10.5px] text-muted money-val">原入手價：${U.esc(it.currency || 'TWD')} ${U.formatNum(it.totalPrice)}</div>` : ''}
+                        </div>
+                        ${!this.readonlyMode ? `
+                          <div class="flex items-center gap-1.5 shrink-0 w-full sm:w-auto justify-end">
+                            <input type="number" step="any" inputmode="decimal" value="${U.esc(curPrice)}" oninput="App.updateForSalePrice('${U.esc(it.id)}', this.value)" onchange="App.persistForSalePrice()" placeholder="預售價(${U.esc(it.currency || 'TWD')})" class="ui-input w-28 text-xs py-1 font-mono" title="預計出清價（將用於複製出清文字與售出回血預設值）" />
+                            <button type="button" onclick="App.quickMarkSold('${U.esc(it.id)}', {reopenForSale:true})" class="ui-btn text-xs py-1 px-2.5 bg-orange-500 text-white border-transparent font-bold shrink-0">💸 已售出</button>
+                          </div>` : ''}
+                      </div>`;
+                  }).join('')}
+              </div>
+            </div>
+          </div>`;
       },
 
       toast(msg, type = 'info') {
@@ -10192,8 +10356,14 @@
                       </div>
                       ${f.origin === '同人' ? `
                       <div>
-                        <label class="text-[11px] font-bold block mb-1">📍 攤位號碼（掃攤清單用）</label>
-                        <input id="fm-booth-input" type="text" value="${U.esc(f.boothNo || '')}" oninput="App._editingForm.boothNo=this.value" placeholder="例：A-12 / 東4ア12a" class="ui-input w-full text-xs font-mono" />
+                        <div class="flex items-center justify-between mb-1">
+                          <label class="text-[11px] font-bold">📍 攤位號碼（掃攤清單用）</label>
+                          <button type="button" onclick="App.openComiketBoothPicker('form')" class="text-[10.5px] font-bold hover:underline" style="color:var(--accent);" title="免日文輸入法！直接點選 東/西/南館、五十音片假名/平假名/英文、號碼與 a/b">🗾 C展選攤</button>
+                        </div>
+                        <div class="flex gap-1">
+                          <input id="fm-booth-input" type="text" value="${U.esc(f.boothNo || '')}" oninput="App._editingForm.boothNo=this.value" placeholder="例：東4 ア-12a / A-12" class="ui-input flex-1 min-w-0 text-xs font-mono" />
+                          <button type="button" onclick="App.openComiketBoothPicker('form')" class="ui-btn text-xs py-1 px-2 shrink-0" title="開啟 C展免日文五十音選攤器">🗾</button>
+                        </div>
                       </div>` : ''}
                     </div>
                     ${f.origin === '同人' ? `
@@ -12982,10 +13152,12 @@
                       ${(Number(it.depositPaid) > 0 || Number(it.balanceDue) > 0) ? `<div class="money-val text-[11px] text-muted mt-0.5">（已付訂金 ${U.formatNum(it.depositPaid || 0)}／待補尾款 ${U.formatNum(it.balanceDue || 0)}）</div>` : ''}
                     </div>
                     ${!this.readonlyMode ? `
-                      <div class="flex items-center gap-1">
+                      <div class="flex items-center gap-1 flex-wrap">
                         <button type="button" onclick="App.preserveModalScroll(()=>{App.quickAdjustQty('${U.esc(it.id)}',-1); App.openDetailModal('${U.esc(it.id)}');})" class="ui-btn text-xs py-1 px-2">數量 -1</button>
                         <button type="button" onclick="App.preserveModalScroll(()=>{App.quickAdjustQty('${U.esc(it.id)}',1); App.openDetailModal('${U.esc(it.id)}');})" class="ui-btn text-xs py-1 px-2">數量 +1</button>
                         ${it.status !== '已入手' ? `<button type="button" onclick="App.preserveModalScroll(()=>{App.quickMarkOwned('${U.esc(it.id)}'); App.openDetailModal('${U.esc(it.id)}');})" class="ui-btn ui-btn-accent text-xs py-1 px-2">✓ 一鍵轉已入手</button>` : ''}
+                        ${it.status === '已入手' ? `<button type="button" onclick="App.preserveModalScroll(()=>{App.quickMarkForSale('${U.esc(it.id)}'); App.openDetailModal('${U.esc(it.id)}');})" class="ui-btn text-xs py-1 px-2 text-orange-600 font-bold" title="標記為打算出清／售出">🏷️ 標記想出清</button>` : ''}
+                        ${it.status === '想出清' ? `<button type="button" onclick="App.preserveModalScroll(()=>{App.quickMarkSold('${U.esc(it.id)}'); App.openDetailModal('${U.esc(it.id)}');})" class="ui-btn text-xs py-1 px-2 bg-orange-500 text-white border-transparent font-bold" title="已賣出並填寫回血金額">💸 轉已售出</button>` : ''}
                       </div>` : ''}
                   </div>
 
@@ -13277,7 +13449,7 @@
         }
         const st = this._checklistState;
         const pinned = new Set(this.db.meta.pinnedMembers || []);
-        const validStatuses = st.includePreorder ? ['已入手', '預購中'] : ['已入手'];
+        const validStatuses = st.includePreorder ? ['已入手', '想出清', '預購中'] : ['已入手', '想出清'];
 
         // 1. 取得目標成員清單（自動排除已隱藏的 HOLOSTARS / holoAN，且排除「箱推／全員」）
         let members = this.getAllMembers(false).filter(m => m.branch !== 'ALL');
@@ -13657,7 +13829,7 @@
       async exportChecklistPng() {
         const st = this._checklistState || { tab: 'single', styleMode: 'ponytail_both', typeFilter: '立牌', scope: 'all', includePreorder: true };
         const pinned = new Set(this.db.meta.pinnedMembers || []);
-        const validStatuses = st.includePreorder ? ['已入手', '預購中'] : ['已入手'];
+        const validStatuses = st.includePreorder ? ['已入手', '想出清', '預購中'] : ['已入手', '想出清'];
         let members = this.getAllMembers(false).filter(m => m.branch !== 'ALL');
         if (st.scope === 'pinned') members = members.filter(m => pinned.has(m.id));
         else if (['JP', 'DEV_IS', 'EN', 'ID'].includes(st.scope)) members = members.filter(m => m.branch === st.scope);
@@ -13815,7 +13987,7 @@
         };
         if (memberId !== null) this._heightWallState.memberId = memberId;
         const st = this._heightWallState;
-        const validStatuses = st.includePreorder ? ['已入手', '預購中'] : ['已入手'];
+        const validStatuses = st.includePreorder ? ['已入手', '想出清', '預購中'] : ['已入手', '想出清'];
         const pinned = new Set(this.db.meta.pinnedMembers || []);
 
         const pool = (this.db.items || []).filter(it => {
@@ -14450,8 +14622,11 @@
                       ${fe.imgDataUrl ? `<img src="${U.esc(fe.imgDataUrl)}" class="w-full h-full object-cover" />` : `<span class="text-2xl">📷</span><span class="text-[10px] font-bold mt-0.5">拍戰利品</span>`}
                       <input type="file" accept="image/*" capture="environment" class="hidden" onchange="App.onFastEventPickPhoto(this.files[0]); this.value='';" />
                     </label>
-                    <div class="flex-1 space-y-2">
-                      <input id="fe-booth" type="text" placeholder="📍 攤位號碼（例：A-12 / 東4ア12a）" class="ui-input w-full text-xs font-mono" />
+                    <div class="flex-1 space-y-2 min-w-0">
+                      <div class="flex gap-1">
+                        <input id="fe-booth" type="text" value="${U.esc(fe.boothNo || '')}" oninput="if(App._fastEvent) App._fastEvent.boothNo=this.value" placeholder="📍 攤位（例：東4 ア-12a）" class="ui-input flex-1 min-w-0 text-xs font-mono" />
+                        <button type="button" onclick="App.openComiketBoothPicker('fast')" class="ui-btn text-xs py-1 px-2 shrink-0 font-bold" title="C展免日文五十音選攤器">🗾 選攤</button>
+                      </div>
                       <input id="fe-price" type="number" step="any" inputmode="decimal" placeholder="💰 金額（${U.esc(fe.currency)}）" class="ui-input w-full text-sm font-bold" />
                     </div>
                   </div>
@@ -14517,6 +14692,7 @@
         if (price > 0) fe.totalSpend += price;
         fe.imgDataUrl = '';
         fe.imgObj = null;
+        fe.boothNo = '';
         await this.persistDb(`逛展快記：${title}`);
         this.renderAll();
         this.toast(`⚡ 已秒記第 ${fe.count} 攤「${title}」！`);
@@ -14921,20 +15097,268 @@
       },
 
       // =====================================================================
-      // R6 #4 展前「攤位掃攤清單」模式（依攤位號碼排序，逛展一鍵點 ✓ 已買到）
+      // v2.5.8 C展（Comiket）免日文輸入法選攤器（格式：東4 ア-12a / 1日目 東4 ア-12a）
       // =====================================================================
-      openBoothShoppingListModal(filterEvent = '') {
+      parseComiketBooth(rawStr) {
+        const s = String(rawStr || '').trim();
+        const out = { day: '', hall: '', block: '', num: '', side: '', blockTab: 'kata', isComiket: false };
+        if (!s) return out;
+        let rest = s.replace(/　+/g, ' ').trim();
+        const dayM = rest.match(/^(1日目|2日目|3日目|D1|D2)\s*/i);
+        if (dayM) {
+          const d = dayM[1].toUpperCase();
+          out.day = d === 'D1' ? '1日目' : (d === 'D2' ? '2日目' : dayM[1]);
+          rest = rest.slice(dayM[0].length).trim();
+          out.isComiket = true;
+        }
+        const hallM = rest.match(/^([東西南][1-8]?)\s*/);
+        if (hallM) {
+          out.hall = hallM[1];
+          rest = rest.slice(hallM[0].length).trim();
+          out.isComiket = true;
+        }
+        const blkM = rest.match(/^([ァ-ヶあ-んA-Za-z])[\s\-－—–]?(\d{1,3})?(ab|a|b)?$/i);
+        if (blkM) {
+          const ch = blkM[1];
+          out.block = /[a-z]/.test(ch) ? ch.toUpperCase() : ch;
+          out.num = blkM[2] || '';
+          out.side = (blkM[3] || '').toLowerCase();
+          if (/[ァ-ヶ]/.test(out.block)) { out.blockTab = 'kata'; out.isComiket = true; }
+          else if (/[あ-ん]/.test(out.block)) { out.blockTab = 'hira'; out.isComiket = true; }
+          else { out.blockTab = 'alpha'; }
+        } else {
+          const numOnly = rest.match(/^(\d{1,3})(ab|a|b)?$/i);
+          if (numOnly) {
+            out.num = numOnly[1];
+            out.side = (numOnly[2] || '').toLowerCase();
+          }
+        }
+        return out;
+      },
+      formatComiketBooth(st) {
+        if (!st) return '';
+        const day = String(st.day || '').trim();
+        const hall = String(st.hall || '').trim();
+        const block = String(st.block || '').trim();
+        const num = String(st.num || '').replace(/[^\d]/g, '');
+        const side = String(st.side || '').trim().toLowerCase();
+        let code = '';
+        if (block && num) code = `${block}-${num}${side}`;
+        else if (block) code = `${block}${side}`;
+        else if (num) code = `${num}${side}`;
+        return [day, hall, code].filter(Boolean).join(' ');
+      },
+      getBoothSortTuple(boothNo) {
+        const raw = String(boothNo || '').trim();
+        if (!raw) return { has: 1, day: 99, hall: 99, block: 999, num: 9999, side: 9, raw: 'ZZZ', groupKey: '尚未填寫攤位', groupRank: 9999 };
+        const p = this.parseComiketBooth(raw);
+        const dayMap = { '1日目': 1, '2日目': 2, '3日目': 3 };
+        const dayRank = dayMap[p.day] || 9;
+        let hallRank = 90;
+        if (p.hall) {
+          const area = p.hall[0];
+          const hn = Number(p.hall.slice(1)) || 9;
+          hallRank = (area === '東' ? 10 : (area === '西' ? 20 : 30)) + hn;
+        }
+        let blockRank = 900;
+        if (p.block) {
+          const ai = COMIKET_ALPHA_CHARS.indexOf(p.block);
+          const allKata = COMIKET_KATAKANA_ROWS.flatMap(r => r.chars);
+          const allHira = COMIKET_HIRAGANA_ROWS.flatMap(r => r.chars);
+          const ki = allKata.indexOf(p.block);
+          const hi = allHira.indexOf(p.block);
+          if (ai >= 0) blockRank = 100 + ai;
+          else if (ki >= 0) blockRank = 200 + ki;
+          else if (hi >= 0) blockRank = 300 + hi;
+        }
+        const numRank = p.num ? Number(p.num) : 9999;
+        const sideRank = { '': 0, a: 1, ab: 2, b: 3 }[p.side] ?? 5;
+        const groupParts = [p.day, p.hall].filter(Boolean);
+        const groupKey = groupParts.length > 0 ? groupParts.join(' · ') : '其他場次／一般攤位';
+        const groupRank = groupParts.length > 0 ? (dayRank * 100 + hallRank) : 9000;
+        return { has: 0, day: dayRank, hall: hallRank, block: blockRank, num: numRank, side: sideRank, raw: raw.toUpperCase(), groupKey, groupRank };
+      },
+      compareBoothItems(a, b) {
+        const ta = this.getBoothSortTuple(a.boothNo);
+        const tb = this.getBoothSortTuple(b.boothNo);
+        if (ta.has !== tb.has) return ta.has - tb.has;
+        if (ta.day !== tb.day) return ta.day - tb.day;
+        if (ta.hall !== tb.hall) return ta.hall - tb.hall;
+        if (ta.block !== tb.block) return ta.block - tb.block;
+        if (ta.num !== tb.num) return ta.num - tb.num;
+        if (ta.side !== tb.side) return ta.side - tb.side;
+        return ta.raw.localeCompare(tb.raw, 'zh-Hant', { numeric: true });
+      },
+      openComiketBoothPicker(targetKind = 'form') {
+        const currentVal = targetKind === 'fast'
+          ? (document.getElementById('fe-booth')?.value || (this._fastEvent && this._fastEvent.boothNo) || '')
+          : (document.getElementById('fm-booth-input')?.value || (this._editingForm && this._editingForm.boothNo) || '');
+        const parsed = this.parseComiketBooth(currentVal);
+        this._cbState = {
+          targetKind,
+          day: parsed.day,
+          hall: parsed.hall || '東4',
+          block: parsed.block,
+          num: parsed.num,
+          side: parsed.side,
+          blockTab: parsed.blockTab || 'kata'
+        };
+        this.renderComiketBoothPickerModal();
+      },
+      renderComiketBoothPickerModal() {
+        const st = this._cbState;
+        if (!st) return;
+        const preview = this.formatComiketBooth(st);
+        const sub = document.getElementById('submodal-root');
+        const rowsData = st.blockTab === 'hira' ? COMIKET_HIRAGANA_ROWS : COMIKET_KATAKANA_ROWS;
+
+        sub.innerHTML = `
+          <div class="modal-backdrop" style="z-index:85;" onclick="if(event.target===this) App.closeSubmodal()">
+            <div class="modal-panel w-full max-w-xl">
+              <div class="px-4 py-2.5 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border);">
+                <div>
+                  <h3 class="font-bold text-sm">🗾 C展（Comiket）免日文選攤器</h3>
+                  <div class="text-[10.5px] text-muted">不用切日文輸入法，直接點選館別、五十音區塊、號碼與 a/b！</div>
+                </div>
+                <button type="button" onclick="App.closeSubmodal()" class="ui-btn text-xs py-1 px-2">✕</button>
+              </div>
+              <div class="p-3.5 flex-1 overflow-y-auto space-y-3 text-xs">
+                <!-- 即時組合預覽列 -->
+                <div class="p-2.5 rounded-xl border flex items-center justify-between gap-2" style="border-color: var(--accent); background: var(--accent-soft);">
+                  <div class="min-w-0">
+                    <div class="text-[10px] text-muted">組合結果預覽</div>
+                    <div id="cb-preview-text" class="text-base font-extrabold font-mono truncate" style="color: var(--accent);">📍 ${U.esc(preview || '（請點選下方館別與區塊）')}</div>
+                  </div>
+                  <button type="button" onclick="App._cbState.day=''; App._cbState.hall=''; App._cbState.block=''; App._cbState.num=''; App._cbState.side=''; App.renderComiketBoothPickerModal();" class="ui-btn text-[11px] py-1 px-2 shrink-0">清空</button>
+                </div>
+
+                <!-- 1. 日期（選填） -->
+                <div class="space-y-1">
+                  <div class="text-[11px] font-bold text-muted">1. 日期（選填）</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${COMIKET_DAYS.map(d => `
+                      <button type="button" onclick="App._cbState.day='${d}'; App.renderComiketBoothPickerModal();" class="ui-chip text-xs cursor-pointer ${st.day === d ? 'ui-chip-active font-bold' : ''}">${d || '不填日期'}</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- 2. 館別 -->
+                <div class="space-y-1">
+                  <div class="text-[11px] font-bold text-muted">2. 館別（東／西／南）</div>
+                  <div class="flex flex-wrap gap-1">
+                    <button type="button" onclick="App._cbState.hall=''; App.renderComiketBoothPickerModal();" class="ui-chip text-[11px] cursor-pointer ${!st.hall ? 'ui-chip-active font-bold' : ''}">不填</button>
+                    ${COMIKET_HALLS.map(h => `
+                      <button type="button" onclick="App._cbState.hall='${h}'; App.renderComiketBoothPickerModal();" class="ui-chip text-[11px] font-mono cursor-pointer ${st.hall === h ? 'ui-chip-active font-bold' : ''}">${h}</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- 3. 區塊字元（片假名 / 平假名 / 英文 A-Z） -->
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span class="text-[11px] font-bold text-muted">3. 區塊字元（目前：<strong>${U.esc(st.block || '未選')}</strong>）</span>
+                    <div class="inline-flex rounded-lg border overflow-hidden text-[11px]" style="border-color: var(--border);">
+                      <button type="button" onclick="App._cbState.blockTab='kata'; App.renderComiketBoothPickerModal();" class="px-2 py-0.5 ${st.blockTab === 'kata' ? 'bg-[var(--accent)] text-white font-bold' : ''}">片假名 ア-ン</button>
+                      <button type="button" onclick="App._cbState.blockTab='hira'; App.renderComiketBoothPickerModal();" class="px-2 py-0.5 ${st.blockTab === 'hira' ? 'bg-[var(--accent)] text-white font-bold' : ''}">平假名 あ-ん</button>
+                      <button type="button" onclick="App._cbState.blockTab='alpha'; App.renderComiketBoothPickerModal();" class="px-2 py-0.5 ${st.blockTab === 'alpha' ? 'bg-[var(--accent)] text-white font-bold' : ''}">英文 A-Z</button>
+                    </div>
+                  </div>
+                  ${st.blockTab === 'alpha' ? `
+                    <div class="grid grid-cols-7 sm:grid-cols-9 gap-1 p-2 rounded-xl border" style="border-color: var(--border); background: var(--card);">
+                      ${COMIKET_ALPHA_CHARS.map(ch => `
+                        <button type="button" onclick="App._cbState.block='${ch}'; App.renderComiketBoothPickerModal();" class="py-1.5 rounded-lg border font-mono font-bold text-xs transition ${st.block === ch ? 'bg-[var(--accent)] text-white border-transparent shadow-sm' : 'hover:border-[var(--accent)]'}" style="${st.block === ch ? '' : 'border-color:var(--border); background:var(--surface);'}">${ch}</button>
+                      `).join('')}
+                    </div>` : `
+                    <div class="space-y-1 p-2 rounded-xl border max-h-56 overflow-y-auto" style="border-color: var(--border); background: var(--card);">
+                      ${rowsData.map(r => `
+                        <div class="flex items-center gap-1.5">
+                          <span class="text-[10px] font-bold text-muted w-8 shrink-0">${r.row}</span>
+                          <div class="grid grid-cols-5 gap-1 flex-1">
+                            ${r.chars.map(ch => `
+                              <button type="button" onclick="App._cbState.block='${ch}'; App.renderComiketBoothPickerModal();" class="py-1.5 rounded-lg border font-bold text-sm transition ${st.block === ch ? 'bg-[var(--accent)] text-white border-transparent shadow-sm' : 'hover:border-[var(--accent)]'}" style="${st.block === ch ? '' : 'border-color:var(--border); background:var(--surface);'}">${ch}</button>
+                            `).join('')}
+                          </div>
+                        </div>`).join('')}
+                    </div>`}
+                </div>
+
+                <!-- 4. 數字號碼 + a / b / ab -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  <div class="space-y-1">
+                    <label class="text-[11px] font-bold text-muted block">4. 攤位號碼（純數字，如 05 或 12）</label>
+                    <div class="flex items-center gap-1.5">
+                      <input id="cb-num-input" type="text" inputmode="numeric" maxlength="3" value="${U.esc(st.num || '')}"
+                             oninput="App._cbState.num=this.value.replace(/[^\\d]/g,''); this.value=App._cbState.num; App.syncComiketBoothPreview();"
+                             placeholder="例：12" class="ui-input flex-1 text-sm font-mono font-bold" />
+                      <button type="button" onclick="if(App._cbState.num && App._cbState.num.length===1){App._cbState.num='0'+App._cbState.num; const el=document.getElementById('cb-num-input'); if(el) el.value=App._cbState.num; App.syncComiketBoothPreview();}" class="ui-btn text-[11px] py-1 px-2 shrink-0" title="個位數補前導 0（例：5 → 05）">補0</button>
+                    </div>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="text-[11px] font-bold text-muted">5. 左右側（a / b / ab 合攤）</div>
+                    <div class="grid grid-cols-4 gap-1">
+                      ${COMIKET_SIDES.map(sd => `
+                        <button type="button" onclick="App._cbState.side='${sd}'; App.renderComiketBoothPickerModal();" class="ui-btn text-xs py-1.5 font-mono font-bold ${st.side === sd ? 'ui-btn-accent' : ''}">${sd || '無'}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="px-4 py-2.5 border-t flex justify-end gap-2 shrink-0" style="border-color: var(--border); background: var(--card);">
+                <button type="button" onclick="App.closeSubmodal()" class="ui-btn text-xs">取消</button>
+                <button type="button" id="cb-apply-btn" onclick="App.applyComiketBoothPicker()" class="ui-btn ui-btn-accent text-xs px-4 font-bold">✅ 套用${preview ? `（${U.esc(preview)}）` : ''}</button>
+              </div>
+            </div>
+          </div>`;
+      },
+      syncComiketBoothPreview() {
+        const st = this._cbState;
+        if (!st) return;
+        const pv = this.formatComiketBooth(st);
+        const pEl = document.getElementById('cb-preview-text');
+        if (pEl) pEl.textContent = '📍 ' + (pv || '（請點選下方館別與區塊）');
+        const bEl = document.getElementById('cb-apply-btn');
+        if (bEl) bEl.textContent = '✅ 套用' + (pv ? `（${pv}）` : '');
+      },
+      applyComiketBoothPicker() {
+        const st = this._cbState;
+        if (!st) return;
+        const val = this.formatComiketBooth(st);
+        if (st.targetKind === 'fast') {
+          if (this._fastEvent) this._fastEvent.boothNo = val;
+          const inp = document.getElementById('fe-booth');
+          if (inp) inp.value = val;
+        } else {
+          if (this._editingForm) this._editingForm.boothNo = val;
+          const inp = document.getElementById('fm-booth-input');
+          if (inp) inp.value = val;
+          this.saveUnsavedFormDraft();
+        }
+        this.closeSubmodal();
+        if (val) this.toast(`🗾 已填入攤位：${val}`);
+      },
+
+      // =====================================================================
+      // R6 #4 + v2.5.8 展前「攤位掃攤清單」模式（依日期／館別分組＋自然數字排序，逛展一鍵點 ✓ 已買到）
+      // =====================================================================
+      openBoothShoppingListModal(filterEvent = '', filterDay = '') {
         const allWishDoujin = this.db.items.filter(it =>
           (it.status === '考慮中' || it.status === '還沒買') && (it.origin === '同人' || it.boothNo)
         );
         const events = [...new Set(allWishDoujin.map(it => it.source).filter(Boolean))];
-        const list = allWishDoujin
-          .filter(it => !filterEvent || it.source === filterEvent)
-          .sort((a, b) => {
-            const ba = String(a.boothNo || 'ZZZ').toUpperCase();
-            const bb = String(b.boothNo || 'ZZZ').toUpperCase();
-            return ba.localeCompare(bb, 'zh-Hant', { numeric: true });
-          });
+        const evFiltered = allWishDoujin.filter(it => !filterEvent || it.source === filterEvent);
+        const daysFound = [...new Set(evFiltered.map(it => this.parseComiketBooth(it.boothNo).day).filter(Boolean))].sort();
+        const list = evFiltered
+          .filter(it => !filterDay || this.parseComiketBooth(it.boothNo).day === filterDay)
+          .sort((a, b) => this.compareBoothItems(a, b));
+
+        // 依「日期 · 館別」分組（東1→東8→西1→西2→南1→南2→其他→未填）
+        const grpMap = new Map();
+        list.forEach(it => {
+          const t = this.getBoothSortTuple(it.boothNo);
+          if (!grpMap.has(t.groupKey)) grpMap.set(t.groupKey, { key: t.groupKey, rank: t.groupRank, items: [] });
+          grpMap.get(t.groupKey).items.push(it);
+        });
+        const hallGroups = Array.from(grpMap.values()).sort((a, b) => a.rank - b.rank);
 
         const curEst = {};
         list.forEach(it => {
@@ -14944,17 +15368,19 @@
           }
         });
         const budgetStr = Object.entries(curEst).map(([c, v]) => `${c} ${U.formatNum(v)}`).join(' · ') || '尚未填預算';
+        const safeEv = U.esc(filterEvent).replace(/'/g, "\\'");
+        const safeDay = U.esc(filterDay).replace(/'/g, "\\'");
 
         document.getElementById('modal-root').innerHTML = `
           <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
             <div class="modal-panel w-full max-w-3xl">
               <div class="px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2 shrink-0" style="border-color: var(--border);">
                 <div>
-                  <h2 class="font-bold text-sm md:text-base">📍 展前掃攤購物清單（依攤位號碼排序）</h2>
+                  <h2 class="font-bold text-sm md:text-base">📍 展前掃攤購物清單（依日期／館別分組＋自然攤號排序）</h2>
                   <div class="text-[11px] text-muted">自動列出「考慮中／還沒買」的同人周邊 · 待買 ${list.length} 筆 · 預估預算：<span class="money-val font-bold" style="color:var(--accent);">${U.esc(budgetStr)}</span><span class="money-mask">***</span></div>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  ${!this.readonlyMode ? `<button type="button" onclick="App.openItemModal(null, { origin:'同人', status:'還沒買', source:'${U.esc(filterEvent || 'ホロクル')}' })" class="ui-btn ui-btn-accent text-xs py-1 px-2.5">＋ 加一攤</button>` : ''}
+                  ${!this.readonlyMode ? `<button type="button" onclick="App.openItemModal(null, { origin:'同人', status:'還沒買', source:'${U.esc(filterEvent || 'Comiket')}' })" class="ui-btn ui-btn-accent text-xs py-1 px-2.5">＋ 加一攤</button>` : ''}
                   <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
                 </div>
               </div>
@@ -14962,40 +15388,55 @@
                 ${events.length > 0 ? `
                   <div class="flex flex-wrap gap-1.5 items-center">
                     <span class="text-[11px] font-bold text-muted">篩選場次：</span>
-                    <button type="button" onclick="App.openBoothShoppingListModal('')" class="ui-chip text-[11px] ${!filterEvent ? 'ui-chip-active' : ''}">全部 (${allWishDoujin.length})</button>
-                    ${events.map(ev => `<button type="button" onclick="App.openBoothShoppingListModal('${U.esc(ev).replace(/'/g, "\\'")}')" class="ui-chip text-[11px] ${filterEvent === ev ? 'ui-chip-active' : ''}">🎪 ${U.esc(ev)}</button>`).join('')}
+                    <button type="button" onclick="App.openBoothShoppingListModal('','')" class="ui-chip text-[11px] ${!filterEvent ? 'ui-chip-active' : ''}">全部 (${allWishDoujin.length})</button>
+                    ${events.map(ev => `<button type="button" onclick="App.openBoothShoppingListModal('${U.esc(ev).replace(/'/g, "\\'")}','')" class="ui-chip text-[11px] ${filterEvent === ev ? 'ui-chip-active' : ''}">🎪 ${U.esc(ev)}</button>`).join('')}
+                  </div>` : ''}
+                ${daysFound.length > 0 ? `
+                  <div class="flex flex-wrap gap-1.5 items-center">
+                    <span class="text-[11px] font-bold text-muted">C展日期：</span>
+                    <button type="button" onclick="App.openBoothShoppingListModal('${safeEv}','')" class="ui-chip text-[11px] ${!filterDay ? 'ui-chip-active font-bold' : ''}">全部日期</button>
+                    ${daysFound.map(d => `<button type="button" onclick="App.openBoothShoppingListModal('${safeEv}','${U.esc(d)}')" class="ui-chip text-[11px] ${filterDay === d ? 'ui-chip-active font-bold' : ''}">📅 ${U.esc(d)}</button>`).join('')}
                   </div>` : ''}
 
                 ${list.length === 0 ? `
                   <div class="p-8 text-center rounded-xl border text-muted space-y-2" style="border-color: var(--border); background: var(--card);">
                     <div class="text-3xl">🛍️</div>
                     <div class="font-bold">目前沒有待買的同人攤位清單</div>
-                    <div class="text-[11px]">新增同人周邊時把狀態選「還沒買」或「考慮中」並填上 📍 攤位號碼，逛 ホロクル / FF 時就能一鍵對照掃攤！</div>
+                    <div class="text-[11px]">新增同人周邊時把狀態選「還沒買」或「考慮中」，點「🗾 C展選攤」選好館別與攤號，逛展就能依館別動線一鍵掃攤！</div>
                   </div>` : `
-                  <div class="space-y-2">
-                    ${list.map(it => {
-                      const src = this.getItemCoverSrc(it, true);
-                      return `
-                        <div class="p-2.5 rounded-xl border flex items-center gap-3" style="border-color: var(--border); background: var(--card);">
-                          <div class="w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-black/5 flex items-center justify-center cursor-pointer" onclick="App.openDetailModal('${U.esc(it.id)}')">
-                            ${src ? `<img src="${U.esc(src)}" class="w-full h-full object-cover" />` : `<span class="text-2xl">${this.getTypeIcon(it.type)}</span>`}
-                          </div>
-                          <div class="flex-1 min-w-0">
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                              <span class="px-2 py-0.5 rounded-md font-mono font-extrabold text-[11px] ${it.boothNo ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300' : 'bg-black/10 text-muted'}">📍 ${U.esc(it.boothNo || '未填攤位')}</span>
-                              ${it.source ? `<span class="ui-chip text-[10px]">🎪 ${U.esc(it.source)}</span>` : ''}
-                              <span class="ui-chip text-[10px]">${U.esc(it.status)}</span>
-                            </div>
-                            <div class="font-bold text-sm truncate mt-0.5 cursor-pointer hover:underline" onclick="App.openDetailModal('${U.esc(it.id)}')">${U.esc(it.name || '(未命名)')}</div>
-                            <div class="text-[11px] text-muted truncate">
-                              ${it.circle ? `🏠 ${U.esc(it.circle)}` : ''}${it.illustrator ? ` · 🎨 ${U.esc(it.illustrator)}` : ''} · ${U.esc(this.formatMemberNames(it.memberIds))}
-                              ${Number(it.totalPrice) > 0 ? ` · <span class="money-val font-bold" style="color:var(--accent);">${U.esc(it.currency || 'TWD')} ${U.formatNum(it.totalPrice)}</span>` : ''}
-                            </div>
-                          </div>
-                          ${!this.readonlyMode ? `
-                            <button type="button" onclick="App.quickMarkOwned('${U.esc(it.id)}'); App.openBoothShoppingListModal('${U.esc(filterEvent).replace(/'/g, "\\'")}');" class="ui-btn ui-btn-accent text-xs py-1.5 px-3 shrink-0">✓ 已買到</button>` : ''}
-                        </div>`;
-                    }).join('')}
+                  <div class="space-y-3">
+                    ${hallGroups.map(grp => `
+                      <div class="space-y-1.5">
+                        <div class="flex items-center justify-between px-2.5 py-1 rounded-lg font-bold text-[11px]" style="background: var(--chip-bg);">
+                          <span>🗾 ${U.esc(grp.key)}</span>
+                          <span class="text-muted font-mono">${grp.items.length} 攤</span>
+                        </div>
+                        <div class="space-y-2">
+                          ${grp.items.map(it => {
+                            const src = this.getItemCoverSrc(it, true);
+                            return `
+                              <div class="p-2.5 rounded-xl border flex items-center gap-3" style="border-color: var(--border); background: var(--card);">
+                                <div class="w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-black/5 flex items-center justify-center cursor-pointer" onclick="App.openDetailModal('${U.esc(it.id)}')">
+                                  ${src ? `<img src="${U.esc(src)}" class="w-full h-full object-cover" />` : `<span class="text-2xl">${this.getTypeIcon(it.type)}</span>`}
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                  <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="px-2 py-0.5 rounded-md font-mono font-extrabold text-[11px] ${it.boothNo ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300' : 'bg-black/10 text-muted'}">📍 ${U.esc(it.boothNo || '未填攤位')}</span>
+                                    ${it.source ? `<span class="ui-chip text-[10px]">🎪 ${U.esc(it.source)}</span>` : ''}
+                                    <span class="ui-chip text-[10px]">${U.esc(it.status)}</span>
+                                  </div>
+                                  <div class="font-bold text-sm truncate mt-0.5 cursor-pointer hover:underline" onclick="App.openDetailModal('${U.esc(it.id)}')">${U.esc(it.name || '(未命名)')}</div>
+                                  <div class="text-[11px] text-muted truncate">
+                                    ${it.circle ? `🏠 ${U.esc(it.circle)}` : ''}${it.illustrator ? ` · 🎨 ${U.esc(it.illustrator)}` : ''} · ${U.esc(this.formatMemberNames(it.memberIds))}
+                                    ${Number(it.totalPrice) > 0 ? ` · <span class="money-val font-bold" style="color:var(--accent);">${U.esc(it.currency || 'TWD')} ${U.formatNum(it.totalPrice)}</span>` : ''}
+                                  </div>
+                                </div>
+                                ${!this.readonlyMode ? `
+                                  <button type="button" onclick="App.quickMarkOwned('${U.esc(it.id)}'); App.openBoothShoppingListModal('${safeEv}','${safeDay}');" class="ui-btn ui-btn-accent text-xs py-1.5 px-3 shrink-0">✓ 已買到</button>` : ''}
+                              </div>`;
+                          }).join('')}
+                        </div>
+                      </div>`).join('')}
                   </div>`}
               </div>
             </div>
