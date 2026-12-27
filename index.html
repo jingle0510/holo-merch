@@ -293,6 +293,26 @@
       outline-offset: 2px;
     }
 
+    /* v2.5.9 新增／編輯完自動捲動定位高亮脈衝＋雙面翻卡過場 */
+    @keyframes justSavedPulse {
+      0% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.72), 0 0 0 3px var(--accent); }
+      55% { box-shadow: 0 0 0 12px rgba(15, 118, 110, 0), 0 0 0 3px var(--accent); }
+      100% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0), 0 0 0 2px var(--accent); }
+    }
+    .just-saved-pulse {
+      animation: justSavedPulse 1.15s ease-out 2;
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      scroll-margin-top: 96px;
+    }
+    @keyframes cardFlipPop {
+      0% { transform: perspective(600px) rotateY(-80deg) scale(0.95); opacity: 0.45; }
+      100% { transform: perspective(600px) rotateY(0deg) scale(1); opacity: 1; }
+    }
+    .card-flip-anim {
+      animation: cardFlipPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     /* 純圖展示牆（鑑賞模式） */
     body.gallery-mode #top-header,
     body.gallery-mode #preorder-banner,
@@ -736,7 +756,7 @@
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 min-w-0">
                 <h1 class="text-sm md:text-base font-bold truncate leading-tight">Hololive 周邊盤點系統</h1>
-                <button type="button" id="header-version-badge" onclick="App.openChangelogModal()" class="shrink-0 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full border hover:opacity-80 transition" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="查看系統版本與更新日誌">v2.5.8</button>
+                <button type="button" id="header-version-badge" onclick="App.openChangelogModal()" class="shrink-0 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full border hover:opacity-80 transition" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="查看系統版本與更新日誌">v2.5.9</button>
               </div>
               <div class="flex items-center gap-1.5 text-[11px] text-muted truncate">
                 <button type="button" onclick="App.openSettings('sync')" id="sync-status-pill" class="inline-flex items-center gap-1 hover:underline" title="檢視同步狀態與切換資料庫">
@@ -932,6 +952,7 @@
             <button type="button" onclick="App.openSelectedWallModal()" class="ui-btn text-xs py-1">🖼️ 合成展示牆 PNG</button>
             <button type="button" onclick="App.openBatchEditSelectedModal()" class="ui-btn text-xs py-1">✏️ 批次改狀態/收納</button>
             <button type="button" onclick="App.batchBindAsSet()" class="ui-btn text-xs py-1">🔗 綁定成套</button>
+            <button type="button" onclick="App.openPriceSplitModal()" class="ui-btn text-xs py-1" title="輸入套組總價，按均分或自訂權重精準分攤寫入每筆單品">💰 套組拆價分攤</button>
             <button type="button" onclick="App.batchDeleteSelected()" class="ui-btn text-xs py-1 text-red-600">🗑️ 移至回收桶</button>
           </div>
         </div>
@@ -1340,9 +1361,23 @@
     // =====================================================================
     // R9 版本號管理、更新日誌與 4 模式尺寸系統常數
     // =====================================================================
-    const APP_VERSION = 'v2.5.8';
+    const APP_VERSION = 'v2.5.9';
     const APP_UPDATED_AT = '2026-12-27';
     const CHANGELOG = [
+      {
+        version: 'v2.5.9',
+        date: '2026-12-27',
+        highlights: [
+          '📋 表單成員固定期生順序絕不置頂亂跳＋存檔自動定位：移除成員選單置頂重排；新增／編輯儲存後自動展開群組並平滑捲動至該筆周邊位置高亮提示',
+          '🔀 全面背景自動智慧合併：移除所有覆蓋確認彈窗，跨裝置版本衝突與驟減保護全面自動智慧合併並支援最多 3 次背景重試',
+          '🎪 通用同人展選攤器：依場次自動切換格式——Comiket（東4 ア-12a）、ホロクル（A-12）、FF（A12／首日 M05）、PF／CWT（B1-A12／3F-C05），內建 A-Z 與數字點選鍵盤',
+          '✨ 表單更清爽：移除「🌐 貼網址」貼圖按鈕；選「官方」商品時自動收合「繪師 ＆ 社團」區塊（已填寫時自動展開），選「同人」自動展開',
+          '💰 套組總價拆價分攤計算機 (#3)：從多選工具列或詳情頁一鍵開啟，輸入整套總價按「平均分攤」或「自訂權重」精準寫入每件單品（總和 100% 對齊不重複多算）',
+          '🔄 雙面／正反實拍一鍵翻卡 (#5)：有 2 張以上圖片的周邊，卡片縮圖與詳情頁直接點「🔄 正面／背面」原地翻面檢視，免開燈箱',
+          '📐 展示櫃層板容量試算 (#6)：在「📏 身高比例尺牆」與「🗄️ 收納位置」內建層板寬×深×高估算（含 IKEA DETOLF／BLÅLIDEN／梯架快套），自動檢查哪些立牌會頂到上層',
+          '🎨 繪師歷屆參展履歷＆展前待查名單 (#7)：繪師／社團作品集新增歷屆場次攤號時間軸、常駐館別統計與跨裝置新刊備忘，並可在「📍 掃攤清單」集中管理常買繪師待查名單'
+        ]
+      },
       {
         version: 'v2.5.8',
         date: '2026-12-27',
@@ -3420,20 +3455,15 @@
           const cloudCount = (res.db.items || []).length;
           const localCount = (this.db.items || []).length;
 
-          // v2.5.5 若本機有尚未上傳的變更，預設直接背景自動智慧合併（不再一直跳覆蓋視窗）
+          // v2.5.9 永遠自動背景智慧合併（不再跳出覆蓋／衝突確認視窗）
           if (this.pendingDirty && localCount > 0) {
-            if (this.prefs.autoSmartMerge !== false && prof.writeKey) {
+            if (prof.writeKey) {
               await this.autoSmartMergeWithCloud(res.db, { silentToast: !manual, fromPull: true });
               return true;
             }
-            if (manual) {
-              this.openConflictModal({
-                code: 'VERSION_CONFLICT',
-                error: `本機有未同步變更（${localCount} 筆），雲端為 v${cloudVer}（${cloudCount} 筆）。可使用「智慧合併」同時保留兩邊新增！`,
-                cloudDb: res.db
-              });
-            }
-            return false;
+            // 未解鎖寫入密鑰時：先於本機智慧合併保留兩邊新增，不覆蓋亦不跳衝突視窗
+            await this.autoSmartMergeWithCloud(res.db, { silentToast: !manual, fromPull: true, skipUpload: true });
+            return true;
           }
 
           if (manual || cloudVer !== localVer || cloudCount !== localCount || res.db.updatedAt !== this.db.updatedAt) {
@@ -3990,9 +4020,10 @@
             this.setSyncStatus('synced', '已同步', `🟢 雲端已同步！（v${this.db.version} · 共 ${this.db.items.length} 筆 · ${this.lastSyncTimeText}）`);
             if (!res.skipped && !silentToast) this.toast(`🟢 雲端同步成功！(v${this.db.version})`);
             return true;
-          } else if (res.code === 'VERSION_CONFLICT') {
-            if (this.prefs.autoSmartMerge !== false && !this._inAutoMergeRetry) {
-              this._inAutoMergeRetry = true;
+          } else if (res.code === 'VERSION_CONFLICT' || res.code === 'DROP_PROTECTION') {
+            const retryN = Number(this._autoMergeRetryCount || 0);
+            if (retryN < 3) {
+              this._autoMergeRetryCount = retryN + 1;
               try {
                 let cloudDb = res.cloudDb || null;
                 if (!cloudDb && prof && prof.apiUrl) {
@@ -4001,21 +4032,17 @@
                 }
                 if (cloudDb) {
                   this.setSyncStatus('syncing', '智慧合併中...', '🔀 偵測到跨裝置更新，正在自動智慧合併並同步...');
-                  const ok = await this.autoSmartMergeWithCloud(cloudDb, { silentToast });
+                  if (retryN > 0) await new Promise(r => setTimeout(r, 350 * retryN));
+                  const ok = await this.autoSmartMergeWithCloud(cloudDb, { silentToast, forceAfterDrop: res.code === 'DROP_PROTECTION' });
                   if (ok) return true;
                 }
               } finally {
-                this._inAutoMergeRetry = false;
+                this._autoMergeRetryCount = 0;
               }
             }
             this.lastSyncError = res.error || res.code;
-            this.setSyncStatus('dirty', '需確認衝突', `🟡 ${res.error || '雲端版本衝突，請點擊確認'}`);
-            this.openConflictModal(res);
-            return false;
-          } else if (res.code === 'DROP_PROTECTION') {
-            this.lastSyncError = res.error || res.code;
-            this.setSyncStatus('dirty', '驟減保護', `🟡 ${res.error || '觸發資料驟減保護鎖，請點擊確認'}`);
-            this.openConflictModal(res);
+            this.setSyncStatus('dirty', '待重試合併', `⏳ 雲端忙碌中，變更已安全保存本機，稍後自動智慧合併`);
+            if (!silentToast) this.toast('⏳ 雲端同步忙碌中，變更已暫存本機，稍後將自動智慧合併！', 'warn');
             return false;
           } else {
             this.lastSyncError = res.error || '未知錯誤';
@@ -8827,7 +8854,11 @@
       },
 
       renderThumbBox(it, aspectClass = 'aspect-square', focalCtx = null) {
-        const imgObj = (it.images && it.images[0]) || null;
+        const imgs = Array.isArray(it.images) ? it.images : [];
+        const flipIdx = (imgs.length > 1 && this._cardFlipIdx && this._cardFlipIdx[it.id])
+          ? (this._cardFlipIdx[it.id] % imgs.length)
+          : 0;
+        const imgObj = imgs[flipIdx] || imgs[0] || null;
         const src = !this.prefs.noImageMode ? this.getImgDisplaySrc(imgObj, true) : '';
         const isBroken = this.brokenImageItemIds.has(it.id);
         const icon = this.getTypeIcon(it.type);
@@ -8842,14 +8873,53 @@
         }
 
         const { fx, fy, fz } = this.getImgFocalForContext(imgObj, it, focalCtx);
+        const flipLabel = imgs.length === 2
+          ? (flipIdx === 0 ? '正面' : '背面')
+          : `${flipIdx + 1}/${imgs.length}`;
+        const ctxMember = focalCtx && focalCtx.memberId ? U.esc(focalCtx.memberId) : '';
+        const ctxGen = focalCtx && focalCtx.gen ? U.esc(focalCtx.gen) : '';
         return `
-          <div class="${aspectClass} w-full relative overflow-hidden rounded-xl bg-black/5">
+          <div class="thumb-flip-wrap ${aspectClass} w-full relative overflow-hidden rounded-xl bg-black/5" data-ctx-member="${ctxMember}" data-ctx-gen="${ctxGen}">
             <img src="${U.esc(src)}" alt="${U.esc(it.name || '')}" loading="lazy"
                  onerror="App.handleImgError('${U.esc(it.id)}', this, '${U.esc(icon)}')"
-                 class="w-full h-full object-cover transition-transform duration-200"
+                 class="thumb-flip-img w-full h-full object-cover transition-transform duration-200"
                  style="object-position: ${fx}% ${fy}%; transform: scale(${fz}); transform-origin: ${fx}% ${fy}%;" />
-            ${(it.images && it.images.length > 1) ? `<span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-black/65 text-white text-[10px] font-mono gallery-hide">1/${it.images.length}</span>` : ''}
+            ${imgs.length > 1 ? `
+              <button type="button"
+                      onclick="event.stopPropagation(); App.flipItemCardImage('${U.esc(it.id)}', this)"
+                      class="thumb-flip-btn absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-black/75 hover:bg-black/90 text-white text-[10px] font-bold flex items-center gap-0.5 shadow cursor-pointer gallery-hide z-10"
+                      title="點擊一鍵翻面切換正反實拍（共 ${imgs.length} 張）">🔄 ${flipLabel}</button>` : ''}
           </div>`;
+      },
+
+      // v2.5.9 #5 雙面／正反實拍「一鍵翻卡」原地切換（免開燈箱、零重繪跳動）
+      flipItemCardImage(itemId, btnEl) {
+        const it = this.db.items.find(x => x.id === itemId);
+        if (!it || !Array.isArray(it.images) || it.images.length < 2) return;
+        this._cardFlipIdx = this._cardFlipIdx || {};
+        const nextIdx = ((this._cardFlipIdx[itemId] || 0) + 1) % it.images.length;
+        this._cardFlipIdx[itemId] = nextIdx;
+        const imgObj = it.images[nextIdx];
+        const nextSrc = this.getImgDisplaySrc(imgObj, true);
+        const wrap = btnEl ? btnEl.closest('.thumb-flip-wrap') : null;
+        if (wrap) {
+          const imgEl = wrap.querySelector('.thumb-flip-img');
+          const focalCtx = (wrap.dataset.ctxMember || wrap.dataset.ctxGen)
+            ? { memberId: wrap.dataset.ctxMember || '', gen: wrap.dataset.ctxGen || '' }
+            : null;
+          const { fx, fy, fz } = this.getImgFocalForContext(imgObj, it, focalCtx);
+          if (imgEl && nextSrc) {
+            imgEl.src = nextSrc;
+            imgEl.style.objectPosition = `${fx}% ${fy}%`;
+            imgEl.style.transformOrigin = `${fx}% ${fy}%`;
+            imgEl.style.transform = `scale(${fz})`;
+            imgEl.classList.remove('card-flip-anim');
+            void imgEl.offsetWidth;
+            imgEl.classList.add('card-flip-anim');
+          }
+          const lbl = it.images.length === 2 ? (nextIdx === 0 ? '正面' : '背面') : `${nextIdx + 1}/${it.images.length}`;
+          btnEl.textContent = `🔄 ${lbl}`;
+        }
       },
 
       handleImgError(itemId, imgEl, fallbackIcon) {
@@ -8872,7 +8942,8 @@
         const isMama = this.isItemMamaWork(it);
         const isForSale = it.status === '想出清';
         return `
-          <article draggable="${!this.readonlyMode}"
+          <article data-item-id="${U.esc(it.id)}"
+                   draggable="${!this.readonlyMode}"
                    ondragstart="App.onDragStart(event,'${U.esc(it.id)}')"
                    ondragover="App.onDragOver(event)"
                    ondragleave="App.onDragLeave(event)"
@@ -8914,7 +8985,8 @@
         const safePartner = U.esc(it.collabPartner || '').replace(/'/g, "\\'");
         const isMama = this.isItemMamaWork(it);
         return `
-          <article draggable="${!this.readonlyMode}"
+          <article data-item-id="${U.esc(it.id)}"
+                   draggable="${!this.readonlyMode}"
                    ondragstart="App.onDragStart(event,'${U.esc(it.id)}')"
                    ondragover="App.onDragOver(event)"
                    ondragleave="App.onDragLeave(event)"
@@ -9004,7 +9076,7 @@
                   const pSum = this.formatProxySummary(it);
                   const isMama = this.isItemMamaWork(it);
                   return `
-                    <tr onclick="App.onItemCardClick('${U.esc(it.id)}')" class="border-b cursor-pointer hover:bg-black/5" style="border-color: var(--border);">
+                    <tr data-item-id="${U.esc(it.id)}" onclick="App.onItemCardClick('${U.esc(it.id)}')" class="border-b cursor-pointer hover:bg-black/5" style="border-color: var(--border);">
                       ${this.batchMode ? `<td class="p-2" onclick="event.stopPropagation()"><input type="checkbox" ${this.selectedIds.has(it.id) ? 'checked' : ''} onchange="App.toggleSelectId('${U.esc(it.id)}')" /></td>` : ''}
                       <td class="p-1.5">${src ? `<img src="${U.esc(src)}" loading="lazy" class="w-9 h-9 rounded object-cover" />` : `<span class="text-lg">${this.getTypeIcon(it.type)}</span>`}</td>
                       <td class="p-2 font-semibold max-w-[240px] truncate">${isMama ? `<span class="inline-block px-1.5 py-0.2 mr-1 rounded-full text-white text-[9px] font-bold align-middle" style="background: linear-gradient(135deg, #db2777, #f59e0b);">👩‍🎨親媽</span>` : ''}${U.hl(it.name || '(未命名)', q)}</td>
@@ -9960,12 +10032,12 @@
                         <span class="text-[10px] text-muted">${f.images.length} 張</span>
                       </div>
                     </div>
-                    <div class="flex flex-wrap gap-1.5">
-                      <label class="ui-btn ui-btn-accent text-xs py-1.5 px-2.5 cursor-pointer">
+                    <div class="flex flex-wrap gap-1.5 items-center">
+                      <label class="ui-btn ui-btn-accent text-xs py-1.5 px-3 cursor-pointer">
                         📷 選圖／拍照
                         <input type="file" accept="image/*" multiple class="hidden" onchange="App.handleFormImageFiles(this.files); this.value='';" />
                       </label>
-                      <button type="button" onclick="App.promptAddImageUrl()" class="ui-btn text-xs py-1.5 px-2.5">🌐 貼網址</button>
+                      <span class="text-[10.5px] text-muted hidden sm:inline">支援 Ctrl+V 直接貼上截圖</span>
                     </div>
                     ${!quickMode ? `<div class="text-[11px] text-muted">提示：第 1 張為封面圖，多圖可點「⭐設封面」一鍵切換；上傳同圖將自動偵測並可共用原圖＋各自調整縮圖焦點。</div>` : ''}
 
@@ -10057,15 +10129,12 @@
                     <input id="fm-name" type="text" value="${U.esc(f.name)}" oninput="App._editingForm.name=this.value; App._editingForm.autoName=false;" placeholder="例：空媽雙馬尾立牌" class="ui-input w-full font-semibold" />
                   </div>
 
-                  <!-- 成員複選（v2.5.5 預設按期生分組排好，好找不亂跳！可隨時切「依期生／依熱度」＋每期一鍵全選＋多語快搜） -->
+                  <!-- 成員複選（v2.5.9 永遠固定依期生分組排序，絕不因選取或熱度而置頂亂跳！） -->
                   <div class="space-y-1.5">
                     <div class="flex flex-wrap items-center justify-between gap-1.5">
                       <div class="flex items-center gap-1.5">
-                        <label class="text-xs font-bold shrink-0">成員（複選）</label>
-                        <div class="inline-flex rounded-lg border overflow-hidden text-[10px]" style="border-color: var(--border);">
-                          <button type="button" onclick="App.setMemberPickerSort('gen')" class="px-1.5 py-0.5 ${(this.prefs.memberPickerSort || 'gen') === 'gen' ? 'bg-[var(--accent)] text-white font-bold' : ''}" title="按期生分區排序（JP0→JP1→…→EN→ID）">按期生</button>
-                          <button type="button" onclick="App.setMemberPickerSort('hot')" class="px-1.5 py-0.5 ${this.prefs.memberPickerSort === 'hot' ? 'bg-[var(--accent)] text-white font-bold' : ''}" title="按持有次數熱度排序">按熱度</button>
-                        </div>
+                        <label class="text-xs font-bold shrink-0">成員（複選・固定期生順序）</label>
+                        ${f.memberIds.length > 0 ? `<span id="fm-selected-member-count" class="text-[10px] font-bold px-1.5 py-0.2 rounded-full" style="background: var(--accent-soft); color: var(--accent);">已選 ${f.memberIds.length} 人</span>` : ''}
                       </div>
                       <div class="flex flex-wrap items-center gap-1.5">
                         <select id="fm-member-gen-filter" onchange="App.onFormMemberGenChange(this.value)" class="ui-input text-[11px] py-0.5 px-1.5 max-w-[140px]" title="依期生篩選成員">
@@ -10084,18 +10153,13 @@
                       </div>` : ''}
                     <div id="fm-member-chips" data-scroll-key="fm-member-chips" class="max-h-44 overflow-y-auto p-2 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
                       ${(() => {
-                        const sortMode = this.prefs.memberPickerSort || 'gen';
-                        const renderChip = (m, showPin = true) => {
+                        const renderChip = (m) => {
                           const sel = f.memberIds.includes(m.id);
                           const hay = [m.id, m.name, m.en, m.nick, m.gen, ...(m.aliases || [])].join(' ').toLowerCase();
-                          return `<button type="button" data-mhay="${U.esc(hay)}" data-mgen="${U.esc(m.gen)}" onclick="App.toggleFormMember('${U.esc(m.id)}')" class="ui-chip text-[11px] cursor-pointer ${sel ? 'ui-chip-active' : ''}">${showPin && pinned.has(m.id) ? '📌' : ''}${U.esc(m.nick)}${m.graduated ? '🎓' : ''}</button>`;
+                          return `<button type="button" data-mid="${U.esc(m.id)}" data-mhay="${U.esc(hay)}" data-mgen="${U.esc(m.gen)}" onclick="App.toggleFormMember('${U.esc(m.id)}')" class="ui-chip text-[11px] cursor-pointer ${sel ? 'ui-chip-active' : ''}">${pinned.has(m.id) ? '📌' : ''}${U.esc(m.nick)}${m.graduated ? '🎓' : ''}</button>`;
                         };
-                        if (sortMode === 'hot') {
-                          return `<div class="flex flex-wrap gap-1">${allMembers.map(m => renderChip(m, true)).join('')}</div>`;
-                        }
-                        // 按期生順序分組（依 getAllMembers 原始官方期生順序，不亂跳！）
+                        // 永遠按官方期生順序分組（JP 0期→…→EN→ID），絕不置頂跳動！
                         const rawMembers = this.getAllMembers(false);
-                        const pinnedList = rawMembers.filter(m => pinned.has(m.id));
                         const genMap = new Map();
                         rawMembers.forEach(m => {
                           const g = m.gen || '其他';
@@ -10103,15 +10167,6 @@
                           genMap.get(g).push(m);
                         });
                         let html = '';
-                        if (pinnedList.length > 0) {
-                          html += `
-                            <div data-gen-block="__pinned__" class="pb-1.5 border-b" style="border-color: var(--border);">
-                              <div class="flex items-center gap-1 flex-wrap">
-                                <span class="text-[10px] font-bold text-muted shrink-0">📌 推角：</span>
-                                ${pinnedList.map(m => renderChip(m, false)).join('')}
-                              </div>
-                            </div>`;
-                        }
                         genMap.forEach((mList, gName) => {
                           const safeG = U.esc(gName).replace(/'/g, "\\'");
                           const allSel = mList.every(m => f.memberIds.includes(m.id));
@@ -10121,7 +10176,7 @@
                                 <span class="text-[10px] font-bold text-muted tracking-wide">${U.esc(gName)}</span>
                                 <button type="button" onclick="App.toggleFormGenGroup('${safeG}')" class="text-[10px] font-semibold hover:underline" style="color:var(--accent);">${allSel ? '取消本期' : '＋全選'}</button>
                               </div>
-                              <div class="flex flex-wrap gap-1">${mList.map(m => renderChip(m, true)).join('')}</div>
+                              <div class="flex flex-wrap gap-1">${mList.map(m => renderChip(m)).join('')}</div>
                             </div>`;
                         });
                         return html;
@@ -10320,63 +10375,81 @@
                     })() : ''}
                   </div>
 
-                  <!-- 🎨 繪師 ＆ 🏠 社團名稱獨立專區（v2.5.5 全面移除遮擋手機視線的原生 datalist，改為輸入框正下方內嵌式建議膠囊！） -->
+                  <!-- 🎨 繪師 ＆ 🏠 社團名稱專區（v2.5.9 官方商品預設自動收合、同人商品自動展開；移除原生 datalist 改內嵌膠囊） -->
                   ${qBlock('creator') ? (() => {
                     const memberMamas = this.getSelectedMembersMamas(f.memberIds);
                     const kitCount = (f.doujinKitParts || []).length;
-                    return `
-                  <div class="p-2.5 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
-                    ${memberMamas.length > 0 ? `
-                    <div id="fm-mama-quick-bar" class="flex flex-wrap items-center gap-1.5 pb-1.5 border-b" style="border-color: var(--border);">
-                      <span class="text-[10px] font-bold text-muted shrink-0">👩‍🎨 一鍵帶入親媽：</span>
-                      ${memberMamas.map(mm => `
-                        <button type="button" onclick="App.applyMemberMamaToForm('${U.esc(mm.memberId)}')" class="ui-chip text-[11px] font-semibold cursor-pointer hover:opacity-80" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="填入 ${U.esc(mm.nick)} 的親媽（同時自動勾選親媽標籤）">
-                          ✨ ${U.esc(mm.illustrator)}${mm.circle ? `（${U.esc(mm.circle)}）` : ''}
-                        </button>
-                      `).join('')}
-                    </div>` : ''}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 ${f.origin === '同人' ? 'md:grid-cols-3' : ''} gap-2">
-                      <div>
-                        <label class="text-[11px] font-bold block mb-1">🎨 繪師（自動帶入社團與主頁）</label>
-                        <input id="fm-illustrator-input" type="text" autocomplete="off" value="${U.esc(f.illustrator || '')}"
-                               onfocus="App.updateFormInlineSuggest('illustrator', this.value)"
-                               oninput="App.onFormIllustratorChange(this.value); App.updateFormInlineSuggest('illustrator', this.value);"
-                               onblur="setTimeout(()=>App.hideFormInlineSuggest('illustrator'),180)"
-                               placeholder="例：三嶋くろね、rurudo" class="ui-input w-full text-xs" />
-                        <div id="fm-suggest-illustrator" class="hidden flex items-center gap-1 overflow-x-auto no-scrollbar pt-1"></div>
-                      </div>
-                      <div>
-                        <label class="text-[11px] font-bold block mb-1">🏠 社團名稱（自動帶入繪師與主頁）</label>
-                        <input id="fm-circle-input" type="text" autocomplete="off" value="${U.esc(f.circle || '')}"
-                               onfocus="App.updateFormInlineSuggest('circle', this.value)"
-                               oninput="App.onFormCircleChange(this.value); App.updateFormInlineSuggest('circle', this.value);"
-                               onblur="setTimeout(()=>App.hideFormInlineSuggest('circle'),180)"
-                               placeholder="例：白もち桜、さしみねこ屋" class="ui-input w-full text-xs" />
-                        <div id="fm-suggest-circle" class="hidden flex items-center gap-1 overflow-x-auto no-scrollbar pt-1"></div>
+                    const isOfficial = f.origin !== '同人';
+                    const hasCreatorData = !!(String(f.illustrator || '').trim() || String(f.circle || '').trim());
+                    const officialOpen = hasCreatorData || !!f._creatorDetailsOpen;
+                    const creatorInnerHtml = `
+                      ${memberMamas.length > 0 ? `
+                      <div id="fm-mama-quick-bar" class="flex flex-wrap items-center gap-1.5 pb-1.5 border-b" style="border-color: var(--border);">
+                        <span class="text-[10px] font-bold text-muted shrink-0">👩‍🎨 一鍵帶入親媽：</span>
+                        ${memberMamas.map(mm => `
+                          <button type="button" onclick="App.applyMemberMamaToForm('${U.esc(mm.memberId)}')" class="ui-chip text-[11px] font-semibold cursor-pointer hover:opacity-80" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="填入 ${U.esc(mm.nick)} 的親媽（同時自動勾選親媽標籤）">
+                            ✨ ${U.esc(mm.illustrator)}${mm.circle ? `（${U.esc(mm.circle)}）` : ''}
+                          </button>
+                        `).join('')}
+                      </div>` : ''}
+                      <div class="grid grid-cols-1 sm:grid-cols-2 ${f.origin === '同人' ? 'md:grid-cols-3' : ''} gap-2">
+                        <div>
+                          <label class="text-[11px] font-bold block mb-1">🎨 繪師（自動帶入社團與主頁）</label>
+                          <input id="fm-illustrator-input" type="text" autocomplete="off" value="${U.esc(f.illustrator || '')}"
+                                 onfocus="App.updateFormInlineSuggest('illustrator', this.value)"
+                                 oninput="App.onFormIllustratorChange(this.value); App.updateFormInlineSuggest('illustrator', this.value);"
+                                 onblur="setTimeout(()=>App.hideFormInlineSuggest('illustrator'),180)"
+                                 placeholder="例：三嶋くろね、rurudo" class="ui-input w-full text-xs" />
+                          <div id="fm-suggest-illustrator" class="hidden flex items-center gap-1 overflow-x-auto no-scrollbar pt-1"></div>
+                        </div>
+                        <div>
+                          <label class="text-[11px] font-bold block mb-1">🏠 社團名稱（自動帶入繪師與主頁）</label>
+                          <input id="fm-circle-input" type="text" autocomplete="off" value="${U.esc(f.circle || '')}"
+                                 onfocus="App.updateFormInlineSuggest('circle', this.value)"
+                                 oninput="App.onFormCircleChange(this.value); App.updateFormInlineSuggest('circle', this.value);"
+                                 onblur="setTimeout(()=>App.hideFormInlineSuggest('circle'),180)"
+                                 placeholder="例：白もち桜、さしみねこ屋" class="ui-input w-full text-xs" />
+                          <div id="fm-suggest-circle" class="hidden flex items-center gap-1 overflow-x-auto no-scrollbar pt-1"></div>
+                        </div>
+                        ${f.origin === '同人' ? `
+                        <div>
+                          <div class="flex items-center justify-between mb-1">
+                            <label class="text-[11px] font-bold">📍 攤位號碼（掃攤用）</label>
+                            <button type="button" onclick="App.openComiketBoothPicker('form')" class="text-[10.5px] font-bold hover:underline" style="color:var(--accent);" title="支援 C展(東4 ア-12a)、ホロクル(A-12)、FF(A12)、PF/CWT 等各場次選攤！">🎪 選攤器</button>
+                          </div>
+                          <div class="flex gap-1">
+                            <input id="fm-booth-input" type="text" value="${U.esc(f.boothNo || '')}" oninput="App._editingForm.boothNo=this.value" placeholder="例：東4 ア-12a / A-12 / A12" class="ui-input flex-1 min-w-0 text-xs font-mono" />
+                            <button type="button" onclick="App.openComiketBoothPicker('form')" class="ui-btn text-xs py-1 px-2 shrink-0" title="開啟同人展通用選攤器">🎪</button>
+                          </div>
+                        </div>` : ''}
                       </div>
                       ${f.origin === '同人' ? `
-                      <div>
-                        <div class="flex items-center justify-between mb-1">
-                          <label class="text-[11px] font-bold">📍 攤位號碼（掃攤清單用）</label>
-                          <button type="button" onclick="App.openComiketBoothPicker('form')" class="text-[10.5px] font-bold hover:underline" style="color:var(--accent);" title="免日文輸入法！直接點選 東/西/南館、五十音片假名/平假名/英文、號碼與 a/b">🗾 C展選攤</button>
+                      <details class="pt-1 border-t" style="border-color: var(--border);" ${kitCount > 0 ? 'open' : ''}>
+                        <summary class="text-[11px] font-bold cursor-pointer select-none">📦 同人新刊套組配件快勾${kitCount > 0 ? `（已勾 ${kitCount} 項）` : '（點擊展開）'}</summary>
+                        <div class="flex flex-wrap gap-1 mt-1.5">
+                          ${DOUJIN_KIT_PARTS.map(part => {
+                            const on = (f.doujinKitParts || []).includes(part);
+                            return `<button type="button" onclick="App.toggleDoujinKitPart('${U.esc(part)}')" class="ui-chip text-[11px] cursor-pointer ${on ? 'ui-chip-active' : ''}">${on ? '✓ ' : ''}${U.esc(part)}</button>`;
+                          }).join('')}
                         </div>
-                        <div class="flex gap-1">
-                          <input id="fm-booth-input" type="text" value="${U.esc(f.boothNo || '')}" oninput="App._editingForm.boothNo=this.value" placeholder="例：東4 ア-12a / A-12" class="ui-input flex-1 min-w-0 text-xs font-mono" />
-                          <button type="button" onclick="App.openComiketBoothPicker('form')" class="ui-btn text-xs py-1 px-2 shrink-0" title="開啟 C展免日文五十音選攤器">🗾</button>
-                        </div>
-                      </div>` : ''}
-                    </div>
-                    ${f.origin === '同人' ? `
-                    <details class="pt-1 border-t" style="border-color: var(--border);" ${kitCount > 0 ? 'open' : ''}>
-                      <summary class="text-[11px] font-bold cursor-pointer select-none">📦 同人新刊套組配件快勾${kitCount > 0 ? `（已勾 ${kitCount} 項）` : '（點擊展開）'}</summary>
-                      <div class="flex flex-wrap gap-1 mt-1.5">
-                        ${DOUJIN_KIT_PARTS.map(part => {
-                          const on = (f.doujinKitParts || []).includes(part);
-                          return `<button type="button" onclick="App.toggleDoujinKitPart('${U.esc(part)}')" class="ui-chip text-[11px] cursor-pointer ${on ? 'ui-chip-active' : ''}">${on ? '✓ ' : ''}${U.esc(part)}</button>`;
-                        }).join('')}
-                      </div>
-                    </details>` : ''}
-                  </div>`;
+                      </details>` : ''}`;
+                    if (isOfficial) {
+                      const summaryVal = [f.illustrator, f.circle].filter(Boolean).join(' · ');
+                      return `
+                        <details id="fm-creator-details" class="p-2.5 rounded-xl border" style="border-color: var(--border); background: var(--card);" ${officialOpen ? 'open' : ''} ontoggle="if(App._editingForm) App._editingForm._creatorDetailsOpen=this.open;">
+                          <summary class="text-[11px] font-bold cursor-pointer select-none flex items-center justify-between gap-2">
+                            <span>🎨 繪師 ＆ 🏠 社團${summaryVal ? `：<span style="color:var(--accent);">${U.esc(summaryVal)}</span>` : ' <span class="font-normal text-muted">（官方商品預設收合，點此展開）</span>'}</span>
+                            ${memberMamas.length > 0 && !officialOpen ? `<span class="text-[10px] font-semibold px-1.5 py-0.2 rounded-full shrink-0" style="background:var(--accent-soft); color:var(--accent);">👩‍🎨 有親媽快捷</span>` : ''}
+                          </summary>
+                          <div class="mt-2 pt-2 border-t space-y-2" style="border-color: var(--border);">
+                            ${creatorInnerHtml}
+                          </div>
+                        </details>`;
+                    }
+                    return `
+                      <div class="p-2.5 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
+                        ${creatorInnerHtml}
+                      </div>`;
                   })() : ''}
 
                   ${qBlock('stock') ? `
@@ -12774,6 +12847,7 @@
         delete itemToSave._origExpectedDate;
         delete itemToSave._removedDriveFileIds;
         delete itemToSave._savedAt;
+        delete itemToSave._creatorDetailsOpen;
 
         this.clearUnsavedFormDraft();
 
@@ -12850,7 +12924,46 @@
         } else {
           this.closeModal();
           this.toast(`⚡ 已秒存「${itemToSave.name}」${linkNote}${binderNote}${syncNote}`);
+          this.focusSavedItemInList(itemToSave.id, itemToSave.memberIds || []);
         }
+      },
+
+      // v2.5.9 新增／編輯完成後自動展開所屬群組、平滑跳轉到該周邊／成員附近並高亮提示
+      focusSavedItemInList(itemId, memberIds = []) {
+        if (!itemId) return;
+        const groups = this.buildGroups(this.getFilteredItems());
+        let expandedAny = false;
+        groups.forEach(g => {
+          if (!this.collapsedGroups.has(g.key)) return;
+          const hasIt = g.items.some(x => x.id === itemId);
+          const hasMember = memberIds.length > 0 && (
+            (g.memberId && memberIds.includes(g.memberId)) ||
+            g.items.some(x => (x.memberIds || []).some(mid => memberIds.includes(mid)))
+          );
+          if (hasIt || hasMember) {
+            this.collapsedGroups.delete(g.key);
+            expandedAny = true;
+          }
+        });
+        if (expandedAny) this.renderItemList();
+
+        requestAnimationFrame(() => {
+          const safeId = (window.CSS && CSS.escape) ? CSS.escape(itemId) : itemId.replace(/["\\]/g, '\\$&');
+          let targetEl = document.querySelector(`[data-item-id="${safeId}"]`);
+          if (!targetEl && memberIds.length > 0) {
+            const targetGroupIdx = groups.findIndex(g =>
+              (g.memberId && memberIds.includes(g.memberId)) ||
+              g.items.some(x => (x.memberIds || []).some(mid => memberIds.includes(mid)))
+            );
+            if (targetGroupIdx >= 0) targetEl = document.getElementById(`grp_${targetGroupIdx}`);
+          }
+          if (!targetEl) return;
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          targetEl.classList.remove('just-saved-pulse');
+          void targetEl.offsetWidth;
+          targetEl.classList.add('just-saved-pulse');
+          setTimeout(() => targetEl.classList.remove('just-saved-pulse'), 2600);
+        });
       },
 
       async uploadImagesBatchWithProgress(imgList, itemRef) {
@@ -13040,21 +13153,33 @@
               </div>
 
               <div class="flex-1 overflow-y-auto p-4 grid grid-cols-1 md:grid-cols-12 gap-4">
-                <!-- 左欄：圖片預覽、多圖縮圖、三引擎搜圖、拼圖下載 -->
+                <!-- 左欄：圖片預覽（v2.5.9 #5 正反翻卡切換）、多圖縮圖、三引擎搜圖、拼圖下載 -->
                 <div class="md:col-span-5 space-y-2.5">
-                  <div class="aspect-square rounded-2xl overflow-hidden border bg-black/5 flex items-center justify-center relative cursor-zoom-in" style="border-color: var(--border);"
-                       onclick="${imgs.length ? `App.openLightbox('${U.esc(it.id)}', 0)` : ''}">
-                    ${coverSrc ? `<img src="${U.esc(coverSrc)}" class="w-full h-full object-contain" />` : `<div class="text-5xl">${this.getTypeIcon(it.type)}</div>`}
-                    ${imgs.length ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/65 text-white text-[11px]">🔍 點擊開大圖燈箱 (${imgs.length}張)</span>` : ''}
-                  </div>
-
-                  ${imgs.length > 1 ? `
-                    <div class="flex gap-1.5 overflow-x-auto pb-1">
-                      ${imgs.map((im, i) => `
-                        <button type="button" onclick="App.openLightbox('${U.esc(it.id)}', ${i})" class="w-14 h-14 rounded-lg overflow-hidden border shrink-0 relative" style="border-color: var(--border);">
-                          <img src="${U.esc(this.getImgDisplaySrc(im, true))}" class="w-full h-full object-cover" />
-                        </button>`).join('')}
-                    </div>` : ''}
+                  ${(() => {
+                    const initIdx = (imgs.length > 1 && this._cardFlipIdx && this._cardFlipIdx[it.id]) ? (this._cardFlipIdx[it.id] % imgs.length) : 0;
+                    const activeImg = imgs[initIdx] || imgs[0] || null;
+                    const activeSrc = activeImg ? this.getImgDisplaySrc(activeImg, false) : '';
+                    const sideLbl = imgs.length === 2 ? (initIdx === 0 ? '正面' : '背面') : `${initIdx + 1}/${imgs.length}`;
+                    return `
+                      <div id="detail-main-preview" data-img-idx="${initIdx}" class="aspect-square rounded-2xl overflow-hidden border bg-black/5 flex items-center justify-center relative cursor-zoom-in" style="border-color: var(--border);"
+                           onclick="${imgs.length ? `App.openLightbox('${U.esc(it.id)}', Number(this.dataset.imgIdx || 0))` : ''}">
+                        ${activeSrc ? `<img id="detail-main-img" src="${U.esc(activeSrc)}" class="w-full h-full object-contain" />` : `<div class="text-5xl">${this.getTypeIcon(it.type)}</div>`}
+                        ${imgs.length > 1 ? `
+                          <button type="button" id="detail-flip-btn" onclick="event.stopPropagation(); App.flipDetailImage('${U.esc(it.id)}')"
+                                  class="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-black/75 hover:bg-black/90 text-white text-[11px] font-bold flex items-center gap-1 shadow cursor-pointer"
+                                  title="像翻卡片一樣切換正面／背面或下一張實拍">🔄 翻面（${sideLbl}）</button>` : ''}
+                        ${imgs.length ? `<span id="detail-caption-badge" class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-black/65 text-white text-[10.5px] max-w-[55%] truncate ${activeImg && activeImg.caption ? '' : 'hidden'}">${U.esc((activeImg && activeImg.caption) || '')}</span>` : ''}
+                        ${imgs.length ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/65 text-white text-[11px]">🔍 開燈箱 (${imgs.length}張)</span>` : ''}
+                      </div>
+                      ${imgs.length > 1 ? `
+                        <div id="detail-thumb-strip" class="flex gap-1.5 overflow-x-auto pb-1">
+                          ${imgs.map((im, i) => `
+                            <button type="button" data-thumb-idx="${i}" onclick="App.flipDetailImage('${U.esc(it.id)}', ${i})" class="w-14 h-14 rounded-lg overflow-hidden border-2 shrink-0 relative transition ${i === initIdx ? 'ring-2 ring-[var(--accent)]' : 'opacity-75 hover:opacity-100'}" style="border-color: ${i === initIdx ? 'var(--accent)' : 'var(--border)'};">
+                              <img src="${U.esc(this.getImgDisplaySrc(im, true))}" class="w-full h-full object-cover" />
+                              ${imgs.length === 2 ? `<span class="absolute bottom-0 inset-x-0 bg-black/65 text-white text-[9px] text-center font-bold">${i === 0 ? '正面' : '背面'}</span>` : ''}
+                            </button>`).join('')}
+                        </div>` : ''}`;
+                  })()}
 
                   <!-- 三引擎以圖搜圖捷徑 -->
                   <div class="p-2.5 rounded-xl border space-y-1.5 text-xs" style="border-color: var(--border); background: var(--card);">
@@ -13101,10 +13226,10 @@
                       })()}</div>
                     <div><span class="text-muted">尺寸／規格：</span><strong>${U.esc(it.size || '-')}</strong></div>
                     <div><span class="text-muted">🎨 繪師：</span>${it.illustrator
-                      ? `<button type="button" onclick="App.openCreatorPortfolioModal('illustrator','${U.esc(it.illustrator)}')" class="font-bold underline" style="color:var(--accent);" title="查看此繪師所有收藏">${U.esc(it.illustrator)}</button>`
+                      ? `<button type="button" onclick="App.openCreatorPortfolioModal('illustrator','${U.esc(it.illustrator)}')" class="font-bold underline" style="color:var(--accent);" title="查看此繪師所有收藏與參展履歷">${U.esc(it.illustrator)}</button>`
                       : '<strong>-</strong>'}</div>
                     <div><span class="text-muted">🏠 社團名稱：</span>${it.circle
-                      ? `<button type="button" onclick="App.openCreatorPortfolioModal('circle','${U.esc(it.circle)}')" class="font-bold underline" style="color:var(--accent);" title="查看此社團所有收藏">${U.esc(it.circle)}</button>`
+                      ? `<button type="button" onclick="App.openCreatorPortfolioModal('circle','${U.esc(it.circle)}')" class="font-bold underline" style="color:var(--accent);" title="查看此社團所有收藏與參展履歷">${U.esc(it.circle)}</button>`
                       : '<strong>-</strong>'}</div>
                     ${it.boothNo ? `<div><span class="text-muted">📍 攤位號碼：</span><strong class="font-mono">${U.esc(it.boothNo)}</strong></div>` : ''}
                     <div><span class="text-muted">購買管道：</span><strong>${U.esc(this.readonlyHidePrivate ? '***' : (it.seller || '-'))}</strong></div>
@@ -13188,11 +13313,12 @@
                   ${it.note ? `<div class="p-2.5 rounded-xl border whitespace-pre-wrap" style="border-color: var(--border); background: var(--card);"><strong>📝 備註：</strong>\n${U.esc(it.note)}</div>` : ''}
                   ${(!this.readonlyHidePrivate && it.privateNote) ? `<div class="p-2.5 rounded-xl border whitespace-pre-wrap border-amber-500/40 bg-amber-500/5"><strong>🔒 私密備註：</strong>\n${U.esc(it.privateNote)}</div>` : ''}
 
-                  <!-- 關聯周邊與成套綁定 -->
+                  <!-- 關聯周邊與成套綁定（含 v2.5.9 #3 套組總價分攤入口） -->
                   ${(relatedItems.length || setMembers.length) ? `
                     <div class="p-2.5 rounded-xl border space-y-1.5" style="border-color: var(--border); background: var(--card);">
                       ${setMembers.length ? `<div><strong>📦 同套組綁定：</strong> ${setMembers.map(x => `<button type="button" onclick="App.openDetailModal('${U.esc(x.id)}')" class="underline mr-2" style="color:var(--accent);">${U.esc(x.name)}</button>`).join('')}</div>` : ''}
                       ${relatedItems.length ? `<div><strong>🔗 關聯周邊：</strong> ${relatedItems.map(x => `<button type="button" onclick="App.openDetailModal('${U.esc(x.id)}')" class="underline mr-2" style="color:var(--accent);">${U.esc(x.name)}</button>`).join('')}</div>` : ''}
+                      ${!this.readonlyMode ? `<div class="pt-1 border-t" style="border-color:var(--border);"><button type="button" onclick="App.openPriceSplitModal('${U.esc(it.id)}')" class="ui-btn text-[11px] py-0.5 px-2 font-bold" style="color:var(--accent);">💰 套組總價自動分攤計算機</button></div>` : ''}
                     </div>` : ''}
                 </div>
               </div>
@@ -13208,6 +13334,7 @@
                     <button type="button" onclick="App.duplicateItem('${U.esc(it.id)}')" class="ui-btn text-xs">📑 複製此筆</button>
                     ${imgs.length > 0 ? `<button type="button" id="btn-detail-split-char" onclick="App.splitNextCharacterFromItem('${U.esc(it.id)}')" class="ui-btn text-xs" title="共用同一張原圖拆建另一位角色（省空間免重傳＋自動雙向關聯＋開縮圖焦點）">✂️ 同圖拆下一位角色</button>` : ''}
                     <button type="button" onclick="App.openLinkRelatedModal('${U.esc(it.id)}')" class="ui-btn text-xs">🔗 關聯周邊</button>
+                    <button type="button" onclick="App.openPriceSplitModal('${U.esc(it.id)}')" class="ui-btn text-xs" title="套組／盲盒總價按均分或自訂權重分攤到多筆單品">💰 拆價分攤</button>
                     ${it.type === '套組' ? `<button type="button" onclick="App.openSplitSetModal('${U.esc(it.id)}')" class="ui-btn text-xs">✂️ 套組拆單</button>` : ''}` : ''}
                 </div>
                 ${!this.readonlyMode ? `
@@ -13218,6 +13345,282 @@
               </div>
             </div>
           </div>`;
+      },
+
+      // v2.5.9 #5 詳情頁一鍵翻卡（正面／背面切換＋縮圖高亮同步）
+      flipDetailImage(itemId, explicitIdx = null) {
+        const it = this.db.items.find(x => x.id === itemId);
+        if (!it || !Array.isArray(it.images) || it.images.length < 2) return;
+        const preview = document.getElementById('detail-main-preview');
+        const curIdx = preview ? Number(preview.dataset.imgIdx || 0) : 0;
+        const nextIdx = explicitIdx !== null ? (Number(explicitIdx) % it.images.length) : ((curIdx + 1) % it.images.length);
+        this._cardFlipIdx = this._cardFlipIdx || {};
+        this._cardFlipIdx[itemId] = nextIdx;
+        const imgObj = it.images[nextIdx];
+        const nextSrc = this.getImgDisplaySrc(imgObj, false);
+        if (preview) preview.dataset.imgIdx = String(nextIdx);
+        const imgEl = document.getElementById('detail-main-img');
+        if (imgEl && nextSrc) {
+          imgEl.src = nextSrc;
+          imgEl.classList.remove('card-flip-anim');
+          void imgEl.offsetWidth;
+          imgEl.classList.add('card-flip-anim');
+        }
+        const btn = document.getElementById('detail-flip-btn');
+        if (btn) {
+          const lbl = it.images.length === 2 ? (nextIdx === 0 ? '正面' : '背面') : `${nextIdx + 1}/${it.images.length}`;
+          btn.textContent = `🔄 翻面（${lbl}）`;
+        }
+        const cap = document.getElementById('detail-caption-badge');
+        if (cap) {
+          cap.textContent = (imgObj && imgObj.caption) || '';
+          cap.classList.toggle('hidden', !(imgObj && imgObj.caption));
+        }
+        document.querySelectorAll('#detail-thumb-strip [data-thumb-idx]').forEach(el => {
+          const act = Number(el.dataset.thumbIdx) === nextIdx;
+          el.classList.toggle('ring-2', act);
+          el.classList.toggle('ring-[var(--accent)]', act);
+          el.classList.toggle('opacity-75', !act);
+          el.style.borderColor = act ? 'var(--accent)' : 'var(--border)';
+        });
+      },
+
+      // =====================================================================
+      // v2.5.9 #3 套組／盲盒「總價拆價分攤計算機」（均分／自訂權重，餘數精準歸入主項絕不多算）
+      // =====================================================================
+      openPriceSplitModal(anchorItemId = null) {
+        if (this.readonlyMode) {
+          this.toast('目前為唯讀模式，請先解鎖編輯', 'warn');
+          return;
+        }
+        let seedIds = [];
+        if (anchorItemId) {
+          const anchor = this.db.items.find(x => x.id === anchorItemId);
+          if (anchor) {
+            seedIds.push(anchor.id);
+            if (anchor.setGroupId) {
+              this.db.items.filter(x => x.setGroupId === anchor.setGroupId && x.id !== anchor.id).forEach(x => seedIds.push(x.id));
+            }
+            (anchor.relatedIds || []).forEach(rid => {
+              if (this.db.items.some(x => x.id === rid)) seedIds.push(rid);
+            });
+          }
+        } else if (this.selectedIds && this.selectedIds.size > 0) {
+          seedIds = Array.from(this.selectedIds).filter(id => this.db.items.some(x => x.id === id));
+        }
+        seedIds = [...new Set(seedIds)];
+        if (seedIds.length === 0) {
+          this.toast('請先多選至少 2 筆周邊，或從套組／關聯周邊詳情開啟！', 'warn');
+          return;
+        }
+        const seedItems = seedIds.map(id => this.db.items.find(x => x.id === id)).filter(Boolean);
+        const existingSum = seedItems.reduce((s, it) => s + (Number(it.totalPrice) || 0), 0);
+        const defaultCur = (seedItems.find(it => it.currency) || {}).currency || 'TWD';
+        const weights = {};
+        seedItems.forEach(it => { weights[it.id] = 1; });
+        this._psState = {
+          anchorItemId,
+          itemIds: seedIds,
+          totalPrice: existingSum > 0 ? String(existingSum) : '',
+          currency: defaultCur,
+          mode: 'equal', // 'equal' | 'weight'
+          weights,
+          bindAsSet: true,
+          clearShipping: false,
+          addQuery: ''
+        };
+        this.renderPriceSplitModal();
+      },
+      computePriceSplitShares(st) {
+        const total = Math.round(Number(st.totalPrice) || 0);
+        const ids = st.itemIds || [];
+        const res = new Map();
+        if (ids.length === 0 || total <= 0) {
+          ids.forEach(id => res.set(id, { price: 0, pct: 0 }));
+          return res;
+        }
+        const rawWeights = ids.map(id => st.mode === 'weight' ? Math.max(0.01, Number(st.weights[id]) || 1) : 1);
+        const sumW = rawWeights.reduce((a, b) => a + b, 0) || 1;
+        let allocated = 0;
+        const rows = ids.map((id, i) => {
+          const exact = (total * rawWeights[i]) / sumW;
+          const base = Math.floor(exact);
+          allocated += base;
+          return { id, base, frac: exact - base, pct: Math.round((rawWeights[i] / sumW) * 1000) / 10 };
+        });
+        let rem = total - allocated;
+        // 餘數優先補進小數點最大的項目（平手則補第 1 件），確保總和 100% 精準等於輸入總價
+        const order = rows.map((r, i) => ({ i, frac: r.frac })).sort((a, b) => b.frac - a.frac || a.i - b.i);
+        for (let k = 0; k < rem && k < order.length; k++) {
+          rows[order[k].i].base += 1;
+        }
+        rows.forEach(r => res.set(r.id, { price: r.base, pct: r.pct }));
+        return res;
+      },
+      renderPriceSplitModal() {
+        const st = this._psState;
+        if (!st) return;
+        const items = (st.itemIds || []).map(id => this.db.items.find(x => x.id === id)).filter(Boolean);
+        const shares = this.computePriceSplitShares(st);
+        const curList = this.getAllCurrencies();
+        const totalNum = Math.round(Number(st.totalPrice) || 0);
+        const sumOut = items.reduce((s, it) => s + ((shares.get(it.id) || {}).price || 0), 0);
+        const q = String(st.addQuery || '').trim().toLowerCase();
+        const addCandidates = q
+          ? this.db.items.filter(x => !st.itemIds.includes(x.id) && [x.name, this.formatMemberNames(x.memberIds), x.source, x.type].join(' ').toLowerCase().includes(q)).slice(0, 6)
+          : [];
+
+        const sub = document.getElementById('submodal-root');
+        sub.innerHTML = `
+          <div class="modal-backdrop" style="z-index:85;" onclick="if(event.target===this) App.closeSubmodal()">
+            <div class="modal-panel w-full max-w-2xl">
+              <div class="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border);">
+                <div>
+                  <h3 class="font-bold text-sm md:text-base">💰 套組／盲盒「總價拆價分攤計算機」</h3>
+                  <div class="text-[11px] text-muted">輸入整套購入總價，按均分或自訂權重精準分攤寫入每件單品（總和 100% 對齊絕不多算）</div>
+                </div>
+                <button type="button" onclick="App.closeSubmodal()" class="ui-btn text-xs py-1 px-2">✕</button>
+              </div>
+              <div class="p-4 flex-1 overflow-y-auto space-y-3 text-xs">
+                <!-- 總價、幣別與模式 -->
+                <div class="p-3 rounded-xl border space-y-2.5" style="border-color: var(--accent); background: var(--accent-soft);">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div class="sm:col-span-2">
+                      <label class="text-[11px] font-bold block mb-1">套組總價（整筆實際花費）</label>
+                      <div class="flex gap-1.5">
+                        <select onchange="App._psState.currency=this.value; App.renderPriceSplitModal();" class="ui-input text-xs font-bold w-24">
+                          ${curList.map(c => `<option value="${U.esc(c)}" ${st.currency === c ? 'selected' : ''}>${U.esc(c)}</option>`).join('')}
+                        </select>
+                        <input id="ps-total-input" type="number" min="0" step="1" inputmode="numeric" value="${U.esc(st.totalPrice)}"
+                               oninput="App._psState.totalPrice=this.value; App.refreshPriceSplitPreview();"
+                               placeholder="例：3800" class="ui-input flex-1 text-sm font-mono font-extrabold" />
+                      </div>
+                    </div>
+                    <div>
+                      <label class="text-[11px] font-bold block mb-1">分攤方式</label>
+                      <div class="grid grid-cols-2 gap-1">
+                        <button type="button" onclick="App._psState.mode='equal'; App.renderPriceSplitModal();" class="ui-btn text-[11px] py-1.5 ${st.mode === 'equal' ? 'ui-btn-accent font-bold' : ''}">⚖️ 平均分攤</button>
+                        <button type="button" onclick="App._psState.mode='weight'; App.renderPriceSplitModal();" class="ui-btn text-[11px] py-1.5 ${st.mode === 'weight' ? 'ui-btn-accent font-bold' : ''}">🎚️ 自訂權重</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-1 border-t" style="border-color: color-mix(in srgb, var(--accent) 30%, transparent);">
+                    <span>參與分攤：<strong>${items.length} 件單品</strong></span>
+                    <span id="ps-sum-check" class="font-mono font-bold" style="color: var(--accent);">分攤總和：${U.esc(st.currency)} ${U.formatNum(sumOut)} ${totalNum > 0 && sumOut === totalNum ? '✅ 精準對齊' : ''}</span>
+                  </div>
+                </div>
+
+                <!-- 單品明細與權重調整 -->
+                <div class="space-y-1.5">
+                  ${items.map(it => {
+                    const sh = shares.get(it.id) || { price: 0, pct: 0 };
+                    const src = this.getItemCoverSrc(it, true);
+                    const w = st.weights[it.id] ?? 1;
+                    return `
+                      <div class="p-2 rounded-xl border flex items-center gap-2.5" style="border-color: var(--border); background: var(--card);">
+                        <div class="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-black/5 flex items-center justify-center">
+                          ${src ? `<img src="${U.esc(src)}" class="w-full h-full object-cover" />` : `<span class="text-lg">${this.getTypeIcon(it.type)}</span>`}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                          <div class="font-bold truncate">${U.esc(it.name || '(未命名)')}</div>
+                          <div class="text-[10px] text-muted truncate">${U.esc(this.formatMemberNames(it.memberIds))} · ${U.esc(it.type || '')} · 原價 ${Number(it.totalPrice) > 0 ? `${U.esc(it.currency || 'TWD')} ${U.formatNum(it.totalPrice)}` : '未填'}</div>
+                        </div>
+                        ${st.mode === 'weight' ? `
+                          <div class="flex items-center gap-1 shrink-0">
+                            <span class="text-[10px] text-muted">權重</span>
+                            <input type="number" min="0.1" step="0.5" value="${w}" oninput="App._psState.weights['${U.esc(it.id)}']=Number(this.value)||1; App.refreshPriceSplitPreview();" class="ui-input w-14 text-xs text-center font-mono py-0.5" />
+                            <div class="hidden sm:flex gap-0.5">
+                              ${[0.5, 1, 2, 3].map(v => `<button type="button" onclick="App._psState.weights['${U.esc(it.id)}']=${v}; App.renderPriceSplitModal();" class="px-1 py-0.5 rounded border text-[9.5px] font-mono ${Number(w) === v ? 'bg-[var(--accent)] text-white border-transparent' : ''}" style="${Number(w) === v ? '' : 'border-color:var(--border);'}">×${v}</button>`).join('')}
+                            </div>
+                          </div>` : ''}
+                        <div class="text-right shrink-0 min-w-[82px]">
+                          <div data-ps-price="${U.esc(it.id)}" class="font-mono font-extrabold text-xs" style="color: var(--accent);">${U.esc(st.currency)} ${U.formatNum(sh.price)}</div>
+                          <div data-ps-pct="${U.esc(it.id)}" class="text-[10px] text-muted font-mono">${sh.pct}%</div>
+                        </div>
+                        ${items.length > 1 ? `<button type="button" onclick="App._psState.itemIds=App._psState.itemIds.filter(x=>x!=='${U.esc(it.id)}'); App.renderPriceSplitModal();" class="text-muted hover:text-red-500 px-1 text-xs" title="移出此次分攤">✕</button>` : ''}
+                      </div>`;
+                  }).join('')}
+                </div>
+
+                <!-- 搜尋加入同套其他單品 -->
+                <div class="p-2.5 rounded-xl border space-y-1.5" style="border-color: var(--border); background: var(--surface);">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-[11px] shrink-0">＋ 加入其他單品：</span>
+                    <input type="text" value="${U.esc(st.addQuery || '')}" oninput="App._psState.addQuery=this.value; App.renderPriceSplitModal();" placeholder="搜尋品名或成員加入分攤..." class="ui-input flex-1 text-xs py-1" />
+                  </div>
+                  ${addCandidates.length > 0 ? `
+                    <div class="flex flex-wrap gap-1 pt-1">
+                      ${addCandidates.map(c => `<button type="button" onclick="App._psState.itemIds.push('${U.esc(c.id)}'); App._psState.weights['${U.esc(c.id)}']=1; App._psState.addQuery=''; App.renderPriceSplitModal();" class="ui-chip text-[10.5px] cursor-pointer hover:border-[var(--accent)]">＋ ${U.esc(c.name || '(未命名)')}</button>`).join('')}
+                    </div>` : ''}
+                </div>
+
+                <div class="flex flex-wrap gap-3 text-[11px]">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" ${st.bindAsSet ? 'checked' : ''} onchange="App._psState.bindAsSet=this.checked" class="accent-[var(--accent)]" />
+                    <span>🔗 順便將這些單品綁定為「同套組」</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" ${st.clearShipping ? 'checked' : ''} onchange="App._psState.clearShipping=this.checked" class="accent-[var(--accent)]" />
+                    <span>清空各單品原填運費（避免重複加總）</span>
+                  </label>
+                </div>
+              </div>
+              <div class="px-4 py-2.5 border-t flex justify-end gap-2 shrink-0" style="border-color: var(--border); background: var(--card);">
+                <button type="button" onclick="App.closeSubmodal()" class="ui-btn text-xs">取消</button>
+                <button type="button" id="ps-apply-btn" onclick="App.applyPriceSplit()" class="ui-btn ui-btn-accent text-xs px-4 font-bold">✅ 一鍵套用寫入 ${items.length} 件單品</button>
+              </div>
+            </div>
+          </div>`;
+      },
+      refreshPriceSplitPreview() {
+        const st = this._psState;
+        if (!st) return;
+        const shares = this.computePriceSplitShares(st);
+        const totalNum = Math.round(Number(st.totalPrice) || 0);
+        let sumOut = 0;
+        (st.itemIds || []).forEach(id => {
+          const sh = shares.get(id) || { price: 0, pct: 0 };
+          sumOut += sh.price;
+          const pEl = document.querySelector(`[data-ps-price="${id}"]`);
+          const pctEl = document.querySelector(`[data-ps-pct="${id}"]`);
+          if (pEl) pEl.textContent = `${st.currency} ${U.formatNum(sh.price)}`;
+          if (pctEl) pctEl.textContent = `${sh.pct}%`;
+        });
+        const sumEl = document.getElementById('ps-sum-check');
+        if (sumEl) sumEl.textContent = `分攤總和：${st.currency} ${U.formatNum(sumOut)} ${totalNum > 0 && sumOut === totalNum ? '✅ 精準對齊' : ''}`;
+      },
+      async applyPriceSplit() {
+        const st = this._psState;
+        if (!st) return;
+        const totalNum = Math.round(Number(st.totalPrice) || 0);
+        if (totalNum <= 0 || (st.itemIds || []).length === 0) {
+          this.toast('請先輸入大於 0 的套組總價！', 'warn');
+          return;
+        }
+        const shares = this.computePriceSplitShares(st);
+        const nowIso = new Date().toISOString();
+        const setGid = st.bindAsSet ? (this.db.items.find(x => st.itemIds.includes(x.id) && x.setGroupId)?.setGroupId || U.uid('set')) : '';
+        this.pushUndo(`套組總價拆價分攤（${st.currency} ${U.formatNum(totalNum)} → ${st.itemIds.length} 件）`);
+        let updated = 0;
+        st.itemIds.forEach(id => {
+          const it = this.db.items.find(x => x.id === id);
+          if (!it) return;
+          const sh = shares.get(id);
+          it.currency = st.currency || 'TWD';
+          it.totalPrice = sh ? sh.price : 0;
+          it.priceMode = 'total';
+          if (st.clearShipping) it.shippingFee = null;
+          if (setGid) it.setGroupId = setGid;
+          it.updatedAt = nowIso;
+          updated++;
+        });
+        await this.persistDb(`套組拆價分攤：${st.currency} ${totalNum} (${updated} 件)`);
+        this.closeSubmodal();
+        this.renderAll();
+        if (st.anchorItemId && this._detailActiveId === st.anchorItemId) {
+          this.openDetailModal(st.anchorItemId);
+        }
+        this.toast(`💰 已將 ${st.currency} ${U.formatNum(totalNum)} 精準分攤寫入 ${updated} 件單品！`);
       },
 
       // v2.5.3 同圖拆下一位角色（共用原圖免重傳、帶入同場次繪師連結、預勾與原圖全群組雙向關聯、並直接彈出縮圖焦點）
@@ -14029,7 +14432,8 @@
                   <div class="text-[11px] text-muted">📏 實體公分比例尺展示架（10cm / 15cm / 20cm / 30cm 一目了然真實高矮對比）</div>
                   <h2 class="font-extrabold text-sm md:text-base">📏 ${curMember ? U.esc(curMember.nick) + ' · ' : (st.memberId === '__pinned__' ? '📌 推角 · ' : '')}身高比例尺展示牆（共 ${withHeight.length} 件已填高度）</h2>
                 </div>
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button type="button" onclick="App.openShelfCapacityModal('${U.esc(st.memberId || '')}')" class="ui-btn ui-btn-accent text-xs py-1 px-2.5" title="輸入展示櫃層板寬×深×高，自動估算可擺放幾座立牌與是否頂到上層">📐 層板容量試算</button>
                   ${curMember ? `<button type="button" onclick="App.openMemberShowcaseModal('${U.esc(curMember.id)}')" class="ui-btn text-xs py-1">✨ 回推角圖鑑</button>` : ''}
                   <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
                 </div>
@@ -14148,6 +14552,285 @@
       },
 
       // =====================================================================
+      // v2.5.9 #6 展示櫃層板「擺放容量試算＆防撞高度檢查」
+      // =====================================================================
+      openShelfCapacityModal(memberId = '') {
+        if (!this._shelfCalc) {
+          this._shelfCalc = {
+            preset: 'detolf',
+            shelfW: 38,
+            shelfD: 33,
+            shelfH: 39,
+            gapCm: 1.5,
+            typeFilter: '立牌',
+            memberId: memberId || '',
+            onlyOwned: true
+          };
+        } else if (memberId !== undefined && memberId !== null) {
+          this._shelfCalc.memberId = memberId;
+        }
+        this.renderShelfCapacityModal();
+      },
+      applyShelfPreset(presetId) {
+        const presets = {
+          detolf: { w: 38, d: 33, h: 39 },
+          blaliden: { w: 32, d: 29, h: 38 },
+          riser3: { w: 30, d: 18, h: 28 },
+          desk60: { w: 60, d: 25, h: 35 },
+          wall35: { w: 35, d: 12, h: 22 }
+        };
+        const p = presets[presetId];
+        if (!p || !this._shelfCalc) return;
+        this._shelfCalc.preset = presetId;
+        this._shelfCalc.shelfW = p.w;
+        this._shelfCalc.shelfD = p.d;
+        this._shelfCalc.shelfH = p.h;
+        this.renderShelfCapacityModal();
+      },
+      renderShelfCapacityModal() {
+        const st = this._shelfCalc;
+        if (!st) return;
+        const SHELF_PRESETS = [
+          { id: 'detolf', label: 'IKEA DETOLF', dim: '38×33×39cm' },
+          { id: 'blaliden', label: 'IKEA BLÅLIDEN', dim: '32×29×38cm' },
+          { id: 'riser3', label: '桌面亞克力梯架', dim: '30×18×28cm' },
+          { id: 'desk60', label: '書桌層板 60cm', dim: '60×25×35cm' },
+          { id: 'wall35', label: '壁掛展示盒', dim: '35×12×22cm' }
+        ];
+        const W = Math.max(5, Number(st.shelfW) || 38);
+        const D = Math.max(5, Number(st.shelfD) || 33);
+        const H = Math.max(5, Number(st.shelfH) || 39);
+        const gap = Math.max(0, Number(st.gapCm) || 0);
+        const usedMids = [...new Set((this.db.items || []).flatMap(x => x.memberIds || []))];
+
+        const pinnedSet = new Set(this.db.meta.pinnedMembers || []);
+        const pool = (this.db.items || []).filter(it => {
+          if (st.onlyOwned && !['已入手', '想出清'].includes(it.status)) return false;
+          if (st.memberId === '__pinned__') {
+            if (!(it.memberIds || []).some(id => pinnedSet.has(id))) return false;
+          } else if (st.memberId && !(it.memberIds || []).includes(st.memberId)) {
+            return false;
+          }
+          if (st.typeFilter !== 'all' && it.type !== st.typeFilter) return false;
+          return true;
+        });
+
+        const evaluated = [];
+        pool.forEach(it => {
+          const info = this.getItemHeightWallCm(it);
+          if (!info || !info.cm) return;
+          const sd = this.getEffectiveSizeData(it) || {};
+          const rawW = Number(sd.width) > 0 ? Number(sd.width) : null;
+          const rawB = Number(sd.base) > 0 ? Number(sd.base) : null;
+          const estW = rawW || Math.max(6, Math.round(info.cm * 0.58 * 10) / 10);
+          const estD = rawB || Math.max(4.5, Math.min(9.5, Math.round(info.cm * 0.35 * 10) / 10));
+          const clearance = Math.round((H - info.cm) * 10) / 10;
+          const fitStatus = info.cm > H ? 'over' : (clearance < 2 ? 'tight' : 'ok');
+          evaluated.push({
+            item: it,
+            h: info.cm,
+            w: estW,
+            d: estD,
+            wEst: !rawW,
+            dEst: !rawB,
+            clearance,
+            fitStatus
+          });
+        });
+        evaluated.sort((a, b) => b.h - a.h);
+
+        const overList = evaluated.filter(e => e.fitStatus === 'over');
+        const tightList = evaluated.filter(e => e.fitStatus === 'tight');
+        const fitList = evaluated.filter(e => e.fitStatus !== 'over');
+
+        // 依真實／估算寬度與底座深度計算一排能放幾座＆前後排數（模擬裝排）
+        const avgW = fitList.length ? (fitList.reduce((s, e) => s + e.w, 0) / fitList.length) : 10;
+        const avgD = fitList.length ? (fitList.reduce((s, e) => s + e.d, 0) / fitList.length) : 6;
+        const perRowAvg = Math.max(1, Math.floor((W + gap) / (avgW + gap)));
+        const maxRows = Math.max(1, Math.floor((D + gap) / (avgD + gap)));
+        const shelfCapEst = perRowAvg * maxRows;
+
+        // 精準逐件裝箱模擬（把可放進高度的周邊依實際/估算寬度排進每一排，算出需要幾層！）
+        const rowsSim = [];
+        let curRow = { items: [], usedW: 0, maxD: 0 };
+        fitList.forEach(e => {
+          const needW = curRow.items.length > 0 ? (e.w + gap) : e.w;
+          if (curRow.items.length > 0 && curRow.usedW + needW > W) {
+            rowsSim.push(curRow);
+            curRow = { items: [e], usedW: e.w, maxD: e.d };
+          } else {
+            curRow.items.push(e);
+            curRow.usedW += needW;
+            curRow.maxD = Math.max(curRow.maxD, e.d);
+          }
+        });
+        if (curRow.items.length > 0) rowsSim.push(curRow);
+
+        let shelvesNeeded = 0;
+        let usedD = 0;
+        rowsSim.forEach(r => {
+          const needD = usedD > 0 ? (r.maxD + gap) : r.maxD;
+          if (shelvesNeeded === 0 || usedD + needD > D) {
+            shelvesNeeded++;
+            usedD = r.maxD;
+          } else {
+            usedD += needD;
+          }
+        });
+        const firstRowPreview = rowsSim[0] ? rowsSim[0].items : [];
+        const maxVisH = Math.max(H, ...evaluated.slice(0, 12).map(e => e.h), 25);
+
+        document.getElementById('modal-root').innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
+            <div class="modal-panel w-full max-w-5xl">
+              <div class="px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2 shrink-0" style="border-color: var(--border);">
+                <div>
+                  <div class="text-[11px] text-muted">📐 展示櫃層板容量試算＆防撞高度檢查（v2.5.9 #6）</div>
+                  <h2 class="font-extrabold text-sm md:text-base">📐 展示櫃層板擺放估算（${W} × ${D} × ${H} cm）</h2>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="App.openHeightScaleWallModal('${U.esc(st.memberId || '')}')" class="ui-btn text-xs py-1">📏 身高比例尺牆</button>
+                  <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
+                </div>
+              </div>
+
+              <div class="p-4 flex-1 overflow-y-auto space-y-3 text-xs">
+                <!-- 1. 層板尺寸與常見展示櫃快選 -->
+                <div class="p-3 rounded-xl border space-y-2.5" style="border-color: var(--border); background: var(--card);">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-bold text-[11px] text-muted shrink-0">常見展示櫃快套：</span>
+                    ${SHELF_PRESETS.map(p => `
+                      <button type="button" onclick="App.applyShelfPreset('${p.id}')" class="ui-chip text-[10.5px] cursor-pointer ${st.preset === p.id ? 'ui-chip-active font-bold' : ''}">${p.label} <span class="font-mono opacity-75">${p.dim}</span></button>
+                    `).join('')}
+                  </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <label class="block">
+                      <span class="text-[10.5px] font-bold text-muted">層板寬度 W (cm)</span>
+                      <input type="number" min="5" step="0.5" value="${W}" onchange="App._shelfCalc.preset='custom'; App._shelfCalc.shelfW=Number(this.value)||38; App.renderShelfCapacityModal();" class="ui-input w-full text-xs font-mono font-bold mt-0.5" />
+                    </label>
+                    <label class="block">
+                      <span class="text-[10.5px] font-bold text-muted">層板深度 D (cm)</span>
+                      <input type="number" min="5" step="0.5" value="${D}" onchange="App._shelfCalc.preset='custom'; App._shelfCalc.shelfD=Number(this.value)||33; App.renderShelfCapacityModal();" class="ui-input w-full text-xs font-mono font-bold mt-0.5" />
+                    </label>
+                    <label class="block">
+                      <span class="text-[10.5px] font-bold text-muted">層高 H (cm，防頂板)</span>
+                      <input type="number" min="5" step="0.5" value="${H}" onchange="App._shelfCalc.preset='custom'; App._shelfCalc.shelfH=Number(this.value)||39; App.renderShelfCapacityModal();" class="ui-input w-full text-xs font-mono font-bold mt-0.5" />
+                    </label>
+                    <label class="block">
+                      <span class="text-[10.5px] font-bold text-muted">每座間距留白 (cm)</span>
+                      <input type="number" min="0" step="0.5" value="${gap}" onchange="App._shelfCalc.gapCm=Number(this.value)||0; App.renderShelfCapacityModal();" class="ui-input w-full text-xs font-mono font-bold mt-0.5" />
+                    </label>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 pt-1 border-t" style="border-color: var(--border);">
+                    <select onchange="App._shelfCalc.memberId=this.value; App.renderShelfCapacityModal();" class="ui-input text-xs py-1 px-2 max-w-[160px]">
+                      <option value="">👥 全部成員</option>
+                      ${usedMids.map(id => {
+                        const m = this.getMemberById(id);
+                        return `<option value="${U.esc(id)}" ${st.memberId === id ? 'selected' : ''}>${U.esc(m ? m.nick : id)}</option>`;
+                      }).join('')}
+                    </select>
+                    <div class="flex flex-wrap gap-1">
+                      ${[{ k: '立牌', l: '🧍 立牌' }, { k: '娃娃', l: '🧸 娃娃' }, { k: '公仔', l: '🗿 公仔' }, { k: 'all', l: '📦 全部已填高度' }].map(t =>
+                        `<button type="button" onclick="App._shelfCalc.typeFilter='${t.k}'; App.renderShelfCapacityModal();" class="ui-chip text-[10.5px] cursor-pointer ${st.typeFilter === t.k ? 'ui-chip-active font-bold' : ''}">${t.l}</button>`
+                      ).join('')}
+                    </div>
+                    <label class="inline-flex items-center gap-1 text-[11px] cursor-pointer ml-auto">
+                      <input type="checkbox" ${st.onlyOwned ? 'checked' : ''} onchange="App._shelfCalc.onlyOwned=this.checked; App.renderShelfCapacityModal();" class="accent-[var(--accent)]" />
+                      <span>僅算已入手／持有</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- 2. 試算結果摘要卡 -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  <div class="p-2.5 rounded-xl border" style="border-color: var(--accent); background: var(--accent-soft);">
+                    <div class="text-[10.5px] text-muted">單層預估容量</div>
+                    <div class="text-lg font-extrabold font-mono" style="color: var(--accent);">約 ${shelfCapEst} 座</div>
+                    <div class="text-[10px] text-muted">單排約 ${perRowAvg} 座 × 前後 ${maxRows} 排</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl border" style="border-color: var(--border); background: var(--card);">
+                    <div class="text-[10.5px] text-muted">符合條件已填尺寸</div>
+                    <div class="text-lg font-extrabold font-mono">${evaluated.length} 件</div>
+                    <div class="text-[10px] text-muted">可放進高度 ${fitList.length} 件 · 需約 ${shelvesNeeded || 0} 層</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl border ${overList.length ? 'border-red-500/60 bg-red-500/10' : ''}" style="${overList.length ? '' : 'border-color: var(--border); background: var(--card);'}">
+                    <div class="text-[10.5px] text-muted">🔴 頂到上層（超過 ${H}cm）</div>
+                    <div class="text-lg font-extrabold font-mono ${overList.length ? 'text-red-600' : 'text-emerald-600'}">${overList.length} 件</div>
+                    <div class="text-[10px] text-muted">${overList.length ? '需換更高層板或平放' : '全部皆不會頂到上層！'}</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl border ${tightList.length ? 'border-amber-500/60 bg-amber-500/10' : ''}" style="${tightList.length ? '' : 'border-color: var(--border); background: var(--card);'}">
+                    <div class="text-[10.5px] text-muted">🟡 緊貼頂板（餘裕 &lt; 2cm）</div>
+                    <div class="text-lg font-extrabold font-mono ${tightList.length ? 'text-amber-600' : ''}">${tightList.length} 件</div>
+                    <div class="text-[10px] text-muted">擺放時注意手拿角度</div>
+                  </div>
+                </div>
+
+                <!-- 3. 視覺化正視高度防撞預覽（第一排＋超標品） -->
+                ${evaluated.length === 0 ? `
+                  <div class="p-8 rounded-2xl border text-center text-muted space-y-1.5" style="border-color: var(--border); background: var(--card);">
+                    <div class="text-3xl">📐</div>
+                    <div class="font-bold">目前篩選範圍內尚無填寫高度（cm）的周邊</div>
+                    <div class="text-[11px]">在周邊表單的「📐 規格／尺寸」填入高度（如 15cm / 20cm），系統就能自動試算層板容量！</div>
+                  </div>` : `
+                  <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <span class="font-bold text-[11px]">🧱 層板高度防撞示意圖（紅線 = 層板頂部 ${H}cm）</span>
+                      <span class="text-[10px] text-muted">未填寬度／底座時以立牌比例自動估算（標註「估」）</span>
+                    </div>
+                    <div class="relative rounded-xl border overflow-x-auto px-4 pt-6 pb-2" style="border-color: var(--border); background: var(--surface);">
+                      <div class="relative flex items-end gap-3 min-w-max" style="height: 170px;">
+                        <!-- 頂板紅線 -->
+                        <div class="pointer-events-none absolute left-0 right-0 border-t-2 border-dashed border-red-500 z-20 flex justify-end" style="bottom:${Math.round((H / maxVisH) * 155)}px;">
+                          <span class="px-1.5 py-0.2 rounded bg-red-600 text-white text-[9.5px] font-mono font-bold -mt-4">頂板 ${H}cm</span>
+                        </div>
+                        ${[...overList.slice(0, 4), ...firstRowPreview.slice(0, 10)].slice(0, 12).map(e => {
+                          const pxH = Math.max(24, Math.round((e.h / maxVisH) * 155));
+                          const pxW = Math.max(40, Math.min(82, Math.round((e.w / Math.max(10, W)) * 280)));
+                          const src = this.getItemCoverSrc(e.item, true);
+                          const badgeCls = e.fitStatus === 'over' ? 'bg-red-600' : (e.fitStatus === 'tight' ? 'bg-amber-500' : 'bg-emerald-600');
+                          return `
+                            <div onclick="App.openDetailModal('${U.esc(e.item.id)}')" class="flex flex-col items-center shrink-0 cursor-pointer group" style="width:${pxW}px;" title="${U.esc(e.item.name)} · 高 ${e.h}cm × 寬 ${e.w}cm">
+                              <span class="px-1 py-0.2 rounded text-[9px] font-mono font-bold text-white mb-0.5 ${badgeCls}">${e.h}cm</span>
+                              <div class="w-full rounded-t-lg overflow-hidden border-2 flex items-end justify-center bg-black/5 ${e.fitStatus === 'over' ? 'border-red-500' : 'border-[var(--border)]'}" style="height:${pxH}px;">
+                                ${src ? `<img src="${U.esc(src)}" class="max-h-full max-w-full object-contain object-bottom" />` : `<span class="text-xl">${this.getTypeIcon(e.item.type)}</span>`}
+                              </div>
+                            </div>`;
+                        }).join('')}
+                      </div>
+                      <div class="border-t-4 pt-1 text-[10px] text-muted font-mono flex justify-between" style="border-color: var(--accent);">
+                        <span>層板寬 ${W}cm × 深 ${D}cm</span>
+                        <span>第一排已示範 ${firstRowPreview.length} 座（共佔寬約 ${rowsSim[0] ? Math.round(rowsSim[0].usedW * 10) / 10 : 0}cm）</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 4. 每件防撞與尺寸明細表 -->
+                  <div class="space-y-1.5">
+                    <div class="font-bold text-[11px]">📋 各件尺寸與高度安全檢查明細（共 ${evaluated.length} 件）</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-64 overflow-y-auto pr-0.5">
+                      ${evaluated.map(e => {
+                        const statusBadge = e.fitStatus === 'over'
+                          ? `<span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold">🔴 超高 +${Math.abs(e.clearance)}cm</span>`
+                          : (e.fitStatus === 'tight'
+                            ? `<span class="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">🟡 緊貼 餘${e.clearance}cm</span>`
+                            : `<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">🟢 餘 ${e.clearance}cm</span>`);
+                        return `
+                          <div onclick="App.openDetailModal('${U.esc(e.item.id)}')" class="p-2 rounded-xl border flex items-center justify-between gap-2 cursor-pointer hover:border-[var(--accent)]" style="border-color: var(--border); background: var(--card);">
+                            <div class="min-w-0">
+                              <div class="font-bold truncate text-[11px]">${U.esc(e.item.name || '(未命名)')}</div>
+                              <div class="text-[10px] text-muted font-mono">高 ${e.h}cm · 寬 ${e.w}cm${e.wEst ? '(估)' : ''} · 底深 ${e.d}cm${e.dEst ? '(估)' : ''}</div>
+                            </div>
+                            <div class="shrink-0">${statusBadge}</div>
+                          </div>`;
+                      }).join('')}
+                    </div>
+                  </div>`}
+              </div>
+            </div>
+          </div>`;
+      },
+
+      // =====================================================================
       // R8 #9 收納位置透視牆（查看每個展示框／資料冊／櫃層裡面裝了什麼）
       // =====================================================================
       openStorageShowcaseModal(storageFilter = '', locFilter = '') {
@@ -14176,6 +14859,7 @@
                   <h2 class="font-bold text-base">${activeBucket ? `📦 ${U.esc(activeBucket.label)}（${activeBucket.items.length} 筆／${activeBucket.qty} 件）` : `🗄️ 全部收納位置總覽（共 ${buckets.length} 個位置）`}</h2>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+                  <button type="button" onclick="App.openShelfCapacityModal()" class="ui-btn text-xs py-1 px-2.5" title="試算展示櫃層板可放幾座立牌與防撞高度">📐 層板容量試算</button>
                   <button type="button" onclick="App.openBinderModal()" class="ui-btn text-xs py-1 px-2.5" title="設計 A4／B5／A5／色紙冊／A3 各種格數與混裝透明內頁">📁 活頁資料冊${binders.length ? ` (${binders.length})` : ''}</button>
                   ${!this.readonlyMode ? `<button type="button" onclick="App.openBatchStorageWorkbench()" class="ui-btn ui-btn-accent text-xs py-1 px-2.5">📦 批量收納歸位</button>` : ''}
                   <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
@@ -14624,8 +15308,8 @@
                     </label>
                     <div class="flex-1 space-y-2 min-w-0">
                       <div class="flex gap-1">
-                        <input id="fe-booth" type="text" value="${U.esc(fe.boothNo || '')}" oninput="if(App._fastEvent) App._fastEvent.boothNo=this.value" placeholder="📍 攤位（例：東4 ア-12a）" class="ui-input flex-1 min-w-0 text-xs font-mono" />
-                        <button type="button" onclick="App.openComiketBoothPicker('fast')" class="ui-btn text-xs py-1 px-2 shrink-0 font-bold" title="C展免日文五十音選攤器">🗾 選攤</button>
+                        <input id="fe-booth" type="text" value="${U.esc(fe.boothNo || '')}" oninput="if(App._fastEvent) App._fastEvent.boothNo=this.value" placeholder="📍 攤位（例：東4 ア-12a / A-12 / A12）" class="ui-input flex-1 min-w-0 text-xs font-mono" />
+                        <button type="button" onclick="App.openComiketBoothPicker('fast')" class="ui-btn text-xs py-1 px-2 shrink-0 font-bold" title="同人展通用選攤器（C展／ホロクル／FF／PF／CWT）">🎪 選攤</button>
                       </div>
                       <input id="fe-price" type="number" step="any" inputmode="decimal" placeholder="💰 金額（${U.esc(fe.currency)}）" class="ui-input w-full text-sm font-bold" />
                     </div>
@@ -14817,13 +15501,66 @@
       },
 
       // =====================================================================
-      // R6 #2 繪師／社團專屬作品集牆（點繪師或社團名直接開作品集＋花費總計＋主頁記憶）
+      // R6 #2 + v2.5.9 #7 繪師／社團專屬作品集牆（歷屆參展履歷、常駐館別傾向、新刊備忘、展前待查名單）
       // =====================================================================
+      getCreatorEventSummary(kind, name) {
+        const isCircle = kind === 'circle';
+        const items = (this.db.items || []).filter(it => isCircle ? it.circle === name : it.illustrator === name);
+        const evMap = new Map();
+        const hallFreq = {};
+        items.forEach(it => {
+          const srcLabel = this.formatSourceLabel(it) || (it.origin === '同人' ? '同人（未填場次）' : '官方／其他');
+          if (!evMap.has(srcLabel)) evMap.set(srcLabel, { label: srcLabel, source: it.source || '', edition: this.getItemEdition(it), booths: new Set(), items: [], latestTs: 0 });
+          const g = evMap.get(srcLabel);
+          g.items.push(it);
+          if (it.boothNo) {
+            g.booths.add(it.boothNo);
+            const p = this.parseComiketBooth(it.boothNo);
+            const hKey = p.hall ? `${p.hall[0]}館(${p.hall})` : (p.area || (p.block ? `區塊${p.block}` : ''));
+            if (hKey) hallFreq[hKey] = (hallFreq[hKey] || 0) + 1;
+          }
+          const ts = new Date(it.purchaseDate || it.createdAt || 0).getTime() || 0;
+          if (ts > g.latestTs) g.latestTs = ts;
+        });
+        const timeline = Array.from(evMap.values()).sort((a, b) => b.latestTs - a.latestTs);
+        const topHall = Object.entries(hallFreq).sort((a, b) => b[1] - a[1])[0];
+        return { items, timeline, topHall: topHall ? `${topHall[0]}（${topHall[1]}次）` : '' };
+      },
+      isCreatorInWatchlist(kind, name) {
+        const wl = Array.isArray(this.db.meta && this.db.meta.creatorWatchlist) ? this.db.meta.creatorWatchlist : [];
+        return wl.some(w => (w.kind || 'illustrator') === kind && w.name === name);
+      },
+      async toggleCreatorWatchlist(kind, name, reopen = true) {
+        if (this.readonlyMode) return;
+        this.db.meta.creatorWatchlist = Array.isArray(this.db.meta.creatorWatchlist) ? this.db.meta.creatorWatchlist : [];
+        const idx = this.db.meta.creatorWatchlist.findIndex(w => (w.kind || 'illustrator') === kind && w.name === name);
+        if (idx >= 0) {
+          this.db.meta.creatorWatchlist.splice(idx, 1);
+          await this.persistDb(`移出展前待查名單：${name}`);
+          this.toast(`已將「${name}」移出展前待查攤位名單`);
+        } else {
+          this.db.meta.creatorWatchlist.unshift({ kind, name, addedAt: new Date().toISOString() });
+          await this.persistDb(`加入展前待查名單：${name}`);
+          this.toast(`🎯 已將「${name}」加入展前待查攤位名單（開展前可在「📍 掃攤清單」一次查看）`);
+        }
+        if (reopen === 'booth') this.openBoothShoppingListModal();
+        else if (reopen) this.openCreatorPortfolioModal(kind, name);
+      },
+      async saveCreatorNoteFromModal(keyPrefix, name, kind) {
+        if (this.readonlyMode) return;
+        const ta = document.getElementById('cp-note-inp');
+        const note = ta ? ta.value.trim() : '';
+        this.db.meta.creatorNotes = this.db.meta.creatorNotes || {};
+        if (note) this.db.meta.creatorNotes[keyPrefix + name] = note;
+        else delete this.db.meta.creatorNotes[keyPrefix + name];
+        await this.persistDb(`更新創作者備忘：${name}`);
+        this.toast(`📝 已儲存「${name}」的新刊／參展備忘！`);
+      },
       openCreatorPortfolioModal(kind, name) {
         const cleanName = String(name || '').trim();
         if (!cleanName) return;
         const isCircle = kind === 'circle';
-        const items = this.db.items.filter(it => isCircle ? it.circle === cleanName : it.illustrator === cleanName);
+        const { items, timeline, topHall } = this.getCreatorEventSummary(kind, cleanName);
         const totalQty = items.reduce((s, it) => s + (Number(it.qty) || 1), 0);
         const curMap = {};
         items.forEach(it => {
@@ -14836,23 +15573,32 @@
         const pairedNames = [...new Set(items.map(it => isCircle ? it.illustrator : it.circle).filter(Boolean))];
         const savedUrl = isCircle ? this.getCreatorSavedUrl('', cleanName) : this.getCreatorSavedUrl(cleanName, '');
         const keyPrefix = isCircle ? 'c:' : 'i:';
+        const savedNote = (this.db.meta.creatorNotes && this.db.meta.creatorNotes[keyPrefix + cleanName]) || '';
+        const inWatchlist = this.isCreatorInWatchlist(kind, cleanName);
         const safeNameAttr = U.esc(cleanName).replace(/'/g, "\\'");
+        const firstPaired = pairedNames[0] || '';
+        const safePairedAttr = U.esc(firstPaired).replace(/'/g, "\\'");
 
         document.getElementById('modal-root').innerHTML = `
           <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
             <div class="modal-panel w-full max-w-4xl">
               <div class="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border);">
                 <div class="min-w-0">
-                  <div class="text-[11px] text-muted">${isCircle ? '🏠 同人社團專屬作品集' : '🎨 繪師專屬作品集'}</div>
+                  <div class="text-[11px] text-muted">${isCircle ? '🏠 同人社團專屬作品集＆參展履歷' : '🎨 繪師專屬作品集＆參展履歷'}</div>
                   <h2 class="font-bold text-base truncate">${isCircle ? '🏠' : '🎨'} ${U.esc(cleanName)}</h2>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="App.closeModal(); App.setScalarFilter('${isCircle ? 'circle' : 'illustrator'}','${safeNameAttr}');" class="ui-btn text-xs py-1">🔍 在主頁篩選</button>
+                <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+                  ${!this.readonlyMode ? `
+                    <button type="button" onclick="App.toggleCreatorWatchlist('${kind}','${safeNameAttr}',true)" class="ui-btn text-xs py-1 ${inWatchlist ? 'ui-btn-accent font-bold' : ''}" title="開展前集中在「📍 掃攤清單」確認這位繪師有沒有報攤或出新刊">
+                      ${inWatchlist ? '✓ 已在展前待查名單' : '🎯 加入展前待查名單'}
+                    </button>
+                    <button type="button" onclick="App.openItemModal(null, { origin:'同人', status:'還沒買', ${isCircle ? `circle:'${safeNameAttr}', illustrator:'${safePairedAttr}'` : `illustrator:'${safeNameAttr}', circle:'${safePairedAttr}'`} })" class="ui-btn text-xs py-1" title="直接幫這位繪師／社團新增一筆本屆待買攤位">＋ 記本屆新刊</button>` : ''}
+                  <button type="button" onclick="App.closeModal(); App.setScalarFilter('${isCircle ? 'circle' : 'illustrator'}','${safeNameAttr}');" class="ui-btn text-xs py-1">🔍 主頁篩選</button>
                   <button type="button" onclick="App.closeModal()" class="ui-btn text-xs py-1 px-2.5">✕</button>
                 </div>
               </div>
               <div class="p-4 flex-1 overflow-y-auto space-y-3 text-xs">
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <div class="p-2.5 rounded-xl border" style="border-color: var(--border); background: var(--card);">
                     <div class="text-[11px] text-muted">收藏數量</div>
                     <div class="text-lg font-extrabold" style="color:var(--accent);">${items.length} 筆 <span class="text-xs font-normal text-muted">/ ${totalQty} 件</span></div>
@@ -14861,7 +15607,11 @@
                     <div class="text-[11px] text-muted">累計花費</div>
                     <div class="text-sm font-extrabold mt-0.5"><span class="money-val">${U.esc(spendStr)}</span><span class="money-mask text-muted">🙈 已隱藏</span></div>
                   </div>
-                  <div class="p-2.5 rounded-xl border col-span-2 sm:col-span-1" style="border-color: var(--border); background: var(--card);">
+                  <div class="p-2.5 rounded-xl border" style="border-color: var(--border); background: var(--card);">
+                    <div class="text-[11px] text-muted">📍 常駐館別／區塊</div>
+                    <div class="text-xs font-extrabold mt-1 font-mono" style="color:var(--accent);">${topHall ? U.esc(topHall) : '<span class="text-muted font-normal">尚未有攤號紀錄</span>'}</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl border" style="border-color: var(--border); background: var(--card);">
                     <div class="text-[11px] text-muted">${isCircle ? '🎨 關聯繪師' : '🏠 關聯社團'}</div>
                     <div class="flex flex-wrap gap-1 mt-1">
                       ${pairedNames.length ? pairedNames.map(p => `<button type="button" onclick="App.openCreatorPortfolioModal('${isCircle ? 'illustrator' : 'circle'}','${U.esc(p).replace(/'/g, "\\'")}')" class="ui-chip ui-chip-active text-[10px]">${U.esc(p)}</button>`).join('') : '<span class="text-muted">未記錄</span>'}
@@ -14869,16 +15619,46 @@
                   </div>
                 </div>
 
-                <!-- 創作者主頁網址（可即時檢視或記憶） -->
-                <div class="p-2.5 rounded-xl border flex flex-wrap items-center gap-2" style="border-color: var(--border); background: var(--card);">
-                  <span class="font-bold shrink-0">🔗 創作者主頁：</span>
-                  ${savedUrl ? `<a href="${U.esc(savedUrl)}" target="_blank" rel="noopener noreferrer" class="underline truncate font-semibold" style="color:var(--accent);">${U.esc(savedUrl)}</a>` : '<span class="text-muted">尚未設定（可貼 X / Pixiv / Booth）</span>'}
-                  ${!this.readonlyMode ? `
-                    <div class="flex gap-1.5 w-full sm:w-auto sm:ml-auto">
-                      <input id="cp-url-inp" type="url" value="${U.esc(savedUrl)}" placeholder="https://x.com/..." class="ui-input flex-1 sm:w-52 text-xs py-1" />
-                      <button type="button" onclick="App.saveCreatorUrlFromModal('${keyPrefix}','${safeNameAttr}','${kind}')" class="ui-btn ui-btn-accent text-xs py-1 px-2.5 shrink-0">💾 記住網址</button>
-                    </div>` : ''}
+                <!-- 創作者主頁網址與新刊／參展備忘（跨裝置雲端同步） -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  <div class="p-2.5 rounded-xl border space-y-1.5" style="border-color: var(--border); background: var(--card);">
+                    <div class="font-bold text-[11px]">🔗 創作者主頁（X / Pixiv / BOOTH）</div>
+                    ${savedUrl ? `<a href="${U.esc(savedUrl)}" target="_blank" rel="noopener noreferrer" class="underline block truncate font-semibold" style="color:var(--accent);">${U.esc(savedUrl)}</a>` : '<div class="text-muted">尚未設定</div>'}
+                    ${!this.readonlyMode ? `
+                      <div class="flex gap-1.5">
+                        <input id="cp-url-inp" type="url" value="${U.esc(savedUrl)}" placeholder="https://x.com/..." class="ui-input flex-1 text-xs py-1" />
+                        <button type="button" onclick="App.saveCreatorUrlFromModal('${keyPrefix}','${safeNameAttr}','${kind}')" class="ui-btn ui-btn-accent text-xs py-1 px-2.5 shrink-0">💾 記住</button>
+                      </div>` : ''}
+                  </div>
+                  <div class="p-2.5 rounded-xl border space-y-1.5" style="border-color: var(--border); background: var(--card);">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-[11px]">📝 參展習慣＆新刊備忘筆記</span>
+                      ${!this.readonlyMode ? `<button type="button" onclick="App.saveCreatorNoteFromModal('${keyPrefix}','${safeNameAttr}','${kind}')" class="ui-btn ui-btn-accent text-[10.5px] py-0.5 px-2">💾 存筆記</button>` : ''}
+                    </div>
+                    <textarea id="cp-note-inp" rows="2" ${this.readonlyMode ? 'readonly' : ''} placeholder="例：常畫拉普雙馬尾、C展通常早上11點完售、事前會在 BOOTH 開放通販..." class="ui-input w-full text-xs">${U.esc(savedNote)}</textarea>
+                  </div>
                 </div>
+
+                <!-- v2.5.9 #7 歷屆參展履歷時間軸 -->
+                ${timeline.length > 0 ? `
+                  <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-[11px]">🗓️ 歷屆參展／入手履歷時間軸（共 ${timeline.length} 個場次／企劃）</span>
+                    </div>
+                    <div class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">
+                      ${timeline.map(ev => {
+                        const boothArr = Array.from(ev.booths);
+                        return `
+                          <div class="p-2 rounded-lg border flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border); background: var(--surface);">
+                            <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                              <span class="ui-chip ui-chip-active text-[10.5px] font-bold">🎪 ${U.esc(ev.label)}</span>
+                              ${boothArr.length ? boothArr.map(b => `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 font-mono font-bold text-[10.5px]">📍 ${U.esc(b)}</span>`).join('') : ''}
+                            </div>
+                            <span class="text-[10.5px] text-muted shrink-0">${ev.items.length} 筆：${U.esc(ev.items.slice(0, 2).map(x => x.name || '(未命名)').join('、'))}${ev.items.length > 2 ? '…' : ''}</span>
+                          </div>`;
+                      }).join('')}
+                    </div>
+                  </div>` : ''}
 
                 <!-- 作品牆 -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
@@ -14891,7 +15671,7 @@
                         </div>
                         <div class="p-1">
                           <div class="font-bold truncate text-[11px]">${U.esc(it.name || '(未命名)')}</div>
-                          <div class="text-[10px] text-muted truncate">${U.esc(it.source || it.origin || '')} · ${U.esc(it.status)}</div>
+                          <div class="text-[10px] text-muted truncate">${U.esc(this.formatSourceLabel(it) || it.origin || '')}${it.boothNo ? ` · 📍${U.esc(it.boothNo)}` : ''} · ${U.esc(it.status)}</div>
                         </div>
                       </div>`;
                   }).join('')}
@@ -15099,32 +15879,54 @@
       // =====================================================================
       // v2.5.8 C展（Comiket）免日文輸入法選攤器（格式：東4 ア-12a / 1日目 東4 ア-12a）
       // =====================================================================
+      detectBoothPickerMode(sourceStr = '', parsed = null) {
+        const src = String(sourceStr || '').toLowerCase();
+        if (parsed && parsed.isComiket) return 'comiket';
+        if (src.includes('comiket') || /\bc\d{2,3}\b/i.test(src)) return 'comiket';
+        if (src.includes('ホロクル') || src.includes('holokle') || src.includes('holocle')) return 'holokle';
+        if (/^ff\b|fancy\s*frontier|開拓/.test(src)) return 'ff';
+        if (/cwt|pf\b|petit\s*fancy|nice|台創/.test(src)) return 'other';
+        if (parsed && parsed.area) return 'other';
+        if (parsed && parsed.sep === '' && parsed.block && parsed.num) return 'ff';
+        if (parsed && parsed.sep === '-' && parsed.block && parsed.num && /^[A-Z]$/.test(parsed.block)) return 'holokle';
+        return 'comiket';
+      },
       parseComiketBooth(rawStr) {
         const s = String(rawStr || '').trim();
-        const out = { day: '', hall: '', block: '', num: '', side: '', blockTab: 'kata', isComiket: false };
+        const out = { day: '', hall: '', area: '', block: '', num: '', side: '', sep: '-', blockTab: 'kata', isComiket: false };
         if (!s) return out;
         let rest = s.replace(/　+/g, ' ').trim();
-        const dayM = rest.match(/^(1日目|2日目|3日目|D1|D2)\s*/i);
+        const dayM = rest.match(/^(1日目|2日目|3日目|首日|次日|三日|Day\s?[1-3]|D[1-3])\s*/i);
         if (dayM) {
-          const d = dayM[1].toUpperCase();
-          out.day = d === 'D1' ? '1日目' : (d === 'D2' ? '2日目' : dayM[1]);
+          const d = dayM[1].toUpperCase().replace(/\s+/g, '');
+          if (d === 'D1' || d === 'DAY1') out.day = '1日目';
+          else if (d === 'D2' || d === 'DAY2') out.day = '2日目';
+          else if (d === 'D3' || d === 'DAY3') out.day = '3日目';
+          else out.day = dayM[1];
           rest = rest.slice(dayM[0].length).trim();
-          out.isComiket = true;
+          if (/日目$/.test(out.day)) out.isComiket = true;
         }
         const hallM = rest.match(/^([東西南][1-8]?)\s*/);
         if (hallM) {
           out.hall = hallM[1];
           rest = rest.slice(hallM[0].length).trim();
           out.isComiket = true;
+        } else {
+          const areaM = rest.match(/^(B1|[1-4]F|地下街|花博|爭艷館|一般區)\s*[\-－]?\s*/i);
+          if (areaM) {
+            out.area = areaM[1].toUpperCase();
+            rest = rest.slice(areaM[0].length).trim();
+          }
         }
-        const blkM = rest.match(/^([ァ-ヶあ-んA-Za-z])[\s\-－—–]?(\d{1,3})?(ab|a|b)?$/i);
+        const blkM = rest.match(/^([ァ-ヶあ-んA-Za-z])([\s\-－—–]?)(\d{1,3})?(ab|a|b)?$/i);
         if (blkM) {
           const ch = blkM[1];
           out.block = /[a-z]/.test(ch) ? ch.toUpperCase() : ch;
-          out.num = blkM[2] || '';
-          out.side = (blkM[3] || '').toLowerCase();
-          if (/[ァ-ヶ]/.test(out.block)) { out.blockTab = 'kata'; out.isComiket = true; }
-          else if (/[あ-ん]/.test(out.block)) { out.blockTab = 'hira'; out.isComiket = true; }
+          out.sep = blkM[2] && /[\-－—–]/.test(blkM[2]) ? '-' : (blkM[3] ? '' : '-');
+          out.num = blkM[3] || '';
+          out.side = (blkM[4] || '').toLowerCase();
+          if (/[ァ-ヶ]/.test(out.block)) { out.blockTab = 'kata'; out.isComiket = true; out.sep = '-'; }
+          else if (/[あ-ん]/.test(out.block)) { out.blockTab = 'hira'; out.isComiket = true; out.sep = '-'; }
           else { out.blockTab = 'alpha'; }
         } else {
           const numOnly = rest.match(/^(\d{1,3})(ab|a|b)?$/i);
@@ -15137,28 +15939,37 @@
       },
       formatComiketBooth(st) {
         if (!st) return '';
+        const mode = st.mode || 'comiket';
         const day = String(st.day || '').trim();
-        const hall = String(st.hall || '').trim();
+        const hall = mode === 'comiket' ? String(st.hall || '').trim() : '';
+        const area = mode === 'other' ? String(st.area || '').trim() : '';
         const block = String(st.block || '').trim();
         const num = String(st.num || '').replace(/[^\d]/g, '');
-        const side = String(st.side || '').trim().toLowerCase();
+        const side = (mode === 'ff' ? '' : String(st.side || '').trim().toLowerCase());
+        const useHyphen = mode === 'comiket' || mode === 'holokle' || (mode === 'other' && st.sep !== '');
         let code = '';
-        if (block && num) code = `${block}-${num}${side}`;
+        if (block && num) code = useHyphen ? `${block}-${num}${side}` : `${block}${num}${side}`;
         else if (block) code = `${block}${side}`;
         else if (num) code = `${num}${side}`;
-        return [day, hall, code].filter(Boolean).join(' ');
+        if (mode === 'other' && area && code) {
+          return [day, useHyphen ? `${area}-${code}` : `${area} ${code}`].filter(Boolean).join(' ');
+        }
+        return [day, hall, area, code].filter(Boolean).join(' ');
       },
       getBoothSortTuple(boothNo) {
         const raw = String(boothNo || '').trim();
         if (!raw) return { has: 1, day: 99, hall: 99, block: 999, num: 9999, side: 9, raw: 'ZZZ', groupKey: '尚未填寫攤位', groupRank: 9999 };
         const p = this.parseComiketBooth(raw);
-        const dayMap = { '1日目': 1, '2日目': 2, '3日目': 3 };
+        const dayMap = { '1日目': 1, '首日': 1, '2日目': 2, '次日': 2, '3日目': 3, '三日': 3 };
         const dayRank = dayMap[p.day] || 9;
         let hallRank = 90;
         if (p.hall) {
           const area = p.hall[0];
           const hn = Number(p.hall.slice(1)) || 9;
           hallRank = (area === '東' ? 10 : (area === '西' ? 20 : 30)) + hn;
+        } else if (p.area) {
+          const areaOrder = { '1F': 41, '2F': 42, '3F': 43, '4F': 44, 'B1': 45, '花博': 46, '爭艷館': 47, '地下街': 48 };
+          hallRank = areaOrder[p.area] || 50;
         }
         let blockRank = 900;
         if (p.block) {
@@ -15173,9 +15984,9 @@
         }
         const numRank = p.num ? Number(p.num) : 9999;
         const sideRank = { '': 0, a: 1, ab: 2, b: 3 }[p.side] ?? 5;
-        const groupParts = [p.day, p.hall].filter(Boolean);
-        const groupKey = groupParts.length > 0 ? groupParts.join(' · ') : '其他場次／一般攤位';
-        const groupRank = groupParts.length > 0 ? (dayRank * 100 + hallRank) : 9000;
+        const groupParts = [p.day, p.hall || p.area].filter(Boolean);
+        const groupKey = groupParts.length > 0 ? groupParts.join(' · ') : (p.block ? `區塊 ${p.block}` : '其他場次／一般攤位');
+        const groupRank = groupParts.length > 0 ? (dayRank * 100 + hallRank) : (p.block ? (5000 + blockRank) : 9000);
         return { has: 0, day: dayRank, hall: hallRank, block: blockRank, num: numRank, side: sideRank, raw: raw.toUpperCase(), groupKey, groupRank };
       },
       compareBoothItems(a, b) {
@@ -15193,16 +16004,55 @@
         const currentVal = targetKind === 'fast'
           ? (document.getElementById('fe-booth')?.value || (this._fastEvent && this._fastEvent.boothNo) || '')
           : (document.getElementById('fm-booth-input')?.value || (this._editingForm && this._editingForm.boothNo) || '');
+        const currentSource = targetKind === 'fast'
+          ? (this._fastEvent && this._fastEvent.source) || ''
+          : (this._editingForm && this._editingForm.source) || '';
         const parsed = this.parseComiketBooth(currentVal);
+        const mode = this.detectBoothPickerMode(currentSource, parsed);
         this._cbState = {
           targetKind,
+          mode,
           day: parsed.day,
-          hall: parsed.hall || '東4',
+          hall: mode === 'comiket' ? (parsed.hall || '東4') : '',
+          area: parsed.area || '',
           block: parsed.block,
           num: parsed.num,
           side: parsed.side,
-          blockTab: parsed.blockTab || 'kata'
+          sep: mode === 'ff' ? '' : (mode === 'other' ? (parsed.sep ?? '-') : '-'),
+          blockTab: mode === 'comiket' ? (parsed.blockTab || 'kata') : 'alpha'
         };
+        this.renderComiketBoothPickerModal();
+      },
+      switchBoothPickerMode(mode) {
+        if (!this._cbState) return;
+        const st = this._cbState;
+        st.mode = mode;
+        if (mode === 'comiket') {
+          if (!st.hall) st.hall = '東4';
+          if (['首日', '次日', '三日'].includes(st.day)) st.day = '';
+          st.sep = '-';
+        } else if (mode === 'holokle') {
+          st.hall = '';
+          st.area = '';
+          st.day = '';
+          st.sep = '-';
+          st.blockTab = 'alpha';
+          if (st.block && !/^[A-Z]$/.test(st.block)) st.block = '';
+        } else if (mode === 'ff') {
+          st.hall = '';
+          st.area = '';
+          if (/日目$/.test(st.day)) st.day = '';
+          st.sep = '';
+          st.side = '';
+          st.blockTab = 'alpha';
+          if (st.block && !/^[A-Z]$/.test(st.block)) st.block = '';
+        } else {
+          st.hall = '';
+          st.day = '';
+          st.sep = '-';
+          st.blockTab = 'alpha';
+          if (st.block && !/^[A-Z]$/.test(st.block)) st.block = '';
+        }
         this.renderComiketBoothPickerModal();
       },
       renderComiketBoothPickerModal() {
@@ -15211,65 +16061,116 @@
         const preview = this.formatComiketBooth(st);
         const sub = document.getElementById('submodal-root');
         const rowsData = st.blockTab === 'hira' ? COMIKET_HIRAGANA_ROWS : COMIKET_KATAKANA_ROWS;
+        const mode = st.mode || 'comiket';
+        const BOOTH_MODES = [
+          { id: 'comiket', label: '🗾 Comiket', ex: '東4 ア-12a' },
+          { id: 'holokle', label: '🎪 ホロクル', ex: 'A-12' },
+          { id: 'ff', label: '⚡ FF 開拓', ex: 'A12 / 首日 M05' },
+          { id: 'other', label: '🏷️ PF / CWT / 其他', ex: 'B1-A12 / 3F-C05' }
+        ];
+        const FF_DAYS = ['', '首日', '次日', '三日'];
+        const OTHER_AREAS = ['', '1F', '3F', '4F', 'B1', '花博', '地下街'];
 
         sub.innerHTML = `
           <div class="modal-backdrop" style="z-index:85;" onclick="if(event.target===this) App.closeSubmodal()">
             <div class="modal-panel w-full max-w-xl">
               <div class="px-4 py-2.5 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border);">
                 <div>
-                  <h3 class="font-bold text-sm">🗾 C展（Comiket）免日文選攤器</h3>
-                  <div class="text-[10.5px] text-muted">不用切日文輸入法，直接點選館別、五十音區塊、號碼與 a/b！</div>
+                  <h3 class="font-bold text-sm">🎪 同人展通用選攤器（免切輸入法點選組合）</h3>
+                  <div class="text-[10.5px] text-muted">依場次自動切換命名格式：Comiket（東4 ア-12a）、ホロクル（A-12）、FF（A12）、PF／CWT</div>
                 </div>
                 <button type="button" onclick="App.closeSubmodal()" class="ui-btn text-xs py-1 px-2">✕</button>
               </div>
               <div class="p-3.5 flex-1 overflow-y-auto space-y-3 text-xs">
+                <!-- 場次格式分頁 -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  ${BOOTH_MODES.map(m => `
+                    <button type="button" data-booth-mode="${m.id}" onclick="App.switchBoothPickerMode('${m.id}')" class="p-1.5 rounded-xl border text-left transition ${mode === m.id ? 'border-transparent text-white shadow-sm' : 'hover:border-[var(--accent)]'}" style="${mode === m.id ? 'background:var(--accent);' : 'border-color:var(--border); background:var(--card);'}">
+                      <div class="font-bold text-[11px] truncate">${m.label}</div>
+                      <div class="text-[9.5px] font-mono ${mode === m.id ? 'text-white/85' : 'text-muted'} truncate">${m.ex}</div>
+                    </button>
+                  `).join('')}
+                </div>
+
                 <!-- 即時組合預覽列 -->
                 <div class="p-2.5 rounded-xl border flex items-center justify-between gap-2" style="border-color: var(--accent); background: var(--accent-soft);">
                   <div class="min-w-0">
                     <div class="text-[10px] text-muted">組合結果預覽</div>
-                    <div id="cb-preview-text" class="text-base font-extrabold font-mono truncate" style="color: var(--accent);">📍 ${U.esc(preview || '（請點選下方館別與區塊）')}</div>
+                    <div id="cb-preview-text" class="text-base font-extrabold font-mono truncate" style="color: var(--accent);">📍 ${U.esc(preview || '（請點選下方區塊與號碼）')}</div>
                   </div>
-                  <button type="button" onclick="App._cbState.day=''; App._cbState.hall=''; App._cbState.block=''; App._cbState.num=''; App._cbState.side=''; App.renderComiketBoothPickerModal();" class="ui-btn text-[11px] py-1 px-2 shrink-0">清空</button>
+                  <button type="button" onclick="App._cbState.day=''; App._cbState.hall=''; App._cbState.area=''; App._cbState.block=''; App._cbState.num=''; App._cbState.side=''; App.renderComiketBoothPickerModal();" class="ui-btn text-[11px] py-1 px-2 shrink-0">清空</button>
                 </div>
 
-                <!-- 1. 日期（選填） -->
-                <div class="space-y-1">
-                  <div class="text-[11px] font-bold text-muted">1. 日期（選填）</div>
-                  <div class="flex flex-wrap gap-1.5">
-                    ${COMIKET_DAYS.map(d => `
-                      <button type="button" onclick="App._cbState.day='${d}'; App.renderComiketBoothPickerModal();" class="ui-chip text-xs cursor-pointer ${st.day === d ? 'ui-chip-active font-bold' : ''}">${d || '不填日期'}</button>
-                    `).join('')}
-                  </div>
-                </div>
-
-                <!-- 2. 館別 -->
-                <div class="space-y-1">
-                  <div class="text-[11px] font-bold text-muted">2. 館別（東／西／南）</div>
-                  <div class="flex flex-wrap gap-1">
-                    <button type="button" onclick="App._cbState.hall=''; App.renderComiketBoothPickerModal();" class="ui-chip text-[11px] cursor-pointer ${!st.hall ? 'ui-chip-active font-bold' : ''}">不填</button>
-                    ${COMIKET_HALLS.map(h => `
-                      <button type="button" onclick="App._cbState.hall='${h}'; App.renderComiketBoothPickerModal();" class="ui-chip text-[11px] font-mono cursor-pointer ${st.hall === h ? 'ui-chip-active font-bold' : ''}">${h}</button>
-                    `).join('')}
-                  </div>
-                </div>
-
-                <!-- 3. 區塊字元（片假名 / 平假名 / 英文 A-Z） -->
-                <div class="space-y-1.5">
-                  <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <span class="text-[11px] font-bold text-muted">3. 區塊字元（目前：<strong>${U.esc(st.block || '未選')}</strong>）</span>
-                    <div class="inline-flex rounded-lg border overflow-hidden text-[11px]" style="border-color: var(--border);">
-                      <button type="button" onclick="App._cbState.blockTab='kata'; App.renderComiketBoothPickerModal();" class="px-2 py-0.5 ${st.blockTab === 'kata' ? 'bg-[var(--accent)] text-white font-bold' : ''}">片假名 ア-ン</button>
-                      <button type="button" onclick="App._cbState.blockTab='hira'; App.renderComiketBoothPickerModal();" class="px-2 py-0.5 ${st.blockTab === 'hira' ? 'bg-[var(--accent)] text-white font-bold' : ''}">平假名 あ-ん</button>
-                      <button type="button" onclick="App._cbState.blockTab='alpha'; App.renderComiketBoothPickerModal();" class="px-2 py-0.5 ${st.blockTab === 'alpha' ? 'bg-[var(--accent)] text-white font-bold' : ''}">英文 A-Z</button>
+                ${mode === 'comiket' ? `
+                  <!-- Comiket 1. 日期 -->
+                  <div class="space-y-1">
+                    <div class="text-[11px] font-bold text-muted">1. 日期（選填）</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${COMIKET_DAYS.map(d => `
+                        <button type="button" onclick="App._cbState.day='${d}'; App.renderComiketBoothPickerModal();" class="ui-chip text-xs cursor-pointer ${st.day === d ? 'ui-chip-active font-bold' : ''}">${d || '不填日期'}</button>
+                      `).join('')}
                     </div>
                   </div>
-                  ${st.blockTab === 'alpha' ? `
+                  <!-- Comiket 2. 館別 -->
+                  <div class="space-y-1">
+                    <div class="text-[11px] font-bold text-muted">2. 館別（東／西／南）</div>
+                    <div class="flex flex-wrap gap-1">
+                      <button type="button" onclick="App._cbState.hall=''; App.renderComiketBoothPickerModal();" class="ui-chip text-[11px] cursor-pointer ${!st.hall ? 'ui-chip-active font-bold' : ''}">不填</button>
+                      ${COMIKET_HALLS.map(h => `
+                        <button type="button" onclick="App._cbState.hall='${h}'; App.renderComiketBoothPickerModal();" class="ui-chip text-[11px] font-mono cursor-pointer ${st.hall === h ? 'ui-chip-active font-bold' : ''}">${h}</button>
+                      `).join('')}
+                    </div>
+                  </div>` : ''}
+
+                ${mode === 'ff' ? `
+                  <!-- FF 選填日期 -->
+                  <div class="space-y-1">
+                    <div class="text-[11px] font-bold text-muted">1. 場次天數（選填，預設直接顯示如 A12）</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${FF_DAYS.map(d => `
+                        <button type="button" onclick="App._cbState.day='${d}'; App.renderComiketBoothPickerModal();" class="ui-chip text-xs cursor-pointer ${st.day === d ? 'ui-chip-active font-bold' : ''}">${d || '不填天數'}</button>
+                      `).join('')}
+                    </div>
+                  </div>` : ''}
+
+                ${mode === 'other' ? `
+                  <!-- PF / CWT 樓層區與格式 -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div class="space-y-1">
+                      <div class="text-[11px] font-bold text-muted">1. 樓層／區域（選填）</div>
+                      <div class="flex flex-wrap gap-1">
+                        ${OTHER_AREAS.map(a => `
+                          <button type="button" onclick="App._cbState.area='${a}'; App.renderComiketBoothPickerModal();" class="ui-chip text-[11px] font-mono cursor-pointer ${st.area === a ? 'ui-chip-active font-bold' : ''}">${a || '不填'}</button>
+                        `).join('')}
+                      </div>
+                    </div>
+                    <div class="space-y-1">
+                      <div class="text-[11px] font-bold text-muted">2. 連接格式</div>
+                      <div class="inline-flex rounded-lg border overflow-hidden text-[11px]" style="border-color: var(--border);">
+                        <button type="button" onclick="App._cbState.sep='-'; App.renderComiketBoothPickerModal();" class="px-2.5 py-1 ${st.sep !== '' ? 'bg-[var(--accent)] text-white font-bold' : ''}">英文-數字（A-12）</button>
+                        <button type="button" onclick="App._cbState.sep=''; App.renderComiketBoothPickerModal();" class="px-2.5 py-1 ${st.sep === '' ? 'bg-[var(--accent)] text-white font-bold' : ''}">英文數字（A12）</button>
+                      </div>
+                    </div>
+                  </div>` : ''}
+
+                <!-- 區塊字元（Comiket 可切五十音／英文；其他場直接顯示英文 A-Z） -->
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span class="text-[11px] font-bold text-muted">${mode === 'comiket' ? '3. 區塊字元' : '區塊英文字母 A–Z'}（目前：<strong>${U.esc(st.block || '未選')}</strong>）</span>
+                    ${mode === 'comiket' ? `
+                      <div class="inline-flex rounded-lg border overflow-hidden text-[11px]" style="border-color: var(--border);">
+                        <button type="button" onclick="App._cbState.blockTab='kata'; App.renderComiketBoothPickerModal();" class="px-2 py-0.5 ${st.blockTab === 'kata' ? 'bg-[var(--accent)] text-white font-bold' : ''}">片假名 ア-ン</button>
+                        <button type="button" onclick="App._cbState.blockTab='hira'; App.renderComiketBoothPickerModal();" class="px-2 py-0.5 ${st.blockTab === 'hira' ? 'bg-[var(--accent)] text-white font-bold' : ''}">平假名 あ-ん</button>
+                        <button type="button" onclick="App._cbState.blockTab='alpha'; App.renderComiketBoothPickerModal();" class="px-2 py-0.5 ${st.blockTab === 'alpha' ? 'bg-[var(--accent)] text-white font-bold' : ''}">英文 A-Z</button>
+                      </div>` : ''}
+                  </div>
+                  ${(mode !== 'comiket' || st.blockTab === 'alpha') ? `
                     <div class="grid grid-cols-7 sm:grid-cols-9 gap-1 p-2 rounded-xl border" style="border-color: var(--border); background: var(--card);">
                       ${COMIKET_ALPHA_CHARS.map(ch => `
                         <button type="button" onclick="App._cbState.block='${ch}'; App.renderComiketBoothPickerModal();" class="py-1.5 rounded-lg border font-mono font-bold text-xs transition ${st.block === ch ? 'bg-[var(--accent)] text-white border-transparent shadow-sm' : 'hover:border-[var(--accent)]'}" style="${st.block === ch ? '' : 'border-color:var(--border); background:var(--surface);'}">${ch}</button>
                       `).join('')}
                     </div>` : `
-                    <div class="space-y-1 p-2 rounded-xl border max-h-56 overflow-y-auto" style="border-color: var(--border); background: var(--card);">
+                    <div class="space-y-1 p-2 rounded-xl border max-h-52 overflow-y-auto" style="border-color: var(--border); background: var(--card);">
                       ${rowsData.map(r => `
                         <div class="flex items-center gap-1.5">
                           <span class="text-[10px] font-bold text-muted w-8 shrink-0">${r.row}</span>
@@ -15282,25 +16183,32 @@
                     </div>`}
                 </div>
 
-                <!-- 4. 數字號碼 + a / b / ab -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                  <div class="space-y-1">
-                    <label class="text-[11px] font-bold text-muted block">4. 攤位號碼（純數字，如 05 或 12）</label>
+                <!-- 數字號碼（含快捷點按數字鍵）+ 左右側 a/b -->
+                <div class="grid grid-cols-1 ${mode === 'ff' ? '' : 'sm:grid-cols-2'} gap-2.5 pt-1">
+                  <div class="space-y-1.5">
+                    <label class="text-[11px] font-bold text-muted block">攤位號碼（純數字，如 05 或 12）</label>
                     <div class="flex items-center gap-1.5">
                       <input id="cb-num-input" type="text" inputmode="numeric" maxlength="3" value="${U.esc(st.num || '')}"
                              oninput="App._cbState.num=this.value.replace(/[^\\d]/g,''); this.value=App._cbState.num; App.syncComiketBoothPreview();"
                              placeholder="例：12" class="ui-input flex-1 text-sm font-mono font-bold" />
                       <button type="button" onclick="if(App._cbState.num && App._cbState.num.length===1){App._cbState.num='0'+App._cbState.num; const el=document.getElementById('cb-num-input'); if(el) el.value=App._cbState.num; App.syncComiketBoothPreview();}" class="ui-btn text-[11px] py-1 px-2 shrink-0" title="個位數補前導 0（例：5 → 05）">補0</button>
+                      <button type="button" onclick="App._cbState.num=String(App._cbState.num||'').slice(0,-1); const el=document.getElementById('cb-num-input'); if(el) el.value=App._cbState.num; App.syncComiketBoothPreview();" class="ui-btn text-[11px] py-1 px-2 shrink-0" title="退格">⌫</button>
+                    </div>
+                    <div class="grid grid-cols-5 gap-1">
+                      ${['1','2','3','4','5','6','7','8','9','0'].map(d => `
+                        <button type="button" onclick="if(String(App._cbState.num||'').length<3){App._cbState.num=String(App._cbState.num||'')+'${d}'; const el=document.getElementById('cb-num-input'); if(el) el.value=App._cbState.num; App.syncComiketBoothPreview();}" class="py-1 rounded-lg border font-mono font-bold text-xs hover:border-[var(--accent)]" style="border-color:var(--border); background:var(--surface);">${d}</button>
+                      `).join('')}
                     </div>
                   </div>
+                  ${mode !== 'ff' ? `
                   <div class="space-y-1">
-                    <div class="text-[11px] font-bold text-muted">5. 左右側（a / b / ab 合攤）</div>
+                    <div class="text-[11px] font-bold text-muted">左右側／合攤（選填：a / b / ab）</div>
                     <div class="grid grid-cols-4 gap-1">
                       ${COMIKET_SIDES.map(sd => `
                         <button type="button" onclick="App._cbState.side='${sd}'; App.renderComiketBoothPickerModal();" class="ui-btn text-xs py-1.5 font-mono font-bold ${st.side === sd ? 'ui-btn-accent' : ''}">${sd || '無'}</button>
                       `).join('')}
                     </div>
-                  </div>
+                  </div>` : ''}
                 </div>
               </div>
               <div class="px-4 py-2.5 border-t flex justify-end gap-2 shrink-0" style="border-color: var(--border); background: var(--card);">
@@ -15315,7 +16223,7 @@
         if (!st) return;
         const pv = this.formatComiketBooth(st);
         const pEl = document.getElementById('cb-preview-text');
-        if (pEl) pEl.textContent = '📍 ' + (pv || '（請點選下方館別與區塊）');
+        if (pEl) pEl.textContent = '📍 ' + (pv || '（請點選下方區塊與號碼）');
         const bEl = document.getElementById('cb-apply-btn');
         if (bEl) bEl.textContent = '✅ 套用' + (pv ? `（${pv}）` : '');
       },
@@ -15334,12 +16242,43 @@
           this.saveUnsavedFormDraft();
         }
         this.closeSubmodal();
-        if (val) this.toast(`🗾 已填入攤位：${val}`);
+        if (val) this.toast(`🎪 已填入攤位：${val}`);
       },
 
       // =====================================================================
       // R6 #4 + v2.5.8 展前「攤位掃攤清單」模式（依日期／館別分組＋自然數字排序，逛展一鍵點 ✓ 已買到）
       // =====================================================================
+      async importPastDoujinCreatorsToWatchlist() {
+        if (this.readonlyMode) return;
+        const counts = new Map();
+        (this.db.items || []).forEach(it => {
+          if (it.origin !== '同人' && !it.boothNo) return;
+          const name = String(it.illustrator || '').trim();
+          if (!name) return;
+          counts.set(name, (counts.get(name) || 0) + 1);
+        });
+        const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 15);
+        if (sorted.length === 0) {
+          this.toast('目前還沒有記錄過同人繪師，先在周邊填上繪師就會自動統計！', 'warn');
+          return;
+        }
+        this.db.meta.creatorWatchlist = Array.isArray(this.db.meta.creatorWatchlist) ? this.db.meta.creatorWatchlist : [];
+        let added = 0;
+        const nowIso = new Date().toISOString();
+        sorted.forEach(([name]) => {
+          if (!this.db.meta.creatorWatchlist.some(w => (w.kind || 'illustrator') === 'illustrator' && w.name === name)) {
+            this.db.meta.creatorWatchlist.push({ kind: 'illustrator', name, addedAt: nowIso });
+            added++;
+          }
+        });
+        if (added > 0) {
+          await this.persistDb(`批次匯入 ${added} 位常買同人繪師至待查名單`);
+          this.toast(`🎯 已匯入 ${added} 位常買同人繪師到展前待查名單！`);
+        } else {
+          this.toast('✅ 常買同人繪師皆已在待查名單中！');
+        }
+        this.openBoothShoppingListModal();
+      },
       openBoothShoppingListModal(filterEvent = '', filterDay = '') {
         const allWishDoujin = this.db.items.filter(it =>
           (it.status === '考慮中' || it.status === '還沒買') && (it.origin === '同人' || it.boothNo)
@@ -15351,7 +16290,7 @@
           .filter(it => !filterDay || this.parseComiketBooth(it.boothNo).day === filterDay)
           .sort((a, b) => this.compareBoothItems(a, b));
 
-        // 依「日期 · 館別」分組（東1→東8→西1→西2→南1→南2→其他→未填）
+        // 依「日期 · 館別／區塊」分組（東1→東8→西→南→1F/3F/B1→區塊A-Z→未填）
         const grpMap = new Map();
         list.forEach(it => {
           const t = this.getBoothSortTuple(it.boothNo);
@@ -15370,6 +16309,7 @@
         const budgetStr = Object.entries(curEst).map(([c, v]) => `${c} ${U.formatNum(v)}`).join(' · ') || '尚未填預算';
         const safeEv = U.esc(filterEvent).replace(/'/g, "\\'");
         const safeDay = U.esc(filterDay).replace(/'/g, "\\'");
+        const watchlist = Array.isArray(this.db.meta && this.db.meta.creatorWatchlist) ? this.db.meta.creatorWatchlist : [];
 
         document.getElementById('modal-root').innerHTML = `
           <div class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
@@ -15385,6 +16325,41 @@
                 </div>
               </div>
               <div class="p-4 flex-1 overflow-y-auto space-y-3 text-xs">
+                <!-- v2.5.9 #7 常買繪師展前待查攤位名單（開展前逐位確認新刊＆補攤號） -->
+                <details class="p-2.5 rounded-xl border" style="border-color: var(--border); background: var(--card);" ${watchlist.length > 0 ? 'open' : ''}>
+                  <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 font-bold text-[11.5px]">
+                    <span>🎯 展前待查繪師名單（${watchlist.length} 位・開展前逐位確認是否出新刊）</span>
+                    ${!this.readonlyMode ? `<button type="button" onclick="event.preventDefault(); event.stopPropagation(); App.importPastDoujinCreatorsToWatchlist()" class="ui-btn text-[10.5px] py-0.5 px-2">＋ 匯入我買過的同人繪師</button>` : ''}
+                  </summary>
+                  ${watchlist.length === 0 ? `
+                    <div class="text-[11px] text-muted mt-2">還沒有加入待查名單的繪師。點上方「＋ 匯入我買過的同人繪師」，或點開任一位繪師作品集按「🎯 加入展前待查名單」即可集中追蹤！</div>` : `
+                    <div class="mt-2 pt-2 border-t space-y-1.5 max-h-44 overflow-y-auto" style="border-color: var(--border);">
+                      ${watchlist.map(w => {
+                        const wk = w.kind || 'illustrator';
+                        const isC = wk === 'circle';
+                        const sum = this.getCreatorEventSummary(wk, w.name);
+                        const cUrl = isC ? this.getCreatorSavedUrl('', w.name) : this.getCreatorSavedUrl(w.name, '');
+                        const cNote = (this.db.meta.creatorNotes && this.db.meta.creatorNotes[(isC ? 'c:' : 'i:') + w.name]) || '';
+                        const safeW = U.esc(w.name).replace(/'/g, "\\'");
+                        return `
+                          <div class="p-1.5 rounded-lg border flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border); background: var(--surface);">
+                            <div class="min-w-0 flex-1">
+                              <div class="flex items-center gap-1.5 flex-wrap">
+                                <button type="button" onclick="App.openCreatorPortfolioModal('${wk}','${safeW}')" class="font-bold hover:underline" style="color:var(--accent);">${isC ? '🏠' : '🎨'} ${U.esc(w.name)}</button>
+                                ${sum.topHall ? `<span class="text-[10px] font-mono text-muted">常駐：${U.esc(sum.topHall)}</span>` : ''}
+                                ${cUrl ? `<a href="${U.esc(cUrl)}" target="_blank" rel="noopener noreferrer" class="text-[10px] underline text-muted hover:text-[var(--accent)]">🔗 主頁</a>` : ''}
+                              </div>
+                              ${cNote ? `<div class="text-[10px] text-muted truncate mt-0.5">📝 ${U.esc(cNote)}</div>` : ''}
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                              ${!this.readonlyMode ? `<button type="button" onclick="App.openItemModal(null, { origin:'同人', status:'還沒買', source:'${U.esc(filterEvent || 'Comiket')}', ${isC ? `circle:'${safeW}'` : `illustrator:'${safeW}'`} })" class="ui-btn ui-btn-accent text-[10px] py-0.5 px-2">＋ 記一攤</button>` : ''}
+                              ${!this.readonlyMode ? `<button type="button" onclick="App.toggleCreatorWatchlist('${wk}','${safeW}','booth')" class="ui-btn text-[10px] py-0.5 px-1.5 text-muted" title="移出待查名單">✕</button>` : ''}
+                            </div>
+                          </div>`;
+                      }).join('')}
+                    </div>`}
+                </details>
+
                 ${events.length > 0 ? `
                   <div class="flex flex-wrap gap-1.5 items-center">
                     <span class="text-[11px] font-bold text-muted">篩選場次：</span>
@@ -15393,7 +16368,7 @@
                   </div>` : ''}
                 ${daysFound.length > 0 ? `
                   <div class="flex flex-wrap gap-1.5 items-center">
-                    <span class="text-[11px] font-bold text-muted">C展日期：</span>
+                    <span class="text-[11px] font-bold text-muted">場次日期：</span>
                     <button type="button" onclick="App.openBoothShoppingListModal('${safeEv}','')" class="ui-chip text-[11px] ${!filterDay ? 'ui-chip-active font-bold' : ''}">全部日期</button>
                     ${daysFound.map(d => `<button type="button" onclick="App.openBoothShoppingListModal('${safeEv}','${U.esc(d)}')" class="ui-chip text-[11px] ${filterDay === d ? 'ui-chip-active font-bold' : ''}">📅 ${U.esc(d)}</button>`).join('')}
                   </div>` : ''}
@@ -15402,13 +16377,13 @@
                   <div class="p-8 text-center rounded-xl border text-muted space-y-2" style="border-color: var(--border); background: var(--card);">
                     <div class="text-3xl">🛍️</div>
                     <div class="font-bold">目前沒有待買的同人攤位清單</div>
-                    <div class="text-[11px]">新增同人周邊時把狀態選「還沒買」或「考慮中」，點「🗾 C展選攤」選好館別與攤號，逛展就能依館別動線一鍵掃攤！</div>
+                    <div class="text-[11px]">新增同人周邊時把狀態選「還沒買」或「考慮中」，點「🎪 選攤器」選好 Comiket／ホロクル／FF 攤號，逛展就能依館別與區塊動線一鍵掃攤！</div>
                   </div>` : `
                   <div class="space-y-3">
                     ${hallGroups.map(grp => `
                       <div class="space-y-1.5">
                         <div class="flex items-center justify-between px-2.5 py-1 rounded-lg font-bold text-[11px]" style="background: var(--chip-bg);">
-                          <span>🗾 ${U.esc(grp.key)}</span>
+                          <span>🎪 ${U.esc(grp.key)}</span>
                           <span class="text-muted font-mono">${grp.items.length} 攤</span>
                         </div>
                         <div class="space-y-2">
@@ -18057,6 +19032,8 @@
           illustrators: [...new Set([...(cMeta.illustrators || []), ...(lMeta.illustrators || [])])],
           circles: [...new Set([...(cMeta.circles || []), ...(lMeta.circles || [])])],
           creatorLinks: { ...(cMeta.creatorLinks || {}), ...(lMeta.creatorLinks || {}) },
+          creatorNotes: { ...(cMeta.creatorNotes || {}), ...(lMeta.creatorNotes || {}) },
+          creatorWatchlist: Array.from(new Map([...(cMeta.creatorWatchlist || []), ...(lMeta.creatorWatchlist || [])].filter(x => x && x.name).map(x => [`${x.kind || 'illustrator'}:${x.name}`, x])).values()),
           memberMamas: { ...(cMeta.memberMamas || {}), ...(lMeta.memberMamas || {}) },
           sellers: [...new Set([...(cMeta.sellers || []), ...(lMeta.sellers || [])])],
           setMeta: { ...(cMeta.setMeta || {}), ...(lMeta.setMeta || {}) },
@@ -18067,10 +19044,15 @@
         // 5. 寫入本機並直接送回雲端（不再跳彈窗）
         this.captureCloudPrefsIntoMeta();
         this.db.updatedAt = new Date().toISOString();
-        this.pendingDirty = true;
-        try { await IDB.put('databases', { profileId: this.activeProfileId, db: this.db, dirty: true }); } catch (e) {}
-        this.saveLocalMirror(this.activeProfileId, this.db, true);
-        const synced = await this.syncNow(false, { silentToast: true });
+        this.pendingDirty = !opts.skipUpload;
+        try { await IDB.put('databases', { profileId: this.activeProfileId, db: this.db, dirty: this.pendingDirty }); } catch (e) {}
+        this.saveLocalMirror(this.activeProfileId, this.db, this.pendingDirty);
+        if (opts.skipUpload) {
+          this.renderAll();
+          if (!opts.silentToast) this.toast(`🔀 已於本機自動智慧合併（共 ${mergedItems.length} 筆）`);
+          return true;
+        }
+        const synced = await this.syncNow(!!opts.forceAfterDrop, { silentToast: true });
         this.renderAll();
         if (!opts.silentToast || synced) {
           this.toast(`🔀 已自動智慧合併跨裝置資料（共保留 ${mergedItems.length} 筆並同步雲端）`);
