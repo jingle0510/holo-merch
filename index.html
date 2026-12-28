@@ -756,7 +756,7 @@
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 min-w-0">
                 <h1 class="text-sm md:text-base font-bold truncate leading-tight">Hololive 周邊盤點系統</h1>
-                <button type="button" id="header-version-badge" onclick="App.openChangelogModal()" class="shrink-0 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full border hover:opacity-80 transition" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="查看系統版本與更新日誌">v2.5.11</button>
+                <button type="button" id="header-version-badge" onclick="App.openChangelogModal()" class="shrink-0 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full border hover:opacity-80 transition" style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);" title="查看系統版本與更新日誌">v2.5.12</button>
               </div>
               <div class="flex items-center gap-1.5 text-[11px] text-muted truncate">
                 <button type="button" onclick="App.openSettings('sync')" id="sync-status-pill" class="inline-flex items-center gap-1 hover:underline" title="檢視同步狀態與切換資料庫">
@@ -1365,9 +1365,17 @@
     // =====================================================================
     // R9 版本號管理、更新日誌與 4 模式尺寸系統常數
     // =====================================================================
-    const APP_VERSION = 'v2.5.11';
-    const APP_UPDATED_AT = '2026-12-27';
+    const APP_VERSION = 'v2.5.12';
+    const APP_UPDATED_AT = '2026-12-28';
     const CHANGELOG = [
+      {
+        version: 'v2.5.12',
+        date: '2026-12-28',
+        highlights: [
+          '👥 成員清單全面開放增減管理：在「⚙️ 設定 → 推角與分類」可直接新增自訂成員（支援指定暱稱、原名、期生／自訂期生、代表色與畢業生身分）、刪除自訂成員或移除／隱藏不需顯示的內建成員（不影響既有歷史周邊，且隨時可於下方「🙈 已隱藏的內建成員」一鍵還原）',
+          '🎓 全成員支援自由切換「畢業生」標籤：點擊成員列的「🎓 畢業生」按鈕即可隨時開關（支援內建與自訂成員），並自動同步更新該成員既有周邊的畢業生環節標記與跨裝置雲端同步'
+        ]
+      },
       {
         version: 'v2.5.11',
         date: '2026-12-27',
@@ -3124,6 +3132,7 @@
           smartTabs: JSON.parse(JSON.stringify(DEFAULT_SMART_TABS)),
           customMembers: [],
           memberNickOverrides: {},
+          memberGraduatedOverrides: {}, // v2.5.12 成員畢業生狀態自訂覆寫 { [memberId]: boolean }
           ownerNickname: '',
           cloudPrefs: null,
           pinnedMembers: ['laplus'],
@@ -3131,6 +3140,7 @@
           pinnedStyles: ['雙馬尾', '馬尾'],
           hiddenBranches: [...DEFAULT_HIDDEN_BRANCHES],
           hiddenGens: [],
+          hiddenMembers: [], // v2.5.12 個別移除／隱藏的內建成員 ID 清單
           vocabOverrides: { officialSources: null, doujinSources: null, types: null, styles: null, specials: null, storages: null },
           sourceEditionModes: {}, // R8 #1 每個母活動自動記憶上次使用的第二格模式（year/number/ordinal）
           typeSizeModes: {}, // R9 每個周邊類型的預設尺寸模式（paper/card/dimension/scale）
@@ -3591,6 +3601,7 @@
           smartTabs: JSON.parse(JSON.stringify(DEFAULT_SMART_TABS)),
           customMembers: [],
           memberNickOverrides: {},
+          memberGraduatedOverrides: {},
           ownerNickname: '',
           cloudPrefs: null,
           pinnedMembers: ['laplus'],
@@ -3598,6 +3609,7 @@
           pinnedStyles: ['雙馬尾', '馬尾'],
           hiddenBranches: [...DEFAULT_HIDDEN_BRANCHES],
           hiddenGens: [],
+          hiddenMembers: [],
           vocabOverrides: { officialSources: null, doujinSources: null, types: null, styles: null, specials: null, storages: null },
           sourceEditionModes: {},
           typeSizeModes: {},
@@ -3651,6 +3663,10 @@
         if (!Array.isArray(this.db.meta.circles)) this.db.meta.circles = [];
         if (!Array.isArray(this.db.meta.hiddenBranches)) this.db.meta.hiddenBranches = [...DEFAULT_HIDDEN_BRANCHES];
         if (!Array.isArray(this.db.meta.hiddenGens)) this.db.meta.hiddenGens = [];
+        if (!Array.isArray(this.db.meta.hiddenMembers)) this.db.meta.hiddenMembers = [];
+        if (!Array.isArray(this.db.meta.customMembers)) this.db.meta.customMembers = [];
+        if (!this.db.meta.memberNickOverrides || typeof this.db.meta.memberNickOverrides !== 'object') this.db.meta.memberNickOverrides = {};
+        if (!this.db.meta.memberGraduatedOverrides || typeof this.db.meta.memberGraduatedOverrides !== 'object') this.db.meta.memberGraduatedOverrides = {};
         if (!Array.isArray(this.db.meta.pinnedStyles)) this.db.meta.pinnedStyles = ['雙馬尾', '馬尾'];
         if (!Array.isArray(this.db.meta.customMemberOrder)) this.db.meta.customMemberOrder = [];
         if (!this.db.meta.sourceEditionModes || typeof this.db.meta.sourceEditionModes !== 'object') this.db.meta.sourceEditionModes = {};
@@ -4751,21 +4767,36 @@
       },
       getAllMembers(includeHidden = false) {
         const overrides = (this.db.meta && this.db.meta.memberNickOverrides) || {};
+        const gradOv = (this.db.meta && this.db.meta.memberGraduatedOverrides) || {};
         const base = DEFAULT_MEMBERS.map(m => ({
           ...m,
-          nick: overrides[m.id] || m.nick
+          nick: overrides[m.id] || m.nick,
+          graduated: typeof gradOv[m.id] === 'boolean' ? gradOv[m.id] : !!m.graduated,
+          isCustom: false
         }));
-        const custom = Array.isArray(this.db.meta && this.db.meta.customMembers) ? this.db.meta.customMembers : [];
+        const custom = (Array.isArray(this.db.meta && this.db.meta.customMembers) ? this.db.meta.customMembers : []).map(m => ({
+          ...m,
+          nick: overrides[m.id] || m.nick,
+          graduated: typeof gradOv[m.id] === 'boolean' ? gradOv[m.id] : !!m.graduated,
+          isCustom: true
+        }));
         const all = base.concat(custom);
         if (includeHidden) return all;
         const hiddenB = new Set((this.db.meta && this.db.meta.hiddenBranches) || DEFAULT_HIDDEN_BRANCHES);
         const hiddenG = new Set((this.db.meta && this.db.meta.hiddenGens) || []);
-        return all.filter(m => !hiddenB.has(m.branch) && !hiddenG.has(m.gen));
+        const hiddenM = new Set((this.db.meta && this.db.meta.hiddenMembers) || []);
+        return all.filter(m => !hiddenB.has(m.branch) && !hiddenG.has(m.gen) && !hiddenM.has(m.id));
       },
       getVisibleGens() {
         const hiddenB = new Set((this.db.meta && this.db.meta.hiddenBranches) || DEFAULT_HIDDEN_BRANCHES);
         const hiddenG = new Set((this.db.meta && this.db.meta.hiddenGens) || []);
-        return GEN_ORDER.filter(g => !hiddenB.has(GEN_BRANCH_MAP[g]) && !hiddenG.has(g));
+        const base = GEN_ORDER.filter(g => !hiddenB.has(GEN_BRANCH_MAP[g]) && !hiddenG.has(g));
+        const extra = [];
+        (this.db.meta && Array.isArray(this.db.meta.customMembers) ? this.db.meta.customMembers : []).forEach(m => {
+          const g = String((m && m.gen) || '').trim();
+          if (g && !base.includes(g) && !extra.includes(g) && !hiddenG.has(g)) extra.push(g);
+        });
+        return base.concat(extra);
       },
       getMemberById(id) {
         return this.getAllMembers(true).find(m => m.id === id);
@@ -18026,31 +18057,104 @@
                 </div>
               </div>
 
-              <!-- 推角釘選與台灣社群暱稱自訂 -->
-              <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
-                <div class="font-bold">📌 推角釘選與成員暱稱自訂（修改後自動存雲端，含最新アソビ☆まわり隊！）</div>
-                <input type="text" placeholder="搜尋成員（如：京子、玫拉、拉普、星街）以修改暱稱或釘選..." oninput="document.querySelectorAll('.tax-m-row').forEach(r=>r.classList.toggle('hidden', !r.dataset.s.includes(this.value.toLowerCase())))" class="ui-input w-full text-xs" />
-                <div data-scroll-key="member-nick-list" class="max-h-48 overflow-y-auto space-y-1">
+              <!-- v2.5.12 👥 成員管理（增減成員・🎓 畢業生標籤・推角釘選・暱稱自訂，全自動同步雲端） -->
+              ${(() => {
+                const hiddenMemberIds = Array.isArray(this.db.meta.hiddenMembers) ? this.db.meta.hiddenMembers : [];
+                const hiddenMemberObjs = hiddenMemberIds.map(hid => this.getMemberById(hid)).filter(Boolean);
+                const gradCount = visibleMembers.filter(m => m.graduated).length;
+                const customCount = visibleMembers.filter(m => m.isCustom).length;
+                return `
+              <div id="settings-member-mgmt-card" class="p-3 rounded-xl border space-y-2.5" style="border-color: var(--border); background: var(--card);">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="font-bold">👥 成員管理（增減成員・🎓 畢業生標籤・釘選・改暱稱）</div>
+                    <div class="text-[11px] text-muted">可新增自訂成員、移除／隱藏不需顯示的成員，或一鍵為任何成員開關「🎓 畢業生」標籤（同步更新既有周邊並自動存雲端）。</div>
+                  </div>
+                  <span class="text-[10px] text-muted shrink-0">顯示中 ${visibleMembers.length} 位｜🎓 ${gradCount} 位${customCount ? `｜自訂 ${customCount} 位` : ''}</span>
+                </div>
+
+                <!-- ➕ 新增自訂成員（含期生／自訂期生、代表色與 🎓 畢業生勾選） -->
+                <div class="p-2.5 rounded-lg border space-y-2" style="border-color: var(--border); background: var(--surface);">
+                  <div class="text-[11px] font-bold">➕ 新增自訂成員</div>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                    <input id="add-cm-nick" placeholder="成員暱稱（必填）" class="ui-input text-xs" />
+                    <input id="add-cm-name" placeholder="日/英文原名（選填）" class="ui-input text-xs" />
+                    <select id="add-cm-gen" onchange="App.onAddMemberGenSelectChange(this.value)" class="ui-input text-xs col-span-2 sm:col-span-1">
+                      ${this.getVisibleGens().map(g => `<option value="${U.esc(g)}">${U.esc(g)}</option>`).join('')}
+                      <option value="__custom__">＋ 自訂期生名稱...</option>
+                    </select>
+                  </div>
+                  <input id="add-cm-gen-custom" type="text" placeholder="輸入自訂期生名稱（例：JP 7期生 / 個人勢）" class="ui-input w-full text-xs hidden" />
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                      <label class="inline-flex items-center gap-1 text-[11px] cursor-pointer select-none font-semibold">
+                        <input id="add-cm-grad" type="checkbox" class="accent-[var(--accent)]" />
+                        <span>🎓 畢業生</span>
+                      </label>
+                      <label class="inline-flex items-center gap-1 text-[11px] cursor-pointer select-none text-muted">
+                        <span>代表色</span>
+                        <input id="add-cm-color" type="color" value="${U.esc(this.prefs.accent || '#7c3aed')}" class="w-6 h-6 rounded border cursor-pointer p-0" style="border-color: var(--border);" />
+                      </label>
+                    </div>
+                    <button type="button" id="btn-add-custom-member" onclick="App.addCustomMember()" class="ui-btn ui-btn-accent text-xs py-1 px-3">＋ 新增成員</button>
+                  </div>
+                </div>
+
+                <!-- 搜尋與快速過濾列 -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <input id="tax-member-search" type="search" placeholder="🔍 搜尋成員（暱稱、原名、期生）..." oninput="App.filterSettingsMemberRows()" class="ui-input flex-1 min-w-[140px] text-xs py-1" />
+                  <label class="inline-flex items-center gap-1 text-[11px] cursor-pointer select-none px-2 py-1 rounded-lg border shrink-0" style="border-color: var(--border); background: var(--surface);">
+                    <input id="tax-member-grad-only" type="checkbox" onchange="App.filterSettingsMemberRows()" class="accent-[var(--accent)]" />
+                    <span>🎓 僅畢業生</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1 text-[11px] cursor-pointer select-none px-2 py-1 rounded-lg border shrink-0" style="border-color: var(--border); background: var(--surface);">
+                    <input id="tax-member-custom-only" type="checkbox" onchange="App.filterSettingsMemberRows()" class="accent-[var(--accent)]" />
+                    <span>✨ 僅自訂</span>
+                  </label>
+                </div>
+
+                <!-- 成員清單（含釘選、🎓 畢業生切換、改暱稱、移除／刪除） -->
+                <div id="tax-member-list" data-scroll-key="member-nick-list" class="max-h-72 overflow-y-auto space-y-1 pr-0.5">
                   ${visibleMembers.map(m => `
-                    <div class="tax-m-row flex items-center justify-between gap-2 py-1 border-b" style="border-color: var(--border);" data-s="${U.esc((m.nick + m.name + m.en + m.gen).toLowerCase())}">
-                      <button type="button" onclick="App.togglePinMember('${U.esc(m.id)}')" class="ui-btn py-0.5 px-1.5 text-[11px] ${pinned.has(m.id) ? 'ui-btn-accent' : ''}">${pinned.has(m.id) ? '📌 已釘選' : '釘選'}</button>
-                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${U.esc(m.color || '#0f766e')};"></span>
-                      <span class="flex-1 truncate"><strong>${U.esc(m.nick)}</strong> <span class="text-muted">(${U.esc(m.name)} / ${U.esc(m.gen)})</span></span>
-                      <input type="text" value="${U.esc(m.nick)}" onchange="App.updateMemberNick('${U.esc(m.id)}', this.value)" class="ui-input w-24 text-[11px] py-0.5" title="修改成員顯示暱稱（自動同步雲端）" />
+                    <div class="tax-m-row flex flex-wrap items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg border" style="border-color: var(--border); background: var(--surface);" data-mid="${U.esc(m.id)}" data-grad="${m.graduated ? '1' : '0'}" data-custom="${m.isCustom ? '1' : '0'}" data-s="${U.esc((m.nick + ' ' + m.name + ' ' + m.en + ' ' + m.gen).toLowerCase())}">
+                      <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${U.esc(m.color || '#0f766e')};"></span>
+                        <span class="truncate text-[11px]">
+                          <strong>${U.esc(m.nick)}</strong>${m.graduated ? ' 🎓' : ''}
+                          <span class="text-muted">(${U.esc(m.name)} · ${U.esc(m.gen)})</span>
+                        </span>
+                        ${m.isCustom ? '<span class="ui-chip ui-chip-active text-[9px] shrink-0">自訂</span>' : ''}
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="App.togglePinMember('${U.esc(m.id)}')" class="ui-btn py-0.5 px-1.5 text-[10px] ${pinned.has(m.id) ? 'ui-btn-accent' : ''}" title="${pinned.has(m.id) ? '取消釘選推角' : '釘選為推角'}">${pinned.has(m.id) ? '📌' : '釘'}</button>
+                        <button type="button" data-grad-btn="${U.esc(m.id)}" onclick="App.toggleMemberGraduated('${U.esc(m.id)}')" class="ui-btn py-0.5 px-1.5 text-[10px] ${m.graduated ? 'ui-btn-accent font-bold' : ''}" title="${m.graduated ? '點擊取消畢業生標籤（同步更新既有周邊）' : '點擊加上畢業生標籤（同步更新既有周邊）'}">🎓${m.graduated ? ' 畢業生' : ''}</button>
+                        <input type="text" value="${U.esc(m.nick)}" onchange="App.updateMemberNick('${U.esc(m.id)}', this.value)" class="ui-input w-20 sm:w-24 text-[11px] py-0.5 px-1.5" title="修改成員顯示暱稱（自動同步雲端與既有品名）" />
+                        ${m.id !== 'hako' ? `<button type="button" data-del-member="${U.esc(m.id)}" onclick="App.removeOrHideMember('${U.esc(m.id)}')" class="ui-btn py-0.5 px-1.5 text-[10px] text-red-600" title="${m.isCustom ? '刪除此自訂成員' : '從成員選單移除／隱藏（可於下方還原）'}">✕</button>` : ''}
+                      </div>
                     </div>`).join('')}
                 </div>
-              </div>
 
-              <!-- 新增自訂成員／幣別 -->
+                <!-- 🙈 已移除／隱藏的內建成員還原區 -->
+                ${hiddenMemberObjs.length > 0 ? `
+                  <div id="tax-hidden-members-box" class="p-2 rounded-lg border border-dashed space-y-1.5" style="border-color: var(--border); background: var(--surface);">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-bold text-muted">🙈 已移除／隱藏的內建成員（${hiddenMemberObjs.length} 位，不影響歷史周邊）</span>
+                      <button type="button" onclick="App.restoreAllHiddenMembers()" class="ui-btn text-[10px] py-0.5 px-2">↺ 全部還原</button>
+                    </div>
+                    <div class="flex flex-wrap gap-1">
+                      ${hiddenMemberObjs.map(hm => `
+                        <button type="button" onclick="App.restoreHiddenMember('${U.esc(hm.id)}')" class="ui-chip text-[10px] cursor-pointer hover:opacity-80" title="點擊還原至成員清單">
+                          ↩ ${U.esc(hm.nick)}${hm.graduated ? '🎓' : ''} (${U.esc(hm.gen)})
+                        </button>`).join('')}
+                    </div>
+                  </div>` : ''}
+              </div>`;
+              })()}
+
+              <!-- 新增自訂幣別 -->
               <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--border); background: var(--card);">
-                <div class="font-bold">➕ 新增自訂成員／自訂幣別</div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                  <input id="add-cm-nick" placeholder="成員暱稱" class="ui-input text-xs" />
-                  <input id="add-cm-name" placeholder="日/英文原名" class="ui-input text-xs" />
-                  <select id="add-cm-gen" class="ui-input text-xs">${this.getVisibleGens().map(g => `<option value="${U.esc(g)}">${U.esc(g)}</option>`).join('')}</select>
-                  <button type="button" onclick="App.addCustomMember()" class="ui-btn ui-btn-accent text-xs">＋新增成員</button>
-                </div>
-                <div class="flex gap-1.5 pt-1 max-w-sm">
+                <div class="font-bold">💱 新增自訂幣別</div>
+                <div class="flex gap-1.5 max-w-sm">
                   <input id="add-cc-val" placeholder="新增幣別代碼（如：GBP、THB）" class="ui-input flex-1 text-xs" />
                   <button type="button" onclick="App.addTaxonomyVal('customCurrencies','add-cc-val')" class="ui-btn text-xs">＋幣別</button>
                 </div>
@@ -18691,6 +18795,8 @@
         if (oldNick === clean) return;
         this.db.meta.memberNickOverrides = this.db.meta.memberNickOverrides || {};
         this.db.meta.memberNickOverrides[id] = clean;
+        const cm = (this.db.meta.customMembers || []).find(x => x.id === id);
+        if (cm) cm.nick = clean;
         // v2.5.6 同步更新所有屬於該成員且品名含舊暱稱的既有項目
         let renamedCount = 0;
         if (oldNick) {
@@ -18709,6 +18815,90 @@
         this.toast(renamedCount > 0
           ? `✅ 已將暱稱改為「${clean}」，並同步更新 ${renamedCount} 筆周邊品名！`
           : `✅ 已將成員暱稱更新為「${clean}」（將自動同步雲端）`);
+      },
+      // v2.5.12 切換任一成員「🎓 畢業生」身分並自動同步該成員既有周邊的畢業生環節標記
+      toggleMemberGraduated(id) {
+        const m = this.getMemberById(id);
+        if (!m) return;
+        const nextGrad = !m.graduated;
+        this.db.meta.memberGraduatedOverrides = this.db.meta.memberGraduatedOverrides || {};
+        this.db.meta.memberGraduatedOverrides[id] = nextGrad;
+        const cm = (this.db.meta.customMembers || []).find(x => x.id === id);
+        if (cm) cm.graduated = nextGrad;
+
+        // 同步更新該成員既有周邊的 isGraduated（若為多人周邊且仍含其他畢業生，維持 true）
+        let syncedCount = 0;
+        const nowIso = new Date().toISOString();
+        (this.db.items || []).forEach(it => {
+          if (!(it.memberIds || []).includes(id)) return;
+          const shouldBeGrad = nextGrad || (it.memberIds || []).some(mid => mid !== id && this.getMemberById(mid)?.graduated);
+          if (!!it.isGraduated !== shouldBeGrad) {
+            it.isGraduated = shouldBeGrad;
+            it.updatedAt = nowIso;
+            syncedCount++;
+          }
+        });
+        this.persistDb(`${nextGrad ? '標記畢業生' : '取消畢業生標記'}：${m.nick}${syncedCount ? `（同步 ${syncedCount} 筆周邊）` : ''}`);
+        this.openSettings('taxonomy');
+        this.renderAll();
+        this.toast(nextGrad
+          ? `🎓 已將「${m.nick}」加上畢業生標籤${syncedCount ? `（並同步 ${syncedCount} 筆周邊）` : ''}`
+          : `✨ 已取消「${m.nick}」的畢業生標籤${syncedCount ? `（並同步 ${syncedCount} 筆周邊）` : ''}`);
+      },
+      // v2.5.12 移除成員（自訂成員直接刪除；內建成員移至隱藏清單，可隨時一鍵還原，不影響歷史周邊）
+      removeOrHideMember(id) {
+        const m = this.getMemberById(id);
+        if (!m || id === 'hako') return;
+        const refCount = (this.db.items || []).filter(it => (it.memberIds || []).includes(id)).length;
+        const isCustom = (this.db.meta.customMembers || []).some(x => x.id === id);
+        const refNote = refCount > 0 ? `\n（目前有 ${refCount} 筆已建檔周邊使用此成員，既有商品資料不會被刪除）` : '';
+        const msg = isCustom
+          ? `確定要刪除自訂成員「${m.nick}」嗎？${refNote}`
+          : `確定要從成員選單中移除／隱藏「${m.nick}」嗎？${refNote}\n日後隨時可於下方「🙈 已移除的內建成員」一鍵還原。`;
+        if (!confirm(msg)) return;
+
+        if (isCustom) {
+          this.db.meta.customMembers = (this.db.meta.customMembers || []).filter(x => x.id !== id);
+          if (this.db.meta.memberNickOverrides) delete this.db.meta.memberNickOverrides[id];
+          if (this.db.meta.memberGraduatedOverrides) delete this.db.meta.memberGraduatedOverrides[id];
+        } else {
+          this.db.meta.hiddenMembers = Array.isArray(this.db.meta.hiddenMembers) ? this.db.meta.hiddenMembers : [];
+          if (!this.db.meta.hiddenMembers.includes(id)) this.db.meta.hiddenMembers.push(id);
+        }
+        this.db.meta.pinnedMembers = (this.db.meta.pinnedMembers || []).filter(x => x !== id);
+        this.db.meta.customMemberOrder = (this.db.meta.customMemberOrder || []).filter(x => x !== id);
+        this.persistDb(`${isCustom ? '刪除自訂成員' : '移除／隱藏內建成員'}：${m.nick}`);
+        this.openSettings('taxonomy');
+        this.renderAll();
+        this.toast(isCustom ? `🗑️ 已刪除自訂成員「${m.nick}」` : `🙈 已移除「${m.nick}」（可於下方隨時還原）`);
+      },
+      restoreHiddenMember(id) {
+        const m = this.getMemberById(id);
+        this.db.meta.hiddenMembers = (this.db.meta.hiddenMembers || []).filter(x => x !== id);
+        this.persistDb(`還原成員：${m ? m.nick : id}`);
+        this.openSettings('taxonomy');
+        this.renderAll();
+        this.toast(`↩ 已還原「${m ? m.nick : id}」至成員清單`);
+      },
+      restoreAllHiddenMembers() {
+        const cnt = (this.db.meta.hiddenMembers || []).length;
+        if (cnt === 0) return;
+        this.db.meta.hiddenMembers = [];
+        this.persistDb(`全部還原已隱藏成員 (${cnt} 位)`);
+        this.openSettings('taxonomy');
+        this.renderAll();
+        this.toast(`↺ 已全部還原 ${cnt} 位內建成員`);
+      },
+      filterSettingsMemberRows() {
+        const q = (document.getElementById('tax-member-search')?.value || '').trim().toLowerCase();
+        const gradOnly = !!document.getElementById('tax-member-grad-only')?.checked;
+        const customOnly = !!document.getElementById('tax-member-custom-only')?.checked;
+        document.querySelectorAll('.tax-m-row').forEach(r => {
+          const hideQ = !!(q && !(r.dataset.s || '').includes(q));
+          const hideGrad = gradOnly && r.dataset.grad !== '1';
+          const hideCustom = customOnly && r.dataset.custom !== '1';
+          r.classList.toggle('hidden', hideQ || hideGrad || hideCustom);
+        });
       },
       moveCustomSource(sourceName, targetOrigin) {
         const s = String(sourceName || '').trim();
@@ -18737,15 +18927,41 @@
         this.renderAll();
         this.toast(`🗑️ 已移除自訂分類「${s}」（不影響已儲存的歷史商品紀錄）`);
       },
+      onAddMemberGenSelectChange(val) {
+        const customInp = document.getElementById('add-cm-gen-custom');
+        if (customInp) customInp.classList.toggle('hidden', val !== '__custom__');
+      },
       addCustomMember() {
-        const nick = document.getElementById('add-cm-nick').value.trim();
-        const name = document.getElementById('add-cm-name').value.trim() || nick;
-        const gen = document.getElementById('add-cm-gen').value;
+        const nickEl = document.getElementById('add-cm-nick');
+        const nameEl = document.getElementById('add-cm-name');
+        const genSel = document.getElementById('add-cm-gen');
+        const genCustomEl = document.getElementById('add-cm-gen-custom');
+        const colorEl = document.getElementById('add-cm-color');
+        const gradEl = document.getElementById('add-cm-grad');
+        const nick = (nickEl?.value || '').trim();
+        const name = (nameEl?.value || '').trim() || nick;
+        let gen = (genSel?.value || '').trim();
+        if (gen === '__custom__') gen = (genCustomEl?.value || '').trim() || '自訂期生';
+        const color = (colorEl?.value || '').trim() || this.prefs.accent || '#7c3aed';
+        const graduated = !!(gradEl && gradEl.checked);
         if (!nick) { this.toast('請輸入成員暱稱', 'warn'); return; }
-        this.db.meta.customMembers.push({ id: U.uid('cm'), name, en: name, nick, aliases: [nick, name], gen, branch: GEN_BRANCH_MAP[gen] || 'JP', color: this.prefs.accent });
-        this.persistDb('新增自訂成員：' + nick);
+        this.db.meta.customMembers = Array.isArray(this.db.meta.customMembers) ? this.db.meta.customMembers : [];
+        const newId = U.uid('cm');
+        this.db.meta.customMembers.push({
+          id: newId,
+          name,
+          en: name,
+          nick,
+          aliases: [...new Set([nick, name])],
+          gen,
+          branch: GEN_BRANCH_MAP[gen] || 'JP',
+          graduated,
+          color
+        });
+        this.persistDb(`新增自訂成員：${nick}${graduated ? '（🎓畢業生）' : ''}`);
         this.openSettings('taxonomy');
         this.renderAll();
+        this.toast(`✅ 已新增成員「${nick}」${graduated ? '（🎓 畢業生）' : ''}！`);
       },
       addTaxonomyVal(metaKey, inputId) {
         const inp = document.getElementById(inputId);
@@ -19094,9 +19310,12 @@
           ...lMeta,
           ownerNickname: lMeta.ownerNickname || cMeta.ownerNickname || '',
           memberNickOverrides: { ...(cMeta.memberNickOverrides || {}), ...(lMeta.memberNickOverrides || {}) },
+          memberGraduatedOverrides: { ...(cMeta.memberGraduatedOverrides || {}), ...(lMeta.memberGraduatedOverrides || {}) },
+          customMembers: lMeta.customMembers || cMeta.customMembers || [],
           cloudPrefs: { ...(cMeta.cloudPrefs || {}), ...(lMeta.cloudPrefs || {}) },
           hiddenBranches: lMeta.hiddenBranches || cMeta.hiddenBranches || [...DEFAULT_HIDDEN_BRANCHES],
           hiddenGens: lMeta.hiddenGens || cMeta.hiddenGens || [],
+          hiddenMembers: lMeta.hiddenMembers || cMeta.hiddenMembers || [],
           pinnedStyles: lMeta.pinnedStyles || cMeta.pinnedStyles || ['雙馬尾', '馬尾'],
           customMemberOrder: lMeta.customMemberOrder || cMeta.customMemberOrder || [],
           sourceEditionModes: { ...(cMeta.sourceEditionModes || {}), ...(lMeta.sourceEditionModes || {}) },
